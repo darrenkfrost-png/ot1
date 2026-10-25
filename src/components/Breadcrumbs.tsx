@@ -70,8 +70,11 @@ export default function Breadcrumbs() {
       {/* A list that scrolls sideways clips anything drawn outside it, and the
           focus indicator is drawn 7px outside each link - so the first crumb
           showed no focus at all. 8px of inner room, cancelled by an equal
-          negative margin, lets it fit without moving anything. */}
-      <ol className="flex items-center space-x-2 text-sm text-slate-300 overflow-x-auto whitespace-nowrap custom-scrollbar px-2 pt-2 pb-2 -mx-2 -mt-2">
+          negative margin, lets it fit without moving anything.
+          The trail sits straight on the wallpaper, which runs from near-black
+          to a mid-grey emblem ring, so its links are slate-100 (they were
+          slate-300, about 4:1 on the grey) and the separators slate-300. */}
+      <ol className="flex items-center space-x-2 text-sm text-slate-100 overflow-x-auto whitespace-nowrap custom-scrollbar px-2 pt-2 pb-2 -mx-2 -mt-2">
         <li className="flex items-center">
           <Link 
             to="/" 
@@ -84,7 +87,7 @@ export default function Breadcrumbs() {
         
         {!isRealAddress && (
           <li className="flex items-center">
-            <ChevronRight size={14} className="mx-1 text-slate-400 shrink-0" />
+            <ChevronRight size={14} className="mx-1 text-slate-300 shrink-0" />
             <span className="font-semibold text-white ml-1 px-1" aria-current="page">
               Page not found
             </span>
@@ -97,7 +100,7 @@ export default function Breadcrumbs() {
           
           return (
             <li key={href} className="flex items-center">
-              <ChevronRight size={14} className="mx-1 text-slate-400 shrink-0" />
+              <ChevronRight size={14} className="mx-1 text-slate-300 shrink-0" />
               {isLast ? (
                 <span className="font-semibold text-white ml-1 truncate max-w-[200px] sm:max-w-xs px-1" aria-current="page">
                   {getBreadcrumbLabel(part, index, pathParts)}

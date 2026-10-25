@@ -223,7 +223,15 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile 
           )}
         </div>
       </div>
-      <nav id="main-navigation" className="flex-1 py-6 px-5 space-y-2 overflow-y-auto custom-scrollbar" aria-label="Main Navigation">
+      {/* On a screen shorter than about 890px the nine entries plus the ribbon
+          and the Collapse button no longer fit, so Questions and Contact sat
+          below the fold of a scroll area nobody knew was there (a 1366x768
+          laptop lost the last three). Below that height the spacing tightens
+          in two steps (items 52px tall under 893px, 48px under 765px; the
+          steps are exclusive ranges because arbitrary media variants do not
+          sort by size) - nothing is removed - so all nine stay in view down to
+          about 730px; the scroll area is still there for anything shorter. */}
+      <nav id="main-navigation" className="flex-1 py-6 px-5 space-y-2 [@media(max-height:892px)]:py-3 [@media(max-height:892px)]:space-y-1 overflow-y-auto custom-scrollbar" aria-label="Main Navigation">
         {/* initial: the fade-in plays on the first frame of the visit only,
             not again every time a page change rebuilds the menu. */}
         <AnimatePresence mode="popLayout" initial={!shellHasAppeared}>
@@ -240,7 +248,7 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile 
                 end={item.path === '/'}
                 onClick={() => isMobile && onCloseMobile()}
                 className={({ isActive }) => cn(
-                  "w-full flex items-center gap-4 px-4 py-3 rounded-2xl transition-all group relative focus-visible:outline-teal-500 overflow-hidden border",
+                  "w-full flex items-center gap-4 px-4 py-3 [@media(min-height:765px)_and_(max-height:892px)]:py-2 [@media(max-height:764px)]:py-1.5 rounded-2xl transition-all group relative focus-visible:outline-teal-500 overflow-hidden border",
                   isActive
                     ? "bg-slate-900 border-slate-800 shadow-xl text-white scale-[1.02]"
                     : "text-[var(--panel-text-muted)] hover:bg-[var(--panel-hover)] hover:text-[var(--panel-text)] border-transparent"
@@ -472,7 +480,19 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
       }}
     >
       <div className="w-full max-w-[var(--layout-content-max-width)] mx-auto px-[var(--layout-shell-padding)] flex items-center justify-between">
-        <div className="flex items-center flex-1 gap-6 max-w-2xl relative">
+        {/* Fitting the bar. The gaps here and on the right (24px each) added
+            up to more than a 360px phone, so the full-screen button was drawn
+            half off the edge (and fully off it at 320px); and the search box
+            held a floor of 320px (md) / 400px (lg), which pushed "Book
+            Online" onto two lines and the full-screen button off the edge
+            between 640 and 1180px. Now: tight gaps on a phone, 12px/8px
+            from sm, the old 24px only from xl (1280px, where the width is
+            there for it); the search box has a 200px floor at md and 400px
+            only from xl, and grows into whatever room is left; the right-hand
+            group and the Book button never shrink or wrap. Measured with
+            every control inside the screen at 320, 375, 414, 640, 768, 900,
+            1024, 1100, 1180, 1280, 1440 and 1920px. */}
+        <div className="flex items-center flex-1 gap-1 sm:gap-3 xl:gap-6 max-w-2xl relative">
           {isMobile && (
             <button 
               onClick={onOpenMobile}
@@ -504,7 +524,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             list the moment it tries to reach the second result.
           */}
           <div
-            className="relative group w-full md:w-[320px] lg:w-[400px] flex-1 z-50"
+            className="relative group w-full min-w-0 md:w-[200px] xl:w-[400px] flex-1 z-50"
             onFocus={() => setIsSearchFocused(true)}
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -512,7 +532,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               }
             }}
           >
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-teal-600 transition-colors" size={18} />
+            <Search className="absolute left-3.5 sm:left-5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-teal-700 transition-colors" size={18} />
             <input
               ref={searchInputRef}
               type="text"
@@ -545,7 +565,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               // The field is always light, so its words are always dark. It
               // used to inherit the panel's text colour, which on the dark
               // themes meant near-white typing on a near-white box.
-              className="w-full bg-slate-100 hover:bg-slate-200 focus:bg-white text-slate-900 placeholder:text-slate-600 border-2 border-transparent focus:border-teal-100 rounded-2xl py-2.5 sm:py-3 pl-12 pr-6 text-sm focus:ring-8 focus:ring-teal-500/5 transition-all outline-none"
+              className="w-full bg-slate-100 hover:bg-slate-200 focus:bg-white text-slate-900 placeholder:text-slate-600 border-2 border-transparent focus:border-teal-100 rounded-2xl py-2.5 sm:py-3 pl-10 pr-3 sm:pl-12 sm:pr-6 text-sm focus:ring-8 focus:ring-teal-500/5 transition-all outline-none"
             />
             <AnimatePresence>
               {isSearchFocused && searchQuery.trim() && (
@@ -630,7 +650,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             </AnimatePresence>
           </div>
         </div>
-        <div className="flex items-center gap-3 sm:gap-6 ml-4">
+        <div className="flex items-center shrink-0 gap-0.5 sm:gap-2 xl:gap-6 ml-1 sm:ml-3 xl:ml-4">
           <ThemePicker />
           <button
             onClick={() => showToast(todaysHoursNotice(), "info")}
@@ -650,7 +670,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="calm-cta hidden sm:flex items-center gap-2 px-5 py-2.5 bg-teal-700 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-teal-500/25 hover:bg-teal-700 hover:shadow-teal-500/40 transition-all active:scale-95 focus-visible:outline-teal-500 group"
+            className="calm-cta hidden sm:flex shrink-0 whitespace-nowrap items-center gap-2 px-5 py-2.5 bg-teal-700 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-teal-500/25 hover:bg-teal-700 hover:shadow-teal-500/40 transition-all active:scale-95 focus-visible:outline-teal-500 group"
             // Starts with the words on the button, so "click Book Online"
             // works for voice-control users (WCAG 2.5.3).
             aria-label="Book Online — opens our booking system in a new tab"
@@ -701,6 +721,16 @@ const PageWrapper = ({ children }: { children: React.ReactNode }) => {
     </motion.div>
   );
 };
+
+/*
+ * The four footer columns share one head: a clear rule across the top with a
+ * short teal stroke at its left end, then a 44px title row (the brand's logo
+ * row is the same height, so every column's first line sits on one line).
+ */
+const FOOTER_COLUMN =
+  "relative space-y-4 border-t border-slate-300 pt-4 before:content-[''] before:absolute before:-top-px before:left-0 before:h-0.5 before:w-12 before:bg-teal-700";
+const FOOTER_HEADING =
+  "flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-slate-800";
 
 const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () => void }) => {
   /*
@@ -838,7 +868,10 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
           />
         )}
         <main
-          className="flex-1 px-[var(--layout-shell-padding)] pb-[calc(100px+var(--layout-safe-area))] max-w-[var(--layout-content-max-width)] mx-auto w-full relative z-[var(--z-content)]"
+          // The bottom space used to be 100px "to clear the phone dock", but the
+          // footer follows this box and now carries its own dock clearance, so
+          // this is only the breath between the page and the footer.
+          className="flex-1 px-[var(--layout-shell-padding)] pb-12 lg:pb-16 max-w-[var(--layout-content-max-width)] mx-auto w-full relative z-[var(--z-content)]"
           role="main"
           id="main-content"
           // Focusable by script (after a change of page, or the skip link)
@@ -869,24 +902,41 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
         {!isImmersive && <MobileNavDock />}
         
         {/* Footer */}
-        <footer className="px-[var(--layout-shell-padding)] pb-12 pt-32 border-t border-slate-100 bg-white/80 backdrop-blur-3xl relative z-[var(--z-content)] overflow-hidden">
+        {/*
+          Spacing and colour, both set from measurements.
+          - Bottom: on a phone or tablet the fixed dock (about 95px from the
+            screen's foot) and the round Settings button above it (its top
+            edge about 162px up) are drawn OVER whatever is at the very end of
+            the page. The footer's last lines used to end 48px from the bottom,
+            so they sat underneath them and could not be read or tapped
+            ("2026" and the company name measured 1.4:1 and 1.7:1 on the dark
+            dock glass). 11rem lifts the last line clear of both. From the lg
+            breakpoint there is no dock and Settings sits at the top right, so
+            the footer ends normally.
+          - Top: 8rem (128px) of empty band above the columns, on top of the
+            page's own bottom space, was too much; the columns now start under
+            a clear rule instead.
+          - Ground: 90% white (it was 80%, which let the grey wallpaper show
+            through as a flat haze), with slate-700 text on it.
+        */}
+        <footer className="px-[var(--layout-shell-padding)] pt-10 lg:pt-12 pb-[calc(11rem+env(safe-area-inset-bottom,0px))] lg:pb-12 border-t border-slate-300 bg-white/90 backdrop-blur-3xl relative z-[var(--z-content)] overflow-hidden">
           <div className="max-w-[var(--layout-content-max-width)] mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 lg:gap-12 mb-24">
-              <div className="space-y-8">
-                <div className="flex items-center gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,0.64fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-x-12 gap-y-10 xl:gap-x-6 mb-12">
+              <div className={FOOTER_COLUMN}>
+                <div className="flex min-h-11 items-center gap-3">
                   <Logo size={44} variant="gradient" replayIntroOnClick />
-                  <span className="font-display font-medium text-slate-900 text-2xl tracking-tighter">{CLINIC.name}</span>
+                  <span className="font-display font-medium text-slate-900 text-2xl leading-[1.1] tracking-tighter">{CLINIC.name}</span>
                 </div>
                 {/* The same list of services as the Treatments page: hypnotherapy
                     (Alexandra) used to be missing from this one. */}
-                <p className="text-slate-600 text-lg leading-relaxed font-light">
+                <p className="text-slate-700 text-base leading-relaxed">
                   Osteopathy, acupuncture, massage, foot care and hypnotherapy on the High Street in Herne Bay. Committed to your long-term health and mobility.
                 </p>
                 {/* Only profiles with a real address appear. An icon that
                     announces "Opening Instagram…" and then does nothing is
                     worse than no icon. */}
                 {SOCIAL_LINKS.some((s) => s.url) && (
-                  <div className="flex flex-wrap gap-4">
+                  <div className="flex flex-wrap gap-3 pt-2">
                     {/* Each network in its own mark, with its name beside it.
                         Both used to be the same lightning bolt with no words,
                         so nobody could tell Facebook from YouTube. */}
@@ -898,7 +948,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                           href={social.url}
                           target="_blank"
                           rel="noopener noreferrer me"
-                          className="min-h-11 px-4 rounded-xl bg-slate-50 flex items-center justify-center gap-2 text-slate-700 hover:bg-teal-700 hover:text-white transition-all shadow-sm focus-visible:outline-teal-500"
+                          className="min-h-11 px-4 rounded-xl bg-white border border-slate-200 flex items-center justify-center gap-2 text-slate-700 hover:bg-teal-700 hover:border-teal-700 hover:text-white transition-all shadow-sm focus-visible:outline-teal-500"
                           aria-label={`${social.label}: visit our page — opens in a new tab`}
                         >
                           <Mark size={18} aria-hidden="true" />
@@ -909,14 +959,14 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                   </div>
                 )}
               </div>
-              
+
               {/* Level-2 headings: they sit straight under each page's h1 in
                   the outline, and a level-4 there skipped two levels for
                   anyone moving by heading. The classes set the look, so
                   nothing on screen changes. */}
-              <div className="space-y-8">
-                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-600">Navigation</h2>
-                <nav className="flex flex-col gap-1 -my-2">
+              <div className={FOOTER_COLUMN}>
+                <h2 className={FOOTER_HEADING}>Navigation</h2>
+                <nav className="flex flex-col -my-2">
                   {/* Every page in the menu is here too: on a phone the footer
                       is where people look, and the dock has no room for
                       Questions. The guides go by the name their page uses. */}
@@ -931,7 +981,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                     { label: 'Questions', path: '/faq' },
                     { label: 'Contact Us', path: '/contact' }
                   ].map((link) => (
-                    <Link key={link.path} to={link.path} className="text-slate-600 hover:text-teal-800 font-medium transition-colors flex items-center gap-2 group min-h-11 py-2">
+                    <Link key={link.path} to={link.path} className="text-slate-700 hover:text-teal-800 font-medium transition-colors flex items-center gap-2 group min-h-11 lg:min-h-10 py-1.5 -ml-1.5">
                       <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all" />
                       {link.label}
                     </Link>
@@ -939,48 +989,49 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                 </nav>
               </div>
 
-              <div className="space-y-8">
-                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-600">The Clinic</h2>
-                <div className="space-y-6">
+              <div className={FOOTER_COLUMN}>
+                <h2 className={FOOTER_HEADING}>The Clinic</h2>
+                <div className="space-y-5">
                   <div className="flex gap-4">
-                    <div className="mt-1 text-teal-800 shrink-0"><MapPin size={20} /></div>
-                    <address className="text-slate-600 text-sm leading-relaxed font-light not-italic">
+                    <div className="mt-0.5 text-teal-800 shrink-0"><MapPin size={20} /></div>
+                    <address className="text-slate-700 text-sm leading-relaxed not-italic">
                       <span className="font-bold text-slate-900 block mb-1">{CLINIC.name}</span>
                       {CLINIC.address.line1}<br />
                       {CLINIC.address.town}, {CLINIC.address.county} {CLINIC.address.postcode}
                     </address>
                   </div>
                   <div className="flex gap-4">
-                    <div className="mt-1 text-teal-800 shrink-0"><Phone size={20} /></div>
-                    <div className="text-slate-600 text-sm leading-relaxed font-light">
-                      <a href={`tel:${CLINIC.telephoneLink}`} className="font-bold text-slate-900 hover:text-teal-800 transition-colors inline-flex items-center min-h-[44px] mb-1">
+                    <div className="mt-3 text-teal-800 shrink-0"><Phone size={20} /></div>
+                    <div className="text-slate-700 text-sm leading-relaxed flex flex-col items-start min-w-0">
+                      <a href={`tel:${CLINIC.telephoneLink}`} className="font-bold text-slate-900 hover:text-teal-800 transition-colors inline-flex items-center min-h-[44px]">
                         {CLINIC.telephone}
                       </a>
-                      <a href={`mailto:${CLINIC.email}`} className="hover:text-teal-800 transition-colors break-all inline-flex items-center min-h-[44px]">
-                        {CLINIC.email}
+                      <a href={`mailto:${CLINIC.email}`} className="hover:text-teal-800 transition-colors [overflow-wrap:anywhere] inline-flex items-center min-h-[44px]">
+                        {/* A break may fall before the @ - never inside the name. */}
+                        <span>{CLINIC.email.split('@')[0]}<wbr />@{CLINIC.email.split('@')[1]}</span>
                       </a>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-8">
-                <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-600">Opening Hours</h2>
-                <div className="space-y-6">
+              <div className={FOOTER_COLUMN}>
+                <h2 className={FOOTER_HEADING}>Opening Hours</h2>
+                <div className="space-y-5">
                   <div className="flex gap-4">
-                    <div className="mt-1 text-teal-800 shrink-0"><Clock size={20} /></div>
-                    <dl className="text-slate-600 text-sm leading-relaxed font-light space-y-1">
+                    <div className="mt-0.5 text-teal-800 shrink-0"><Clock size={20} /></div>
+                    <dl className="text-slate-700 text-sm leading-relaxed space-y-1 flex-1">
                       {CLINIC.openingHours.map((slot) => (
                         <div key={slot.days} className="flex gap-3 justify-between">
-                          <dt className="font-medium text-slate-700">{slot.days}</dt>
+                          <dt className="font-medium text-slate-800">{slot.days}</dt>
                           <dd>{slot.hours}</dd>
                         </div>
                       ))}
                     </dl>
                   </div>
                   <div className="flex gap-4">
-                    <div className="mt-1 text-teal-800 shrink-0"><ShieldCheck size={20} /></div>
-                    <div className="text-slate-600 text-sm leading-relaxed font-light">
+                    <div className="mt-0.5 text-teal-800 shrink-0"><ShieldCheck size={20} /></div>
+                    <div className="text-slate-700 text-sm leading-relaxed">
                       <span className="font-bold text-slate-900 block mb-1">Registered osteopaths</span>
                       Regulated by the {CLINIC.regulator.name} ({CLINIC.regulator.abbreviation}).
                     </div>
@@ -988,30 +1039,36 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                 </div>
               </div>
             </div>
-            
-            <div className="pt-12 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-8 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-600">
+
+            {/* Two rows on a wide screen, in the order they are read: the legal
+                line across the top, then the clinical note on the left with the
+                policy links on the right, both on one line. The three groups
+                used to sit side by side with their lines centred against each
+                other, so nothing shared a baseline and the policy names broke
+                onto two lines each. */}
+            <div className="pt-8 border-t border-slate-300 grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center text-[11px] font-bold uppercase tracking-[0.12em] text-slate-700">
               {/* "BCA Registered" claimed the British Chiropractic Association
                   for an osteopathy practice. The regulator is the GOsC. */}
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 lg:col-span-2">
                 <span>© {new Date().getFullYear()} {CLINIC.legalName}</span>
-                <span className="hidden md:block w-1 h-1 bg-slate-300 rounded-full" />
+                <span className="hidden md:block w-1 h-1 bg-slate-400 rounded-full" aria-hidden="true" />
                 <span>Company no. {CLINIC.companyNumber}</span>
-                <span className="hidden md:block w-1 h-1 bg-slate-300 rounded-full" />
+                <span className="hidden md:block w-1 h-1 bg-slate-400 rounded-full" aria-hidden="true" />
                 <a
                   href={CLINIC.regulator.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center min-h-[40px] hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
+                  className="inline-flex items-center min-h-10 lg:min-h-8 hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
                 >
                   {CLINIC.regulator.abbreviation} regulated
                 </a>
               </div>
-              <div className="text-[10px] text-slate-600 font-bold uppercase tracking-widest mt-4 md:mt-0 italic max-w-md text-center md:text-right">
+              <div className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.12em] italic max-w-md lg:max-w-none">
                 *Clinical diagnosis requires in-person assessment.
               </div>
               {/* Linked when the document exists; otherwise a plain request
                   route, rather than a button that pops a message and stops. */}
-              <div className="flex gap-8">
+              <div className="flex flex-wrap gap-x-8 gap-y-1">
                 {GOVERNANCE_DOCS.map((doc) =>
                   doc.url ? (
                     <a
@@ -1019,7 +1076,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                       href={doc.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
+                      className="inline-flex items-center min-h-10 lg:min-h-8 whitespace-nowrap hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
                     >
                       {doc.title}
                     </a>
@@ -1027,7 +1084,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                     <Link
                       key={doc.title}
                       to="/contact"
-                      className="hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
+                      className="inline-flex items-center min-h-10 lg:min-h-8 whitespace-nowrap hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
                       title={`${doc.title} — request a copy from the clinic`}
                     >
                       {doc.title}

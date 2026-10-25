@@ -4,8 +4,10 @@
  *   npm run gates
  *
  * Typecheck, build, the honesty audit, then the freshly built site served on a
- * port of its own and checked by the contrast audit and the patient journey on
- * desktop and phone. Exit 1 means do not push.
+ * port of its own and checked by the contrast audit, the pixel-level contrast
+ * audit and the patient journey on desktop and phone. (Phone and dark-theme
+ * pixel contrast: npm run pixels:phone, npm run pixels:dark; keyboard focus:
+ * npm run focus.) Exit 1 means do not push.
  *
  * WHY IT SERVES ITS OWN BUILD. A finished feature once sat invisible for a whole
  * conversation because the server being looked at was still serving an older
@@ -72,6 +74,8 @@ if (ok) {
       } else {
         console.log(`\n  serving THIS build on ${base}`);
         run('contrast audit', 'node', ['scripts/audit-contrast.mjs', base]);
+        // The pixel-level check: the real ground behind every line of text. It serves dist itself.
+        run('pixel contrast (desktop)', 'node', ['scripts/audit-contrast-pixels.mjs']);
         run('patient journey — desktop', 'node', ['scripts/audit-journey.mjs', base]);
         run('patient journey — phone', 'node', ['scripts/audit-journey.mjs', base, 'mobile']);
       }

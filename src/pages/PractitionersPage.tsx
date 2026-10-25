@@ -148,7 +148,7 @@ export default function PractitionersPage() {
             <Users size={18} className="animate-pulse" /> Our team
           </span>
           <h1 className="text-5xl sm:text-6xl md:text-8xl font-display font-medium text-white mb-6 tracking-tighter leading-[0.9] break-words">Meet the <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">practitioners</span></h1>
-          <p className="text-2xl text-slate-400 font-light leading-relaxed max-w-2xl border-l-4 border-teal-500 pl-8">Meet the practitioners at the Herne Bay clinic — their training, and what each of them treats.</p>
+          <p className="text-2xl text-slate-300 font-light leading-relaxed max-w-2xl border-l-4 border-teal-500 pl-8">Meet the practitioners at the Herne Bay clinic — their training, and what each of them treats.</p>
           
           <div className="flex flex-wrap gap-6 pt-4">
             <div className="flex items-center gap-3 px-6 py-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">
@@ -167,7 +167,10 @@ export default function PractitionersPage() {
       </header>
 
       <div className="space-y-12">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 bg-slate-50/50 backdrop-blur-xl p-6 rounded-[3rem] border border-slate-100 shadow-inner">
+        {/* The filter bar is a light panel like the cards below it, rather
+            than a see-through one, so its tabs and search box sit on a ground
+            that does not change with the wallpaper behind. */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 xl:gap-8 bg-white/90 backdrop-blur-xl p-5 sm:p-6 rounded-[2.5rem] border border-white/60 shadow-sm">
           {/* Toggle buttons, as on the Treatments page: aria-pressed tells a
               screen reader which one is on, and the group names what they do. */}
           <div role="group" aria-label="Show practitioners by treatment" className="flex items-center flex-wrap gap-3">
@@ -178,25 +181,25 @@ export default function PractitionersPage() {
                 onClick={() => setActiveSpecialty(spec)}
                 aria-pressed={activeSpecialty === spec}
                 className={cn(
-                  "px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.25em] transition-all",
-                  activeSpecialty === spec 
-                    ? "bg-teal-700 text-white shadow-2xl shadow-teal-500/30 ring-4 ring-teal-500/10" 
-                    : "bg-white text-slate-600 border border-slate-100 hover:border-teal-200 hover:text-teal-700 shadow-sm"
+                  "px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.22em] transition-all",
+                  activeSpecialty === spec
+                    ? "bg-teal-700 text-white shadow-2xl shadow-teal-500/30 ring-4 ring-teal-500/10"
+                    : "bg-slate-50 text-slate-700 border border-slate-200 hover:border-teal-300 hover:text-teal-800 shadow-sm"
                 )}
               >
                 {spec}
               </button>
             ))}
           </div>
-          <div className="relative w-full lg:w-[400px] group">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-teal-600 transition-colors" size={20} />
+          <div className="relative w-full xl:w-[400px] xl:shrink-0 group">
+            <Search aria-hidden="true" className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-teal-700 transition-colors" size={20} />
             <input
               type="text"
               aria-label="Filter practitioners by name or speciality"
               placeholder="Filter by name or speciality..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-14 pr-8 py-4 rounded-2xl bg-white focus:bg-white border-2 border-transparent focus:border-teal-100 outline-none transition-all shadow-sm text-sm focus:ring-8 focus:ring-teal-500/5"
+              className="w-full pl-14 pr-6 py-4 rounded-2xl bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-500 border-2 border-slate-200 focus:border-teal-600 outline-none transition-all shadow-sm text-sm focus:ring-8 focus:ring-teal-500/5"
             />
           </div>
         </div>
@@ -208,7 +211,7 @@ export default function PractitionersPage() {
             count said six. */}
         <motion.div
           layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8"
         >
           {filteredPractitioners.map((p, i) => (
             <motion.div
@@ -222,11 +225,18 @@ export default function PractitionersPage() {
               <Link to={`/practitioners/${p.id}`} className="block group h-full">
                 <div className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] p-7 border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-premium hover:-translate-y-2 hover:border-teal-300 transition-all duration-500 h-full flex flex-col overflow-hidden holographic-border relative z-0">
                    <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-[-1]"></div>
-                   <div className="aspect-[4/5] rounded-[2rem] overflow-hidden mb-8 relative">
+                   <div className="aspect-[4/5] rounded-[2rem] overflow-hidden mb-8 relative bg-slate-900">
                     <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent flex flex-col justify-end p-8">
-                       <span className="text-slate-100 text-xs font-bold uppercase tracking-widest mb-1">{p.role}</span>
-                       <h3 className="text-3xl font-display font-medium text-white tracking-tight">{p.name}</h3>
+                    {/* Name, then role, in the same order as the profile page.
+                        The dark fade is sized by this text block, not by the
+                        photo, so a name that wraps onto two lines (Magdalena,
+                        Alexandra) still sits on a dark ground: with a fixed
+                        fade the role line rode up into the light part of the
+                        photo and read 3.8:1. The role is the last line, so it
+                        sits at the same height on every card. */}
+                    <div className="absolute inset-x-0 bottom-0 px-6 pb-6 pt-24 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent">
+                       <h3 className="text-3xl font-display font-medium text-white tracking-tight leading-[1.1]">{p.name}</h3>
+                       <p className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-teal-200">{p.role}</p>
                     </div>
                     {/* This chip said "Principal Clinical Lead" on all six
                         cards — a job title none of the five others holds, and,
@@ -245,18 +255,18 @@ export default function PractitionersPage() {
                   <div className="flex-1 space-y-6 px-2">
                     <p className="text-slate-600 leading-relaxed font-light text-base line-clamp-3">{p.bio}</p>
                     <div className="space-y-3">
-                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">Clinical Focus Areas:</span>
+                       <span className="block text-[11px] font-black uppercase tracking-widest text-slate-600">Clinical Focus Areas:</span>
                        <div className="flex flex-wrap gap-2">
                          {p.specialisations?.map((spec, i) => (
-                           <span key={i} className="px-3 py-1.5 bg-slate-50 border border-slate-100 text-slate-700 text-[10px] font-bold uppercase tracking-widest rounded-lg group-hover:bg-teal-50 group-hover:text-teal-800 group-hover:border-teal-100 transition-colors">{spec}</span>
+                           <span key={i} className="px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold uppercase tracking-wider rounded-lg group-hover:bg-teal-50 group-hover:text-teal-800 group-hover:border-teal-200 transition-colors">{spec}</span>
                          ))}
                        </div>
                     </div>
                   </div>
-                  <div className="pt-8 mt-8 border-t border-slate-50 flex items-center justify-between text-teal-700 px-2 group-hover:px-4 transition-all duration-500">
+                  <div className="pt-8 mt-8 border-t border-slate-200 flex items-center justify-between text-teal-700 px-2 group-hover:px-4 transition-all duration-500">
                     <div className="flex flex-col">
                        {/* "From £65.00" was invented. Fees come from the clinic. */}
-                       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">Appointments</span>
+                       <span className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-600">Appointments</span>
                        <span className="text-sm font-bold text-slate-900 group-hover:text-teal-700">Book or ask about fees</span>
                     </div>
                     <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center group-hover:bg-teal-700 group-hover:text-white transition-all shadow-sm">
@@ -274,7 +284,7 @@ export default function PractitionersPage() {
               className="col-span-full text-center py-24 bg-white rounded-[3rem] border border-slate-100 text-slate-500 text-lg shadow-sm"
             >
               <div className="max-w-xs mx-auto space-y-4">
-                <div className="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mx-auto text-slate-300">
+                <div aria-hidden="true" className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-500">
                   <Users size={32} />
                 </div>
                 <p className="text-slate-700">No practitioners match that search.</p>
@@ -295,9 +305,15 @@ export default function PractitionersPage() {
         </p>
       </div>
 
-      <section className="py-24 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-        <div className="order-2 lg:order-1 relative">
-           <div className="aspect-[4/3] rounded-[3rem] overflow-hidden shadow-2xl relative group">
+      {/* This section's heading and text used to sit straight on the
+          wallpaper, which behind them runs from near-black to pale grey: the
+          teal label and the "Professional Standards" heading measured 1.7 to
+          2.6:1 and the grey paragraphs 4.1:1. It is now a deep-teal panel,
+          like the dark panels on the home page, so every line has a ground
+          that does not change. */}
+      <section className="relative overflow-hidden bg-teal-950 text-white rounded-[4rem] p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center shadow-2xl">
+        <div className="order-2 lg:order-1 relative lg:self-stretch">
+           <div className="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[24rem] rounded-[2rem] overflow-hidden shadow-2xl relative group">
               {/* This was a stock photo of a stranger's hands at a laptop with
                   a stethoscope, described as the clinic's "research". It is
                   now the clinic's own emblem art (a still from its films in
@@ -316,9 +332,9 @@ export default function PractitionersPage() {
         </div>
         <div className="order-1 lg:order-2 space-y-8">
            <div className="space-y-4">
-             <span className="text-teal-600 font-bold text-xs uppercase tracking-[0.3em]">Continuous Development</span>
-             <h2 className="text-4xl md:text-5xl font-display font-medium text-slate-50 tracking-tighter leading-tight">Beyond the Clinic:<br/><span className="text-teal-600 underline decoration-teal-100 underline-offset-8">Professional Standards</span>.</h2>
-             <p className="text-xl text-slate-300 font-light leading-relaxed">Between them, our practitioners bring decades of experience to one clinic, and each is qualified in their own field. Our osteopaths also keep up the professional development their regulator requires.</p>
+             <span className="text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">Continuous Development</span>
+             <h2 className="text-4xl md:text-5xl font-display font-medium text-white tracking-tighter leading-tight">Beyond the Clinic:<br/><span className="text-teal-300 underline decoration-teal-400/50 underline-offset-8">Professional Standards</span>.</h2>
+             <p className="text-xl text-slate-200 font-light leading-relaxed">Between them, our practitioners bring decades of experience to one clinic, and each is qualified in their own field. Our osteopaths also keep up the professional development their regulator requires.</p>
            </div>
            
            <div className="space-y-6 pt-4">
@@ -336,12 +352,12 @@ export default function PractitionersPage() {
                 { title: "GOsC Registration & Development", desc: "Our osteopaths are registered with the General Osteopathic Council and keep up the continuing professional development it requires." }
               ].map((item, i) => (
                 <div key={i} className="flex gap-6 group">
-                   <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600 shrink-0 group-hover:bg-teal-700 group-hover:text-white transition-all shadow-sm">
-                      <Sparkles size={22} />
+                   <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-700 shrink-0 group-hover:bg-teal-700 group-hover:text-white transition-all shadow-sm">
+                      <Sparkles size={22} aria-hidden="true" />
                    </div>
                    <div>
-                      <h4 className="font-bold text-slate-50 text-lg mb-1 tracking-tight">{item.title}</h4>
-                      <p className="text-sm text-slate-300 font-light leading-relaxed">{item.desc}</p>
+                      <h3 className="font-bold text-white text-lg mb-1 tracking-tight">{item.title}</h3>
+                      <p className="text-sm text-slate-200 font-light leading-relaxed">{item.desc}</p>
                    </div>
                 </div>
               ))}
@@ -349,14 +365,14 @@ export default function PractitionersPage() {
         </div>
       </section>
 
-      <section className="bg-slate-900 rounded-[4rem] p-12 md:p-20 text-white relative overflow-hidden text-center space-y-12">
+      <section className="bg-slate-900 rounded-[4rem] p-8 sm:p-12 md:p-20 text-white relative overflow-hidden text-center space-y-12">
         <div className="relative z-10 max-w-2xl mx-auto space-y-6">
           {/* This said every member of the team was "fully registered with
               their respective clinical bodies". The clinic's site states
               registration for the osteopaths (GOsC) and Alexandra (NCH, CNHC)
               only; for the team it says "fully qualified". */}
           <h2 className="text-4xl md:text-5xl font-display font-medium tracking-tight">Qualified in their own fields</h2>
-          <p className="text-xl text-slate-400 font-light leading-relaxed">
+          <p className="text-xl text-slate-300 font-light leading-relaxed">
             Our osteopaths are registered with the General Osteopathic Council. Each practitioner's page sets out their own training and memberships.
           </p>
           {/* 15+ specialists, 10k+ patients and a 4.9 average were all stated
@@ -364,15 +380,15 @@ export default function PractitionersPage() {
           <div className="flex flex-wrap justify-center gap-12 pt-8">
             <div className="space-y-2">
                <div className="text-4xl font-display font-bold text-teal-400">{PRACTITIONERS.length}</div>
-               <div className="text-xs font-bold uppercase tracking-widest text-slate-400">Practitioners</div>
+               <div className="text-xs font-bold uppercase tracking-widest text-slate-300">Practitioners</div>
             </div>
             <div className="space-y-2">
                <div className="text-4xl font-display font-bold text-teal-400">{CLINIC.establishedYear}</div>
-               <div className="text-xs font-bold uppercase tracking-widest text-slate-400">Practising Since</div>
+               <div className="text-xs font-bold uppercase tracking-widest text-slate-300">Practising Since</div>
             </div>
             <div className="space-y-2">
                <div className="text-4xl font-display font-bold text-teal-400">{REVIEWS_SOURCE.rating}</div>
-               <div className="text-xs font-bold uppercase tracking-widest text-slate-400">From {REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
+               <div className="text-xs font-bold uppercase tracking-widest text-slate-300">From {REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
             </div>
           </div>
         </div>
@@ -383,15 +399,17 @@ export default function PractitionersPage() {
       {/* Questions about the team. The background was "bg-slate-5/50", a
           colour step Tailwind does not have, so the panel had none and its
           light heading and intro sat straight on the wallpaper. A dark tint
-          suits that light text (a pale one would have hidden it). */}
-      <section className="bg-slate-950/40 backdrop-blur-xl border border-slate-100 rounded-[3rem] p-8 md:p-16 space-y-12 shadow-inner">
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pb-6 border-b border-slate-100">
+          suits that light text (a pale one would have hidden it). It is now
+          close to solid (it was 40%, so the wallpaper still showed through
+          and the ground under the heading changed from line to line). */}
+      <section className="bg-slate-950/90 backdrop-blur-xl border border-white/10 rounded-[3rem] p-6 sm:p-8 md:p-16 space-y-12 shadow-inner">
+        <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pb-6 border-b border-white/15">
           <div className="space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 border border-teal-100 rounded-full text-[10px] font-black uppercase text-teal-800 tracking-wider">
-               <HelpCircle size={12} /> Your questions
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 border border-teal-100 rounded-full text-[11px] font-black uppercase text-teal-800 tracking-wider">
+               <HelpCircle size={12} aria-hidden="true" /> Your questions
             </span>
-            <h2 className="text-4xl md:text-5xl font-display font-medium text-slate-50 tracking-tight">
-               Frequently Asked <span className="text-teal-600">Questions</span>
+            <h2 className="text-4xl md:text-5xl font-display font-medium text-white tracking-tight">
+               Frequently Asked <span className="text-teal-300">Questions</span>
             </h2>
             <p className="text-slate-300 font-light text-base max-w-lg">
                Learn about the qualifications and expertise of our clinical team, and find answers to frequently asked questions about treatment.
@@ -428,7 +446,7 @@ export default function PractitionersPage() {
                     </span>
                     <div className={cn(
                       "w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100 transition-all duration-300",
-                      isOpen ? "bg-teal-500 border-teal-500 text-white rotate-180" : "text-slate-500"
+                      isOpen ? "bg-teal-700 border-teal-700 text-white rotate-180" : "text-slate-500"
                     )}>
                       <ChevronDown size={18} />
                     </div>
@@ -466,10 +484,10 @@ export default function PractitionersPage() {
           { icon: Sparkles, title: "One clinic", desc: `${CLINIC.address.line1}, ${CLINIC.address.town} — the same team every visit.` }
         ].map((item, i) => (
           <div key={i} className="p-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-premium transition-all space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-600">
-              <item.icon size={24} />
+            <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-teal-700">
+              <item.icon size={24} aria-hidden="true" />
             </div>
-            <h4 className="font-bold text-slate-900 text-lg tracking-tight">{item.title}</h4>
+            <h3 className="font-bold text-slate-900 text-lg tracking-tight">{item.title}</h3>
             <p className="text-sm text-slate-600 font-light leading-relaxed">{item.desc}</p>
           </div>
         ))}

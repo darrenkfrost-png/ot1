@@ -9,6 +9,7 @@ import {
   Home, 
   ChevronRight,
   PhoneCall,
+  HelpCircle,
   ShieldAlert,
   Info,
   ExternalLink,
@@ -111,7 +112,8 @@ function FAQItem({ question, answer }: { question: string, answer: string }) {
         <span className="font-semibold text-slate-900 pr-8">{question}</span>
         <ChevronDown 
           size={20} 
-          className={`text-slate-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+          className={`text-slate-600 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
       <AnimatePresence>
@@ -150,29 +152,35 @@ export default function ResourcesPage() {
   }, [activeVideo]);
 
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16">
 
-      <header className="mb-16 relative overflow-hidden bg-slate-900 rounded-[3.5rem] p-12 md:p-16 text-white shadow-2xl">
-        <div className="relative z-10 max-w-2xl">
-          <span className="inline-flex items-center gap-2 text-teal-400 font-bold text-xs uppercase tracking-[0.3em] mb-4">
-            <LifeBuoy size={16} /> Patient Support
+      {/* THE PAGE HERO - the pattern that Gallery, Locations, Contact and
+          Questions now share: this page set it. Same panel, same eyebrow
+          (teal-300), same headline, same lead (slate-200). */}
+      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
+        <div className="relative z-10 max-w-3xl space-y-5">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+            <LifeBuoy size={16} aria-hidden="true" /> Patient Support
           </span>
-          <h1 className="text-5xl md:text-6xl font-display font-medium text-white mb-6 tracking-tight leading-tight">Patient Resources</h1>
-          <p className="text-xl text-slate-300 font-light leading-relaxed">Guides to read, short films to watch, and useful contacts, for between your appointments.</p>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Patient Resources</h1>
+          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">Guides to read, short films to watch, and useful contacts, for between your appointments.</p>
         </div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[100px] -ml-32 -mb-32"></div>
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
+        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[100px] -ml-32 -mb-32"></div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-8 space-y-16">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-12">
+        <div className="xl:col-span-8 space-y-12 md:space-y-16">
           <section>
-            <h2 className="text-3xl font-display font-semibold text-slate-50 mb-10 tracking-tight flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            {/* Section headings sit on their own dark chip, not straight on
+                the wallpaper, so they read the same wherever the grey patches
+                of the background fall. (Same chip for all three sections.) */}
+            <div className="mb-8 inline-flex max-w-full items-center gap-3 rounded-2xl bg-slate-900 p-2 pr-6 shadow-lg">
+              <div aria-hidden="true" className="w-10 h-10 shrink-0 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
                 <FileText size={20} />
               </div>
-              Patient guides
-            </h2>
+              <h2 className="text-2xl md:text-3xl font-display font-semibold text-white tracking-tight">Patient guides</h2>
+            </div>
             <motion.div 
               initial="hidden"
               whileInView="show"
@@ -202,36 +210,38 @@ export default function ResourcesPage() {
                     rel="noopener noreferrer"
                     className="flex items-center gap-6 p-6 bg-white rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-premium hover:border-teal-50 transition-all duration-300 group h-full"
                   >
-                    <div className="p-4 bg-teal-50 rounded-2xl text-teal-600 transition-colors group-hover:bg-teal-700 group-hover:text-white">
-                      <FileText size={24} />
+                    <div className="p-4 bg-teal-50 rounded-2xl text-teal-700 transition-colors group-hover:bg-teal-700 group-hover:text-white">
+                      <FileText size={24} aria-hidden="true" />
                     </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-slate-900 leading-snug mb-1 group-hover:text-teal-700 transition-colors">{pdf.title}</h3>
-                      <span className="text-[10px] text-slate-600 font-bold uppercase tracking-widest">Open the guide</span>
+                      <span className="text-[11px] text-slate-600 font-bold uppercase tracking-widest">Open the guide</span>
                     </div>
-                    <Download className="text-slate-200 group-hover:text-teal-400 transition-colors" size={20} />
+                    <Download className="text-slate-500 group-hover:text-teal-700 transition-colors" size={20} aria-hidden="true" />
                   </a>
                 </motion.div>
               ))}
             </motion.div>
             {/* The illustrated guides live on /gallery. The home page counts
                 them and sends people here, so this names the same count, read
-                from the same list the gallery shows, and goes straight there. */}
+                from the same list the gallery shows, and goes straight there.
+                On its own dark chip, like the headings, so it reads on any
+                patch of the wallpaper. */}
             <Link
               to="/gallery"
-              className="mt-6 inline-flex items-center gap-2 font-semibold text-slate-50 underline underline-offset-4 hover:text-teal-300 transition-colors"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 font-semibold text-white shadow-lg hover:bg-teal-800 transition-colors"
             >
               See all {GALLERY_IMAGES.length} illustrated guides <ChevronRight size={18} aria-hidden="true" />
             </Link>
           </section>
 
           <section>
-            <h2 className="text-3xl font-display font-semibold text-slate-50 mb-10 tracking-tight flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            <div className="mb-8 inline-flex max-w-full items-center gap-3 rounded-2xl bg-slate-900 p-2 pr-6 shadow-lg">
+              <div aria-hidden="true" className="w-10 h-10 shrink-0 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
                 <PlayCircle size={20} />
               </div>
-              Educational Videos
-            </h2>
+              <h2 className="text-2xl md:text-3xl font-display font-semibold text-white tracking-tight">Educational Videos</h2>
+            </div>
             <motion.div 
               initial="hidden"
               whileInView="show"
@@ -278,7 +288,7 @@ export default function ResourcesPage() {
                     </div>
                     <div className="p-6 space-y-2 flex-1">
                       <h3 className="font-semibold text-slate-900 leading-snug group-hover:text-teal-700 transition-colors">{video.title}</h3>
-                      <p className="text-sm text-slate-500 font-light leading-relaxed">{video.blurb}</p>
+                      <p className="text-sm text-slate-600 font-light leading-relaxed">{video.blurb}</p>
                     </div>
                   </button>
                 </motion.div>
@@ -287,7 +297,12 @@ export default function ResourcesPage() {
           </section>
 
           <section>
-            <h2 className="text-3xl font-display font-semibold text-slate-50 mb-10 tracking-tight">Frequently Asked Questions</h2>
+            <div className="mb-8 inline-flex max-w-full items-center gap-3 rounded-2xl bg-slate-900 p-2 pr-6 shadow-lg">
+              <div aria-hidden="true" className="w-10 h-10 shrink-0 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                <HelpCircle size={20} />
+              </div>
+              <h2 className="text-2xl md:text-3xl font-display font-semibold text-white tracking-tight">Frequently Asked Questions</h2>
+            </div>
             <div className="space-y-2">
               {FAQS.map((faq) => (
                 <FAQItem key={faq.question} question={faq.question} answer={faq.answer} />
@@ -295,15 +310,15 @@ export default function ResourcesPage() {
             </div>
             <Link
               to="/faq"
-              className="mt-6 inline-flex items-center gap-2 font-semibold text-slate-50 underline underline-offset-4 hover:text-teal-300 transition-colors"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-3 font-semibold text-white shadow-lg hover:bg-teal-800 transition-colors"
             >
               More questions answered <ChevronRight size={18} aria-hidden="true" />
             </Link>
           </section>
         </div>
 
-        <div className="lg:col-span-4 space-y-8">
-          <aside className="space-y-8">
+        <div className="xl:col-span-4">
+          <aside className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-8 items-start">
             <section className="bg-red-50 p-8 rounded-[2rem] border border-red-100 shadow-sm">
               <div className="flex items-center gap-3 text-red-600 mb-4">
                 <ShieldAlert size={24} />
@@ -326,7 +341,7 @@ export default function ResourcesPage() {
 
             <section className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm space-y-6">
               <div className="flex items-center gap-3 text-slate-900">
-                <Info size={24} className="text-teal-600" />
+                <Info size={24} className="text-teal-700" aria-hidden="true" />
                 <h3 className="text-lg font-bold">Governance & Rights</h3>
               </div>
               <div className="space-y-3">
@@ -345,7 +360,7 @@ export default function ResourcesPage() {
                       className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 text-slate-600 text-sm font-medium transition-all group focus-visible:outline-teal-500"
                     >
                       {item.title}
-                      <ExternalLink size={16} className="text-slate-300 group-hover:text-teal-500 opacity-0 group-hover:opacity-100 transition-all" />
+                      <ExternalLink size={16} aria-hidden="true" className="text-slate-500 group-hover:text-teal-700 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-all" />
                     </a>
                   ) : (
                     <Link
@@ -357,14 +372,14 @@ export default function ResourcesPage() {
                         {item.title}
                         <span className="block text-[11px] font-normal text-slate-600">Request a copy</span>
                       </span>
-                      <ChevronRight size={16} className="text-slate-300 group-hover:text-teal-500 transition-all" />
+                      <ChevronRight size={16} aria-hidden="true" className="text-slate-500 group-hover:text-teal-700 transition-all" />
                     </Link>
                   )
                 )}
               </div>
             </section>
 
-            <section className="bg-gradient-to-br from-teal-700 to-emerald-700 p-8 rounded-[2.5rem] text-white shadow-xl shadow-teal-900/10 relative overflow-hidden">
+            <section className="bg-gradient-to-br from-teal-700 to-emerald-700 p-8 rounded-[2.5rem] text-white shadow-xl shadow-teal-900/10 relative overflow-hidden md:col-span-2 xl:col-span-1">
                <div className="relative z-10 space-y-4">
                 <h3 className="text-xl font-bold tracking-tight">Need further help?</h3>
                 <p className="text-teal-50 text-sm leading-relaxed font-light">

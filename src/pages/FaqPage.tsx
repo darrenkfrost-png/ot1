@@ -36,7 +36,7 @@ export default function FaqPage() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-4xl mx-auto px-4 md:px-6 py-12 space-y-14"
+      className="max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-14"
     >
       <script
         type="application/ld+json"
@@ -47,31 +47,48 @@ export default function FaqPage() {
       <SpineMotif className="hidden xl:block fixed top-24 right-10 w-24 h-[460px] text-teal-700" opacity={7} />
 
 
-      <header className="space-y-6">
-        <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-teal-50 border border-teal-100 text-teal-700 text-[11px] font-black uppercase tracking-[0.3em]">
-          <HelpCircle size={15} /> Before you book
-        </span>
-        <h1 className="text-5xl md:text-6xl font-display font-medium text-slate-50 tracking-tight leading-[1.05]">
-          Questions people ask <span className="text-teal-600">before their first visit.</span>
-        </h1>
-        <p className="text-lg text-slate-300 font-light leading-relaxed max-w-2xl">
-          Straight answers about what osteopathy is, what happens in an appointment, and how the
-          profession is regulated. If your question is not here, ask us — we would rather answer it
-          than have you guess.
-        </p>
+      {/* THE PAGE HERO - the same panel, eyebrow, headline and lead as Gallery,
+          Resources, Locations and Contact. On a solid dark ground every colour
+          here is chosen once and holds everywhere; straight on the wallpaper
+          the teal-600 words measured 1.7:1 and the lead 4.1:1. */}
+      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
+        <div className="relative z-10 max-w-3xl space-y-5">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+            <HelpCircle size={16} aria-hidden="true" /> Before you book
+          </span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">
+            Questions people ask <span className="text-teal-300">before their first visit.</span>
+          </h1>
+          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">
+            Straight answers about what osteopathy is, what happens in an appointment, and how the
+            profession is regulated. If your question is not here, ask us — we would rather answer it
+            than have you guess.
+          </p>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
       </header>
 
       {CATEGORY_ORDER.map((category) => {
         const items = FAQS.filter((f) => f.category === category);
         if (!items.length) return null;
         return (
-          <section key={category} className="space-y-4" aria-labelledby={`faq-${category.replace(/\W+/g, '-').toLowerCase()}`}>
-            <h2
-              id={`faq-${category.replace(/\W+/g, '-').toLowerCase()}`}
-              className="text-[11px] font-black uppercase tracking-[0.3em] text-teal-600"
-            >
-              {category}
-            </h2>
+          <section key={category} className="space-y-5" aria-labelledby={`faq-${category.replace(/\W+/g, '-').toLowerCase()}`}>
+            {/* The category heading: a readable title on its own dark chip, not
+                11px teal letters laid straight on the wallpaper (1.7:1 to 3:1
+                depending on the patch behind them). Same chip, same size, for
+                all four categories; the count is read from the list itself. */}
+            <div className="inline-flex max-w-full items-center gap-3 rounded-full bg-slate-900 py-2.5 pl-4 pr-5 shadow-lg">
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-teal-400"></span>
+              <h2
+                id={`faq-${category.replace(/\W+/g, '-').toLowerCase()}`}
+                className="text-lg md:text-xl font-display font-semibold tracking-tight text-white"
+              >
+                {category}
+              </h2>
+              <span className="text-xs font-medium text-slate-300">
+                {items.length} {items.length === 1 ? 'question' : 'questions'}
+              </span>
+            </div>
 
             <div className="space-y-3">
               {items.map((item) => (
@@ -88,7 +105,7 @@ export default function FaqPage() {
                     <h3 className="text-base md:text-lg leading-snug">{item.q}</h3>
                     <ChevronRight
                       size={20}
-                      className="shrink-0 mt-0.5 text-teal-600 transition-transform duration-300 group-open:rotate-90"
+                      className="shrink-0 mt-0.5 text-teal-700 transition-transform duration-300 group-open:rotate-90"
                       aria-hidden="true"
                     />
                   </summary>
@@ -114,16 +131,16 @@ export default function FaqPage() {
         </div>
       </aside>
 
-      <section className="rounded-[2.5rem] bg-slate-900 text-white p-10 md:p-14 flex flex-col md:flex-row md:items-center gap-8 justify-between">
+      <section className="rounded-[2.5rem] bg-slate-900 text-white p-7 sm:p-10 md:p-14 flex flex-col md:flex-row md:items-center gap-8 justify-between">
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-teal-400 text-[11px] font-black uppercase tracking-[0.3em]">
+          <div className="flex items-center gap-2 text-teal-300 text-xs font-bold uppercase tracking-[0.3em]">
             {/* Said "Registered practice". Registration belongs to people, not
                 the practice: the osteopaths are on the GOsC register (the
                 hypnotherapist is registered separately, with the NCH). */}
             <ShieldCheck size={16} aria-hidden="true" /> GOsC-registered osteopaths
           </div>
           <h2 className="text-3xl font-display font-medium tracking-tight">Still deciding?</h2>
-          <p className="text-slate-400 font-light max-w-md leading-relaxed">
+          <p className="text-slate-300 font-light max-w-md leading-relaxed">
             Book an assessment and you will get an honest answer about whether we can help — including
             if the answer is someone else.
           </p>

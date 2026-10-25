@@ -226,14 +226,26 @@ export default function GalleryPage() {
   }, [selectedIndex, isFilmOpen, close, next, prev, rotate]);
 
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-8 space-y-16">
+    <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16">
 
-      <header className="text-center space-y-6 max-w-2xl mx-auto">
-        <span className="inline-flex items-center gap-2 text-teal-600 font-bold text-xs uppercase tracking-[0.3em]">
-          <Sparkles size={16} /> Guides & film
-        </span>
-        <h1 className="text-5xl md:text-6xl font-display font-medium text-slate-50 tracking-tight leading-tight">Patient <span className="text-teal-600">guides</span></h1>
-        <p className="text-xl text-slate-300 font-light leading-relaxed">Illustrated guides to the problems we treat, and a short film from the clinic.</p>
+      {/*
+        * THE PAGE HERO - one pattern on Gallery, Resources, Locations, Contact
+        * and Questions. The headline, the eyebrow and the lead used to sit
+        * straight on the wallpaper, whose ground runs from near-black to pale
+        * grey in patches, so the same words read at 1.7:1 in one place and
+        * 6:1 in the next (teal-600 "guides" measured 1.68:1). A solid dark
+        * panel makes the ground the same everywhere, so every colour on it
+        * can be chosen once and trusted.
+        */}
+      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
+        <div className="relative z-10 max-w-3xl space-y-5">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+            <Sparkles size={16} aria-hidden="true" /> Guides & film
+          </span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Patient <span className="text-teal-300">guides</span></h1>
+          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">Illustrated guides to the problems we treat, and a short film from the clinic.</p>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
       </header>
 
       <div className="space-y-10">
@@ -311,11 +323,11 @@ export default function GalleryPage() {
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="bg-slate-900 rounded-[3rem] p-12 md:p-20 text-white relative overflow-hidden flex flex-col md:flex-row items-center gap-16 holographic-border shadow-glow-teal"
+        className="bg-slate-900 rounded-[2.5rem] md:rounded-[3rem] p-7 sm:p-12 md:p-16 lg:p-20 text-white relative overflow-hidden flex flex-col md:flex-row items-center gap-8 md:gap-16 holographic-border shadow-glow-teal"
       >
-        <div className="relative z-10 flex-1 space-y-8">
-           <h2 className="text-4xl md:text-5xl font-display font-medium tracking-tight leading-tight">A film from the clinic</h2>
-           <p className="text-lg text-slate-300 font-light leading-relaxed">
+        <div className="relative z-10 flex-1 space-y-6 md:space-y-8">
+           <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-medium tracking-tight leading-tight">A film from the clinic</h2>
+           <p className="text-lg text-slate-200 font-light leading-relaxed">
              The practice's own short film about the treatments it offers, from its YouTube channel.
            </p>
            <button
@@ -323,7 +335,7 @@ export default function GalleryPage() {
                 setIsFilmOpen(true);
                 trackClick("Clinic Film Started");
              }}
-             className="focus-inset px-10 py-5 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold flex items-center gap-3 transition-all shadow-xl shadow-teal-500/10 group active:scale-95"
+             className="focus-inset px-8 sm:px-10 py-5 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold flex items-center gap-3 transition-all shadow-xl shadow-teal-500/10 group active:scale-95"
            >
              Watch the clinic's film <Play size={20} className="group-hover:translate-x-1 transition-transform" />
            </button>
