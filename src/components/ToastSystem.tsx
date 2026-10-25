@@ -64,8 +64,11 @@ export const ToastProvider: React.FC<{children: React.ReactNode}> = ({ children 
     <ToastContext.Provider value={{ showToast, clearAll }}>
       {children}
       {/* The stack is a polite live region so a screen reader hears each new
-          message without being cut off; errors escalate on the toast itself. */}
-      <div role="status" aria-live="polite" className="fixed top-8 right-4 sm:right-12 flex flex-col items-end gap-4 pointer-events-none" style={{ zIndex: 'var(--z-toast, 9999)' }}>
+          message without being cut off; errors escalate on the toast itself.
+          On a phone the stack is pinned 16px from BOTH edges: with only a
+          right edge it shrank to fit and the card sat hard against the left
+          of the screen (0px) with 16px on the right. */}
+      <div role="status" aria-live="polite" className="fixed top-8 left-4 right-4 sm:left-auto sm:right-12 flex flex-col items-end gap-4 pointer-events-none" style={{ zIndex: 'var(--z-toast, 9999)' }}>
         <AnimatePresence mode="popLayout">
           {/* "Dismiss all" only means something when there is more than one. */}
           {toasts.length > 1 && (
@@ -74,20 +77,22 @@ export const ToastProvider: React.FC<{children: React.ReactNode}> = ({ children 
               initial={{ opacity: 0, y: -20, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -20, scale: 0.9 }}
-              className="pointer-events-auto flex items-center gap-3 mb-2"
+              className="pointer-events-auto flex flex-wrap justify-end items-center gap-3 mb-2"
             >
               {toasts.length > 3 && (
                 <motion.div 
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="px-4 py-2 bg-slate-900/40 border border-slate-700/30 rounded-full flex items-center gap-3 backdrop-blur-2xl shadow-xl"
+                  // A solid dark chip: at 40% it took on whatever was behind it,
+                  // and teal on a mid-grey page patch cannot be read.
+                  className="px-4 py-2 bg-slate-950/90 border border-slate-700 rounded-full flex items-center gap-3 backdrop-blur-2xl shadow-xl"
                 >
                    <div className="flex -space-x-2">
                       {[...Array(Math.min(toasts.length - 3, 3))].map((_, i) => (
                         <div key={i} className="w-2.5 h-2.5 rounded-full bg-teal-500 border border-slate-950 ring-2 ring-teal-500/20" />
                       ))}
                    </div>
-                   <span className="text-[10px] font-black uppercase tracking-[0.15em] text-teal-400">
+                   <span className="text-[11px] font-black uppercase tracking-[0.15em] text-teal-300">
                      {toasts.length - 3} {toasts.length - 3 === 1 ? 'Message' : 'Messages'} Pending
                    </span>
                 </motion.div>
@@ -96,7 +101,7 @@ export const ToastProvider: React.FC<{children: React.ReactNode}> = ({ children 
                 whileHover={{ scale: 1.05, backgroundColor: 'rgba(255,255,255,1)', color: '#000' }}
                 whileTap={{ scale: 0.95 }}
                 onClick={clearAll}
-                className="px-6 py-2.5 bg-slate-950 text-white text-[10px] font-black uppercase tracking-[0.25em] rounded-full shadow-premium border border-white/10 transition-all flex items-center gap-2 group overflow-hidden relative"
+                className="px-6 py-2.5 bg-slate-950 text-white text-[11px] font-black uppercase tracking-[0.25em] rounded-full shadow-premium border border-white/10 transition-all flex items-center gap-2 group overflow-hidden relative"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-teal-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <X size={14} className="group-hover:rotate-90 transition-transform relative z-10" />
@@ -165,7 +170,7 @@ export const ToastProvider: React.FC<{children: React.ReactNode}> = ({ children 
               <div className="flex-1 pt-2 space-y-1.5 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className={cn(
-                    "text-[10px] font-black uppercase tracking-[0.25em] px-2 py-0.5 rounded-full",
+                    "text-[11px] font-black uppercase tracking-[0.25em] px-2 py-0.5 rounded-full",
                     toast.type === 'loading' ? "bg-teal-500/20 text-teal-400" :
                     toast.type === 'system' ? "bg-indigo-500/20 text-indigo-300" :
                     "bg-black/5"

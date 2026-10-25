@@ -39,8 +39,8 @@ const FAQItem = ({ question, answer }: { question: string, answer: string }) => 
         aria-controls={isOpen ? answerId : undefined}
         className="w-full flex items-center justify-between text-left group transition-all"
       >
-        <span className={cn("font-semibold transition-colors", isOpen ? "text-teal-600" : "text-slate-800")}>{question}</span>
-        <div className={cn("transition-transform duration-300", isOpen ? "rotate-180 text-teal-600" : "text-slate-400 group-hover:text-slate-600")}>
+        <span className={cn("font-semibold transition-colors", isOpen ? "text-teal-700" : "text-slate-800")}>{question}</span>
+        <div className={cn("transition-transform duration-300", isOpen ? "rotate-180 text-teal-700" : "text-slate-500 group-hover:text-slate-700")} aria-hidden="true">
           <ChevronRight size={18} />
         </div>
       </button>
@@ -54,7 +54,7 @@ const FAQItem = ({ question, answer }: { question: string, answer: string }) => 
             transition={{ duration: 0.3 }}
             className="overflow-hidden"
           >
-            <p className="py-4 text-slate-500 font-light leading-relaxed">{answer}</p>
+            <p className="py-4 text-slate-600 font-light leading-relaxed">{answer}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -115,20 +115,26 @@ export default function TreatmentDetailPage() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-7xl mx-auto space-y-10 px-4 md:px-6"
+      className="max-w-7xl mx-auto space-y-10"
     >
 
-      <div className="relative rounded-[3rem] overflow-hidden aspect-[21/9] shadow-3xl holographic-border group">
+      {/* On a phone the banner was a 21:9 strip with 48px of padding, so a long
+          title ("Hypnotherapy") was cut off at the edge, and the page carried a
+          second 16px of side padding on top of the shell's, which left the
+          cards 32px in from the breadcrumb above. The banner is now taller and
+          the title smaller on a phone, and the extra padding is gone at every
+          width so the page lines up with the breadcrumb and /treatments. */}
+      <div className="relative rounded-[2rem] sm:rounded-[3rem] overflow-hidden aspect-[16/10] sm:aspect-[21/9] shadow-3xl holographic-border group">
         <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none z-10"></div>
         <img src={t.image} alt={t.title} fetchPriority="high" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[30s]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex items-end p-12 md:p-16 z-20">
-          <h1 className="text-5xl md:text-6xl font-display font-medium text-white tracking-tight">{t.title}</h1>
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex items-end p-6 sm:p-12 md:p-16 z-20">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight break-words max-w-full">{t.title}</h1>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-8 space-y-12">
-           <section className="bg-white/95 backdrop-blur-3xl crystal-glass p-10 rounded-[3rem] border border-white/40 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] overflow-hidden relative">
+           <section className="bg-white/95 backdrop-blur-3xl crystal-glass p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-white/40 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] overflow-hidden relative">
             {/* The part of the body this treatment is about, sitting quietly
                 behind the text: a spine for osteopathy, a leg for sports
                 massage, a foot for footcare. */}
@@ -138,8 +144,8 @@ export default function TreatmentDetailPage() {
               opacity={7}
             />
             <div className="relative z-10">
-              <h2 className="text-3xl font-display font-semibold text-slate-900 mb-8 tracking-tight flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+              <h2 className="text-2xl sm:text-3xl font-display font-semibold text-slate-900 mb-8 tracking-tight flex items-center gap-3">
+                <div className="w-10 h-10 shrink-0 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center" aria-hidden="true">
                   <Sparkles size={20} />
                 </div>
                 About the Treatment
@@ -147,13 +153,13 @@ export default function TreatmentDetailPage() {
               {t.sessionFocus && (
                 <div className="mb-8 p-6 bg-slate-900 rounded-3xl border border-white/10 text-white">
                   <div className="flex items-center gap-3 mb-2">
-                    <Activity size={18} className="text-teal-400" />
-                    <span className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">Session Focus</span>
+                    <Activity size={18} className="text-teal-300" aria-hidden="true" />
+                    <span className="text-[11px] font-black uppercase tracking-[0.3em] text-teal-300">Session Focus</span>
                   </div>
                   <p className="text-lg font-display font-medium leading-tight">{t.sessionFocus}</p>
                 </div>
               )}
-              <div className="text-slate-600 leading-relaxed space-y-6 text-lg font-light whitespace-pre-line">
+              <div className="text-slate-700 leading-relaxed space-y-6 text-base sm:text-lg font-light whitespace-pre-line">
                 {t.content}
               </div>
             </div>
@@ -161,12 +167,14 @@ export default function TreatmentDetailPage() {
           </section>
 
           {t.techniques && (
-            <section className="space-y-6">
-              {/* Sits straight on the dark wallpaper (no card), so it takes
-                  light text like "Who provides this treatment" below; it was
-                  slate-900, dark on dark, on every massage page. */}
-              <h2 className="text-2xl font-display font-semibold text-slate-50 tracking-tight flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center">
+            <section className="space-y-6 bg-slate-900 rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10">
+              {/* It sat straight on the wallpaper (slate-900 on dark on every
+                  massage page, then slate-50, which still depends on how light
+                  the patch of wallpaper behind it is). A solid dark panel, like
+                  the aftercare and "Who provides" panels, makes the ground
+                  known, so the heading can simply be white. */}
+              <h2 className="text-2xl font-display font-semibold text-white tracking-tight flex items-center gap-3">
+                <div className="w-8 h-8 shrink-0 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center" aria-hidden="true">
                    <Zap size={16} />
                 </div>
                 Key Techniques
@@ -180,7 +188,7 @@ export default function TreatmentDetailPage() {
                     key={idx} 
                     className="p-5 bg-white border border-slate-100 rounded-2xl flex items-center gap-4 hover:shadow-premium transition-all"
                   >
-                    <div className="w-10 h-10 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center shrink-0" aria-hidden="true">
                       <Waves size={18} />
                     </div>
                     <span className="text-slate-700 font-medium">{tech}</span>
@@ -191,10 +199,10 @@ export default function TreatmentDetailPage() {
           )}
 
           {t.aftercare && (
-            <section className="bg-slate-950 p-10 rounded-[3rem] text-white overflow-hidden relative">
+            <section className="bg-slate-950 p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] text-white overflow-hidden relative">
               <div className="relative z-10">
-                <h2 className="text-3xl font-display font-semibold mb-8 tracking-tight flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/10 text-teal-400 flex items-center justify-center">
+                <h2 className="text-2xl sm:text-3xl font-display font-semibold mb-8 tracking-tight flex items-center gap-3">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-white/10 text-teal-300 flex items-center justify-center" aria-hidden="true">
                     <RefreshCcw size={20} />
                   </div>
                   Aftercare & Recovery
@@ -202,15 +210,15 @@ export default function TreatmentDetailPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {t.aftercare.map((item, idx) => (
                     <div key={idx} className="flex gap-4 group">
-                      <div className="w-6 h-6 rounded-full border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0 group-hover:bg-teal-500 group-hover:text-slate-950 transition-colors">
+                      <div className="w-6 h-6 rounded-full border border-teal-500/30 flex items-center justify-center text-teal-300 shrink-0 group-hover:bg-teal-500 group-hover:text-slate-950 transition-colors" aria-hidden="true">
                         <CheckCircle2 size={14} />
                       </div>
-                      <p className="text-slate-400 text-sm font-light leading-relaxed group-hover:text-white transition-colors">{item}</p>
+                      <p className="text-slate-300 text-sm font-light leading-relaxed group-hover:text-white transition-colors">{item}</p>
                     </div>
                   ))}
                 </div>
-                <div className="mt-10 pt-8 border-t border-white/10 flex items-center gap-4 text-xs font-black uppercase tracking-widest text-teal-400">
-                   <ShieldCheck size={14} /> Agreed with you at each visit
+                <div className="mt-10 pt-8 border-t border-white/10 flex items-center gap-4 text-xs font-black uppercase tracking-widest text-teal-300">
+                   <ShieldCheck size={14} aria-hidden="true" /> Agreed with you at each visit
                 </div>
               </div>
               <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500/5 rounded-full blur-[120px] -mr-48 -mb-48"></div>
@@ -218,9 +226,9 @@ export default function TreatmentDetailPage() {
           )}
 
           <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white/95 p-8 rounded-[2.5rem] border border-slate-100 space-y-6">
+            <div className="bg-white/95 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 space-y-6">
               <h3 className="text-xl font-display font-bold text-slate-900 flex items-center gap-2">
-                <Users size={20} className="text-teal-600" />
+                <Users size={20} className="text-teal-700" aria-hidden="true" />
                 Who is this for?
               </h3>
               {/* This used to be one fixed list on every treatment ("Chronic
@@ -259,20 +267,31 @@ export default function TreatmentDetailPage() {
                 </p>
               )}
             </div>
-            <div className="bg-teal-700 p-8 rounded-[2.5rem] text-white shadow-xl shadow-teal-900/10 space-y-6">
+            {/* The two cards share a row, so this one is as tall as the (often much
+                longer) list beside it. It is a column now, with the regulator
+                line pinned to the foot behind a rule, so the extra height reads
+                as a deliberate panel rather than an empty teal block. */}
+            <div className="bg-teal-700 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] text-white shadow-xl shadow-teal-900/10 flex flex-col gap-6">
               <h3 className="text-xl font-display font-bold flex items-center gap-2">
-                <ShieldCheck size={20} className="text-teal-200" />
+                <ShieldCheck size={20} className="text-teal-100" aria-hidden="true" />
                 Clinical Approach
               </h3>
               <p className="text-white font-light leading-relaxed">
                 Each session is shaped around what you need, and your practitioner explains what they are doing and why.
               </p>
+              {/* The spare height between the sentence and the regulator line,
+                  when the card is stretched beside a long list, carries this
+                  treatment's own drawing (spine, leg, foot or emblem) instead
+                  of nothing. It holds no text, so contrast is unaffected. */}
+              <div className="relative flex-1 min-h-[3rem]" aria-hidden="true">
+                <TreatmentMotif treatmentId={t.id} className="absolute inset-0 m-auto h-full max-h-72 w-auto max-w-full text-white" opacity={18} />
+              </div>
               {/* "Regulated Practice" used to sit on every treatment, massage,
                   foot care and hypnotherapy included. Only osteopathy is
                   regulated by law (the practitioner pages apply the same rule),
                   so only the osteopathy page names the regulator. */}
-              <div className="pt-4 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+              <div className="pt-6 border-t border-white/20 flex items-center gap-4">
+                <div className="w-12 h-12 shrink-0 rounded-xl bg-white/10 flex items-center justify-center" aria-hidden="true">
                   <Stethoscope size={24} />
                 </div>
                 {isOsteopathy ? (
@@ -290,9 +309,9 @@ export default function TreatmentDetailPage() {
             </div>
           </section>
 
-          <section className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm shadow-slate-200/20">
-            <h2 className="text-3xl font-display font-semibold text-slate-900 mb-8 tracking-tight flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+          <section className="bg-white p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-slate-100 shadow-sm shadow-slate-200/20">
+            <h2 className="text-2xl sm:text-3xl font-display font-semibold text-slate-900 mb-8 tracking-tight flex items-center gap-3">
+              <div className="w-10 h-10 shrink-0 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center" aria-hidden="true">
                 <HelpCircle size={20} />
               </div>
               Common questions
@@ -324,11 +343,15 @@ export default function TreatmentDetailPage() {
             </div>
           </section>
 
-          <section className="space-y-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-display font-semibold text-slate-50 tracking-tight">Who provides this treatment</h2>
-              <Link to="/practitioners" className="text-teal-600 font-bold text-xs uppercase tracking-widest flex items-center gap-2 hover:translate-x-1 transition-transform">
-                View All <ChevronRight size={16} />
+          {/* A dark panel, as the aftercare and reviews panels are. The heading
+              and "View All" used to sit straight on the wallpaper, whose ground
+              runs from near-black to light grey, so "View All" in teal-600 read
+              at 2.1:1 in places. */}
+          <section className="space-y-6 bg-slate-900 rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <h2 className="text-2xl font-display font-semibold text-white tracking-tight">Who provides this treatment</h2>
+              <Link to="/practitioners" className="group/all inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-teal-300/40 text-teal-200 hover:bg-teal-300/10 hover:border-teal-300 font-bold text-xs uppercase tracking-widest transition-colors">
+                View All <ChevronRight size={16} aria-hidden="true" className="transition-transform group-hover/all:translate-x-1" />
               </Link>
             </div>
             {/* This used to show the first two practitioners — the two
@@ -345,16 +368,21 @@ export default function TreatmentDetailPage() {
                 to ask who offers this treatment.
               </p>
             ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               {providers.map((p) => (
-                <Link key={p.id} to={`/practitioners/${p.id}`} className="flex items-center gap-6 p-6 bg-white rounded-[2rem] border border-slate-100 hover:shadow-premium transition-all group">
+                <Link key={p.id} to={`/practitioners/${p.id}`} className="flex items-center gap-5 sm:gap-6 p-5 sm:p-6 bg-white rounded-[2rem] border border-slate-100 hover:shadow-premium transition-all group">
                    <div className="w-20 h-20 rounded-[1.5rem] overflow-hidden shrink-0 shadow-inner">
                       <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                    </div>
-                   <div>
-                      <h4 className="font-bold text-slate-900 group-hover:text-teal-600 transition-colors uppercase tracking-tight">{p.name}</h4>
-                      <p className="text-xs text-slate-500 font-medium uppercase tracking-widest mt-1">{p.role}</p>
-                      <span className="inline-block mt-3 text-[10px] font-bold uppercase tracking-widest text-teal-700">View profile</span>
+                   {/* Name and role at the top, "View profile" pinned to the
+                       foot, so the link sits at the same height on both cards
+                       even when one role runs to two lines. */}
+                   <div className="self-stretch min-w-0 flex flex-col">
+                      <h3 className="font-bold text-slate-900 group-hover:text-teal-700 transition-colors uppercase tracking-tight">{p.name}</h3>
+                      <p className="text-xs text-slate-600 font-medium uppercase tracking-widest mt-1">{p.role}</p>
+                      <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-teal-700 group-hover:text-teal-800">
+                        View profile <ArrowRight size={12} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+                      </span>
                    </div>
                 </Link>
               ))}
@@ -362,7 +390,7 @@ export default function TreatmentDetailPage() {
             )}
           </section>
 
-          <section className="bg-slate-900 p-12 rounded-[3.5rem] relative overflow-hidden group">
+          <section className="bg-slate-900 p-6 sm:p-12 rounded-[2rem] sm:rounded-[3.5rem] relative overflow-hidden group">
             {/* Real reviews only. The "Robert Davidson" whose success story
                 lived here was never a patient — he was written. These two are
                 from the practice's Google listing, in the reviewers' own words,
@@ -370,13 +398,13 @@ export default function TreatmentDetailPage() {
                 renders on every treatment — misattributes nothing. */}
             <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
               <div className="space-y-8">
-                 <h2 className="text-3xl font-display font-medium text-white tracking-tight leading-tight">What patients said</h2>
+                 <h2 className="text-2xl sm:text-3xl font-display font-medium text-white tracking-tight leading-tight">What patients said</h2>
                  {[REVIEWS[6], REVIEWS[8]].map((review, i) => (
                    <div key={i} className="space-y-3">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
                         {[...Array(5)].map((_, j) => <Star key={j} size={12} className="fill-amber-400 text-amber-400" />)}
                       </div>
-                      <p className="text-slate-300 font-light italic leading-relaxed">"{review.quote}"</p>
+                      <p className="text-slate-200 font-light italic leading-relaxed">"{review.quote}"</p>
                       <div className="text-xs text-slate-300 uppercase font-bold tracking-widest">— {review.author}, Google review</div>
                    </div>
                  ))}
@@ -402,7 +430,7 @@ export default function TreatmentDetailPage() {
                     duration. Both vary by treatment and are confirmed by the
                     clinic when you book. */}
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-slate-500 font-light">Fee</span>
+                  <span className="text-slate-600 font-light">Fee</span>
                   <a
                     href={`tel:${CLINIC.telephoneLink}`}
                     className="text-base font-bold text-teal-700 hover:underline focus-visible:outline-teal-500"
@@ -411,9 +439,9 @@ export default function TreatmentDetailPage() {
                   </a>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 font-light">Length</span>
+                  <span className="text-slate-600 font-light">Length</span>
                   <span className="text-slate-800 font-semibold flex items-center gap-2">
-                    <Clock size={16} className="text-teal-600" /> Varies by treatment
+                    <Clock size={16} className="text-teal-700" aria-hidden="true" /> Varies by treatment
                   </span>
                 </div>
               </div>
@@ -436,7 +464,7 @@ export default function TreatmentDetailPage() {
                     'Advice to take home'
                   ].map((item, i) => (
                     <li key={i} className="flex items-center gap-3 text-sm text-slate-600 font-medium">
-                      <CheckCircle2 size={16} className="text-emerald-500" />
+                      <CheckCircle2 size={16} className="text-emerald-600 shrink-0" aria-hidden="true" />
                       {item}
                     </li>
                   ))}

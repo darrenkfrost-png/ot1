@@ -2,7 +2,7 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { PRACTITIONERS } from '../data';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { reviewsForPractitioner } from '../data/reviews';
-import { Award, Stethoscope, Mail, Phone, CheckCircle2, ChevronRight, Home, Calendar, MapPin, Star, Shield, Briefcase, Users } from 'lucide-react';
+import { Award, Stethoscope, Mail, Phone, CheckCircle2, ChevronRight, Home, Calendar, MapPin, Star, Shield, Briefcase, Users, Quote, Building2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAnalytics } from '../context/AnalyticsContext';
 
@@ -80,8 +80,13 @@ export default function PractitionerDetailPage() {
           after them. Show it first there; the real h1 below stays for screen
           readers and becomes visible from md up. */}
       <div className="md:hidden" aria-hidden="true">
-        <div className="text-4xl font-display font-medium text-slate-50 mb-2 tracking-tight">{practitioner.name}</div>
-        <div className="text-xl text-teal-300 font-light tracking-tight">{practitioner.role}</div>
+        {/* The name and role sit on a dark panel (as they do from md up), not
+            straight on the wallpaper, whose ground runs from near-black to
+            pale grey: teal-300 text needs a dark one under it. */}
+        <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 px-6 py-6 shadow-lg holographic-border">
+          <div className="relative text-4xl font-display font-medium text-white mb-2 tracking-tight">{practitioner.name}</div>
+          <div className="relative text-xl text-teal-300 font-light tracking-tight">{practitioner.role}</div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
@@ -98,55 +103,58 @@ export default function PractitionerDetailPage() {
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-3xl crystal-glass p-8 rounded-[2rem] border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] space-y-6 holographic-border"
+            className="bg-white/95 backdrop-blur-3xl crystal-glass p-7 md:p-6 xl:p-8 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] space-y-6 holographic-border"
           >
+            {/* Role first, then the letters after the name: the same order as
+                the title above, the team cards and the Credentials panel, so
+                every place reads name, role, qualifications. */}
+            <div className="flex items-center gap-4 md:max-xl:flex-col md:max-xl:items-start md:max-xl:gap-3 text-slate-700 relative z-10">
+              <div className="p-3 bg-teal-50 text-teal-700 rounded-xl">
+                <Stethoscope size={20} aria-hidden="true" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[11px] text-slate-600 font-bold uppercase tracking-[0.2em]">Role</span>
+                <span className="font-semibold text-slate-900">{practitioner.role}</span>
+              </div>
+            </div>
+
             {/* Not every practitioner publishes their qualification letters.
                 Where none are on record, saying nothing is the only honest
                 option — a stand-in title would be a claim we can't back. */}
             {practitioner.qualifications && (
               <>
-                <div className="flex items-center gap-4 text-slate-700 relative z-10">
-                  <div className="p-3 bg-teal-50 text-teal-600 rounded-xl">
-                    <Award size={20} />
+                <div className="w-full h-px bg-slate-200 relative z-10" />
+
+                <div className="flex items-center gap-4 md:max-xl:flex-col md:max-xl:items-start md:max-xl:gap-3 text-slate-700 relative z-10">
+                  <div className="p-3 bg-teal-50 text-teal-700 rounded-xl">
+                    <Award size={20} aria-hidden="true" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em]">Qualifications</span>
-                    <span className="font-semibold">{practitioner.qualifications}</span>
+                    <span className="text-[11px] text-slate-600 font-bold uppercase tracking-[0.2em]">Qualifications</span>
+                    <span className="font-semibold text-slate-900">{practitioner.qualifications}</span>
                   </div>
                 </div>
-
-                <div className="w-full h-px bg-slate-100" />
               </>
             )}
-            
-            <div className="flex items-center gap-4 text-slate-700">
-              <div className="p-3 bg-teal-50 text-teal-600 rounded-xl">
-                <Stethoscope size={20} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.2em]">Role</span>
-                <span className="font-semibold">{practitioner.role}</span>
-              </div>
-            </div>
 
             {/* There is no message portal — the practice is reached the way
                 any patient reaches it: the front desk phone and the clinic
                 inbox. Both routes below are real. */}
-            <div className="space-y-3">
+            <div className="space-y-3 relative z-10">
               <a
                 href={`tel:${CLINIC.telephoneLink}`}
                 onClick={() => trackClick(`Call About Practitioner: ${practitioner.name}`)}
-                className="w-full flex items-center justify-center gap-3 py-4 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-semibold transition-all shadow-lg shadow-teal-600/20 active:scale-[0.98] cursor-pointer"
+                className="w-full flex items-center justify-center gap-2.5 px-3 py-4 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-semibold transition-all shadow-lg shadow-teal-600/20 active:scale-[0.98] cursor-pointer"
               >
-                <Phone size={18} />
-                <span>Call {CLINIC.telephone}</span>
+                <Phone size={18} aria-hidden="true" className="shrink-0 md:hidden xl:block" />
+                <span className="text-center leading-snug">Call <span className="whitespace-nowrap">{CLINIC.telephone}</span></span>
               </a>
               <a
                 href={`mailto:${CLINIC.email}?subject=${encodeURIComponent(`Enquiry for ${practitioner.name}`)}`}
                 onClick={() => trackClick(`Email About Practitioner: ${practitioner.name}`)}
-                className="w-full flex items-center justify-center gap-3 py-4 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:text-teal-800 rounded-xl font-semibold transition-all shadow-sm active:scale-[0.98] cursor-pointer"
+                className="w-full flex items-center justify-center gap-2.5 px-3 py-4 leading-snug text-center bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:text-teal-800 rounded-xl font-semibold transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
-                <Mail size={18} />
+                <Mail size={18} aria-hidden="true" className="shrink-0 md:hidden xl:block" />
                 <span>Email about {practitioner.name.split(' ')[0]}</span>
               </a>
             </div>
@@ -154,74 +162,86 @@ export default function PractitionerDetailPage() {
         </div>
 
         <div className="md:col-span-8 space-y-12">
+          {/* The real h1: read aloud on every size, drawn from md up (a phone
+              shows the copy above the photo instead). "not-sr-only" also sets
+              margin: 0, which cancelled this column's space-y gap, so the
+              role line used to touch the About card. The gap is padding on an
+              inner box now, which that reset leaves alone. The name and role
+              sit on a dark panel rather than straight on the wallpaper. */}
           <div className="sr-only md:not-sr-only">
-            <h1 className="text-5xl md:text-6xl font-display font-medium text-slate-50 mb-4 tracking-tight">{practitioner.name}</h1>
-            <p className="text-2xl text-teal-300 font-light tracking-tight">{practitioner.role}</p>
+            <div className="md:pb-8">
+              <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-950 px-10 py-8 shadow-lg holographic-border">
+                <h1 className="relative text-5xl md:text-6xl font-display font-medium text-white mb-3 tracking-tight">{practitioner.name}</h1>
+                <p className="relative text-2xl text-teal-300 font-light tracking-tight">{practitioner.role}</p>
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-4">
-            <motion.section 
+          <div className="space-y-6 md:space-y-8">
+            <motion.section
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-white/95 backdrop-blur-3xl crystal-glass p-10 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] group relative overflow-hidden holographic-border"
+              className="bg-white/95 backdrop-blur-3xl crystal-glass p-7 sm:p-10 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] group relative overflow-hidden holographic-border"
             >
-              <div className="absolute top-0 right-0 p-8 opacity-[0.03] scale-150 text-teal-600 pointer-events-none group-hover:scale-125 transition-transform duration-[2000ms]">
+              <div aria-hidden="true" className="absolute top-0 right-0 p-8 opacity-[0.03] scale-150 text-teal-600 pointer-events-none group-hover:scale-125 transition-transform duration-[2000ms]">
                 <Stethoscope size={120} />
               </div>
-              <h2 className="text-sm font-black text-teal-700 uppercase tracking-[0.3em] mb-6 flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></div>
+              {/* teal-800: the lit edge tints the top-left of this card pale
+                  teal, and teal-700 on that measured 4.2:1 (4.5 needed). */}
+              <h2 className="relative z-10 text-sm font-black text-teal-800 uppercase tracking-[0.3em] mb-6 flex items-center gap-2">
+                <span aria-hidden="true" className="block w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
                 About
               </h2>
-              <div className="text-slate-600 leading-relaxed space-y-5 text-xl font-light relative z-10">
+              <div className="text-slate-700 leading-relaxed space-y-5 text-lg sm:text-xl font-light relative z-10">
                 <p>{practitioner.bio}</p>
               </div>
             </motion.section>
 
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid xl:grid-cols-2 gap-6 md:gap-8">
                 {practitioner.philosophy && (
-                    <motion.section 
+                    <motion.section
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3 }}
-                      className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-premium hover:shadow-xl transition-all"
+                      className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm"
                     >
-                    <h3 className="text-xs font-black text-slate-600 uppercase tracking-[0.3em] mb-6 flex items-center gap-3">
-                        <div className="w-8 h-8 flex items-center justify-center bg-teal-50 text-teal-600 rounded-xl font-display font-black">P</div>
+                    <h3 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
+                        <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl font-display font-black text-sm">P</span>
                         Core Philosophy
                     </h3>
-                    <p className="text-slate-600 leading-relaxed font-light text-lg">{practitioner.philosophy}</p>
+                    <p className="text-slate-700 leading-relaxed font-light text-lg">{practitioner.philosophy}</p>
                     </motion.section>
-                )}                
+                )}
                 {practitioner.approach && (
-                    <motion.section 
+                    <motion.section
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.35 }}
-                      className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-premium hover:shadow-xl transition-all"
+                      className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm"
                     >
-                    <h3 className="text-xs font-black text-slate-600 uppercase tracking-[0.3em] mb-6 flex items-center gap-3">
-                        <div className="w-8 h-8 flex items-center justify-center bg-teal-50 text-teal-600 rounded-xl font-display font-black">A</div>
+                    <h3 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
+                        <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl font-display font-black text-sm">A</span>
                         Approach
                     </h3>
-                    <p className="text-slate-600 leading-relaxed font-light text-lg">{practitioner.approach}</p>
+                    <p className="text-slate-700 leading-relaxed font-light text-lg">{practitioner.approach}</p>
                     </motion.section>
                 )}
             </div>
 
             {practitioner.caseStudies && practitioner.caseStudies.length > 0 && (
-              <motion.section 
+              <motion.section
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="bg-slate-900 p-10 rounded-[2.5rem] text-slate-100 shadow-lg"
+                className="bg-slate-900 p-7 sm:p-10 rounded-[2.5rem] text-slate-100 shadow-lg"
               >
                 <h3 className="text-2xl font-display font-semibold text-white mb-8 tracking-tight">Clinical Outcomes</h3>
                 <ul className="space-y-6">
                   {practitioner.caseStudies.map((cs, i) => (
-                    <li key={i} className="flex gap-4 text-slate-300 leading-relaxed text-lg font-light">
-                      <div className="mt-1.5 p-1 rounded-full bg-teal-500/20 text-teal-400">
-                         <CheckCircle2 size={16} />
+                    <li key={i} className="flex gap-4 text-slate-200 leading-relaxed text-lg font-light">
+                      <div className="mt-1.5 p-1 shrink-0 self-start rounded-full bg-teal-500/20 text-teal-300">
+                         <CheckCircle2 size={16} aria-hidden="true" />
                       </div>
                       {cs}
                     </li>
@@ -230,15 +250,21 @@ export default function PractitionerDetailPage() {
               </motion.section>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* These two headings were 18px bold capitals that wrapped onto
+                two lines beside a tiny icon, louder than the Core Philosophy
+                and Approach headings above them. They now share those
+                headings' small-caps label with an icon tile, so the four
+                small panels read as one set. */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-8">
               {practitioner.specialisations && practitioner.specialisations.length > 0 && (
-                <section className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                    <Shield size={16} /> Core Specialisations
+                <section className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                  <h2 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
+                    <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><Shield size={18} /></span>
+                    Core Specialisations
                   </h2>
                   <div className="flex flex-wrap gap-3">
                     {practitioner.specialisations.map((spec, i) => (
-                      <span key={i} className="px-4 py-2 bg-slate-50 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-widest border border-slate-100">
+                      <span key={i} className="px-4 py-2 bg-slate-50 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-widest border border-slate-200">
                         {spec}
                       </span>
                     ))}
@@ -247,20 +273,21 @@ export default function PractitionerDetailPage() {
               )}
 
               {practitioner.services && practitioner.services.length > 0 && (
-                <section className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
-                  <h2 className="text-lg font-bold text-slate-600 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
-                    <CheckCircle2 size={16} /> Clinical Services
+                <section className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+                  <h2 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
+                    <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><CheckCircle2 size={18} /></span>
+                    Clinical Services
                   </h2>
-                  <div className="flex flex-col gap-3">
+                  <ul className="flex flex-col gap-3">
                     {practitioner.services.map((service, i) => (
-                      <div key={i} className="flex items-center gap-3 text-slate-700 font-medium">
-                        <div className="w-6 h-6 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                      <li key={i} className="flex items-center gap-3 text-slate-700 font-medium">
+                        <span aria-hidden="true" className="w-6 h-6 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
                           <CheckCircle2 size={12} />
-                        </div>
+                        </span>
                         {service}
-                      </div>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </section>
               )}
             </div>
@@ -276,33 +303,33 @@ export default function PractitionerDetailPage() {
               What replaces it is only what the practice actually publishes:
               the role, the letters after their name, and who regulates them.
             */}
-            <section className="bg-white p-10 rounded-[3rem] border border-slate-100 shadow-sm shadow-slate-200/20">
-              <h2 className="text-2xl font-display font-semibold text-slate-900 mb-10 tracking-tight flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
+            <section className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+              <h2 className="text-2xl font-display font-semibold text-slate-900 mb-8 tracking-tight flex items-center gap-3">
+                <span aria-hidden="true" className="w-10 h-10 shrink-0 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <Briefcase size={20} />
-                </div>
+                </span>
                 Credentials
               </h2>
-              <dl className="space-y-8">
+              <dl className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                  <dt className="text-[10px] font-bold text-teal-700 uppercase tracking-widest sm:w-40 shrink-0">Role</dt>
+                  <dt className="text-[11px] font-bold text-teal-800 uppercase tracking-widest sm:w-40 shrink-0">Role</dt>
                   <dd className="text-lg font-bold text-slate-800">{practitioner.role}</dd>
                 </div>
                 {practitioner.qualifications && (
                   <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                    <dt className="text-[10px] font-bold text-teal-700 uppercase tracking-widest sm:w-40 shrink-0">Qualifications</dt>
+                    <dt className="text-[11px] font-bold text-teal-800 uppercase tracking-widest sm:w-40 shrink-0">Qualifications</dt>
                     <dd className="text-lg font-bold text-slate-800">{practitioner.qualifications}</dd>
                   </div>
                 )}
                 {isOsteopath && (
                   <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                    <dt className="text-[10px] font-bold text-teal-700 uppercase tracking-widest sm:w-40 shrink-0">Regulated by</dt>
-                    <dd className="text-base text-slate-600 font-light leading-relaxed">
+                    <dt className="text-[11px] font-bold text-teal-800 uppercase tracking-widest sm:w-40 shrink-0">Regulated by</dt>
+                    <dd className="text-base text-slate-700 font-light leading-relaxed">
                       <a
                         href={CLINIC.regulator.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-bold text-slate-800 hover:text-teal-600 transition-colors focus-visible:outline-teal-500"
+                        className="font-bold text-slate-800 hover:text-teal-800 underline decoration-teal-700/40 underline-offset-4 transition-colors focus-visible:outline-teal-500"
                       >
                         {CLINIC.regulator.name}
                         <span className="sr-only"> (opens in a new tab)</span>
@@ -321,11 +348,20 @@ export default function PractitionerDetailPage() {
                 one list under "Patient Experiences", so the hypnotherapist's
                 page showed a stranger's shoulder-injury review as if she had
                 treated it. See reviewsForPractitioner in data/reviews.ts. */}
+            {/* The two review sections now look different on purpose. Reviews
+                that name this practitioner are the main event: a solid teal
+                panel, white cards with a teal top edge and a quote mark.
+                Reviews about the clinic as a whole are the quieter second
+                list: a plain white panel with a clinic icon and a thin rule
+                beside each quote, no cards and no quote mark. */}
             {reviews.named.length > 0 && (
-              <section className="bg-teal-50/50 p-10 rounded-[3rem] border border-teal-100/50">
-                <div className="flex items-center justify-between mb-10">
-                  <h2 className="text-2xl font-display font-semibold text-slate-900 tracking-tight">Patient Experiences</h2>
-                  <div className="flex gap-1 text-amber-400">
+              <section aria-labelledby="named-reviews-heading" className="bg-teal-50 p-7 sm:p-10 rounded-[2.5rem] border border-teal-200 shadow-sm">
+                <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-8">
+                  <div>
+                    <p className="text-[11px] font-black uppercase tracking-[0.25em] text-teal-800 mb-2">Reviews that name {firstName}</p>
+                    <h2 id="named-reviews-heading" className="text-2xl font-display font-semibold text-slate-900 tracking-tight">Patient Experiences</h2>
+                  </div>
+                  <div aria-hidden="true" className="flex gap-1 text-amber-500">
                     <Star size={16} fill="currentColor" />
                     <Star size={16} fill="currentColor" />
                     <Star size={16} fill="currentColor" />
@@ -333,41 +369,53 @@ export default function PractitionerDetailPage() {
                     <Star size={16} fill="currentColor" />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
                   {reviews.named.map((testimonial, i) => (
-                    <div key={i} className="bg-white p-8 rounded-[2rem] shadow-sm border border-white/50 space-y-4">
-                      <p className="text-slate-600 font-light italic leading-relaxed">"{testimonial.quote}"</p>
-                      <p className="text-xs font-bold text-slate-900 uppercase tracking-widest">— {testimonial.author}</p>
-                    </div>
+                    <figure key={i} className="bg-white p-7 rounded-[1.75rem] shadow-sm border border-teal-100 border-t-4 border-t-teal-600 flex flex-col">
+                      <Quote aria-hidden="true" size={28} className="text-teal-600 mb-4 shrink-0" />
+                      <blockquote className="flex-1">
+                        <p className="text-slate-800 text-lg leading-relaxed">{testimonial.quote}</p>
+                      </blockquote>
+                      <figcaption className="mt-5 text-xs font-bold text-slate-900 uppercase tracking-widest">— {testimonial.author}</figcaption>
+                    </figure>
                   ))}
                 </div>
               </section>
             )}
 
             {reviews.general.length > 0 && (
-              <section className="bg-white/95 p-10 rounded-[3rem] border border-white/60 shadow-sm">
-                <h2 className="text-2xl font-display font-semibold text-slate-900 tracking-tight">What patients say about the clinic</h2>
-                <p className="mt-3 mb-10 text-base text-slate-600 leading-relaxed">
-                  These reviews are about the clinic as a whole and do not name {firstName}.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <section aria-labelledby="general-reviews-heading" className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-200 shadow-sm">
+                <div className="flex items-start gap-4">
+                  <span aria-hidden="true" className="w-10 h-10 shrink-0 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <Building2 size={20} />
+                  </span>
+                  <div>
+                    <h2 id="general-reviews-heading" className="text-xl font-display font-semibold text-slate-900 tracking-tight">What patients say about the clinic</h2>
+                    <p className="mt-2 text-base text-slate-700 leading-relaxed">
+                      These reviews are about the clinic as a whole and do not name {firstName}.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-8 grid grid-cols-1 xl:grid-cols-2 gap-x-10 gap-y-8">
                   {reviews.general.map((testimonial, i) => (
-                    <div key={i} className="bg-slate-50 p-8 rounded-[2rem] border border-slate-100 space-y-4">
-                      <p className="text-slate-600 font-light italic leading-relaxed">"{testimonial.quote}"</p>
-                      <p className="text-xs font-bold text-slate-900 uppercase tracking-widest">— {testimonial.author}</p>
-                    </div>
+                    <figure key={i} className="border-l-2 border-slate-300 pl-5">
+                      <blockquote>
+                        <p className="text-slate-700 font-light italic leading-relaxed">"{testimonial.quote}"</p>
+                      </blockquote>
+                      <figcaption className="mt-3 text-xs font-bold text-slate-700 uppercase tracking-widest">— {testimonial.author}</figcaption>
+                    </figure>
                   ))}
                 </div>
               </section>
             )}
 
-            <div className="bg-slate-900 p-12 rounded-[3.5rem] text-center space-y-8 relative overflow-hidden holographic-border crystal-glass border border-slate-800">
+            <div className="bg-slate-900 p-8 sm:p-12 rounded-[2.5rem] text-center space-y-8 relative overflow-hidden holographic-border crystal-glass border border-slate-800">
                <div className="absolute inset-0 neural-grid opacity-20 mix-blend-screen pointer-events-none z-0"></div>
                <div className="relative z-10 space-y-6">
                 <h2 className="text-3xl font-display font-medium text-white tracking-tight">
                   Start Your Recovery with {practitioner.name.split(' ')[0]}
                 </h2>
-                <p className="text-slate-400 max-w-md mx-auto font-light">
+                <p className="text-slate-300 max-w-md mx-auto font-light">
                   Book a direct session or initial assessment to begin your tailored health journey today.
                 </p>
                 <a

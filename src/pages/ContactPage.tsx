@@ -1,9 +1,43 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2, ChevronRight, ArrowRight, Clock, ShieldCheck, AlertTriangle, Calendar, ExternalLink } from 'lucide-react';
 import { useAnalytics } from '../context/AnalyticsContext';
 import { useToast } from '../components/ToastSystem';
 import { BOOKING_URL, CLINIC } from '../constants';
+
+/*
+ * An email address that may wrap after the @ but never inside a word. <wbr>
+ * offers a break without adding a character, so copying the address still
+ * gives exactly the address. (It used to break anywhere: "wellbei / ng.co.uk".)
+ */
+function EmailText({ email }: { email: string }) {
+  const at = email.indexOf('@');
+  if (at < 0) return <>{email}</>;
+  return (
+    <>
+      {email.slice(0, at + 1)}
+      <wbr />
+      {email.slice(at + 1)}
+    </>
+  );
+}
+
+/*
+ * The opening times, wrapped between times and never inside one. As one string
+ * it broke "8am / – 12 noon" across two lines. The words are CLINIC's own.
+ */
+function OpeningLine() {
+  return (
+    <>
+      {CLINIC.openingHours.slice(0, 2).map((h, i) => (
+        <Fragment key={h.days}>
+          {i > 0 && ' · '}
+          <span className="whitespace-nowrap">{h.days}, {h.hours}</span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 export default function ContactPage() {
   const { trackClick } = useAnalytics();
@@ -139,65 +173,79 @@ export default function ContactPage() {
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-7xl mx-auto px-4 md:px-6 py-12"
+      className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+      {/* THE PAGE HERO - the same panel, eyebrow, headline and lead as Gallery,
+          Resources, Locations and Questions. It used to be the top of the left
+          column, straight on the wallpaper: the lead measured 4.1:1 and, being
+          squeezed into a third of the page, the headline broke into four
+          lines. Full width on a solid dark ground it reads the same wherever
+          the page is scrolled to. */}
+      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
+        <div className="relative z-10 max-w-3xl space-y-5">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+            <MessageSquare size={16} aria-hidden="true" /> Get in Touch
+          </span>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">
+            Let's start your <span className="text-teal-300">recovery.</span>
+          </h1>
+          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">
+            Questions about a treatment, times or prices? Send a message, or ring the clinic.
+          </p>
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
+      </header>
+
+      {/* Side by side only from 1280px up. With the sidebar taking 280px, a
+          1024px screen left the form column 254px wide and the details column
+          not much more; below 1280px the cards sit in a pair of columns and
+          the form takes the full width underneath. */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-12">
         {/* Left Column: Info */}
-        <div className="lg:col-span-5 space-y-12">
-          <div className="space-y-6">
-            <span className="text-sm font-black text-teal-400 uppercase tracking-[0.4em]">Get in Touch</span>
-            <h1 className="text-5xl md:text-7xl font-display font-medium text-slate-50 tracking-tight leading-[0.9]">
-              Let's start your <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-500">recovery.</span>
-            </h1>
-            <p className="text-xl text-slate-300 font-light leading-relaxed max-w-sm">
-              Questions about a treatment, times or prices? Send a message, or ring the clinic.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6">
-            <div className="flex gap-6 p-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
-              <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <Phone size={24} />
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Telephone</p>
-                <a href={`tel:${CLINIC.telephoneLink}`} className="text-xl font-bold text-slate-900 hover:text-teal-600 transition-colors block">
-                  {CLINIC.telephone}
-                </a>
-                <p className="text-xs text-slate-500 font-medium">{CLINIC.openingHours.slice(0, 2).map((h) => `${h.days}, ${h.hours}`).join(" · ")}</p>
-              </div>
+        <div className="xl:col-span-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6 content-start">
+          <div className="flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <Phone size={24} aria-hidden="true" />
             </div>
-
-            <div className="flex gap-6 p-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
-              <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <Mail size={24} />
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Email</p>
-                <a href={`mailto:${CLINIC.email}`} className="text-lg font-bold text-slate-900 hover:text-teal-600 transition-colors block break-all">
-                  {CLINIC.email}
-                </a>
-                <p className="text-xs text-slate-500 font-medium">We answer as soon as we can</p>
-              </div>
-            </div>
-
-            <div className="flex gap-6 p-8 bg-white rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
-              <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                <MapPin size={24} />
-              </div>
-              <div className="space-y-1">
-                <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">The Clinic</p>
-                <p className="text-xl font-bold text-slate-900">{CLINIC.address.town}, {CLINIC.address.county}</p>
-                <p className="text-xs text-slate-500 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
-              </div>
+            <div className="space-y-1">
+              <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest">Telephone</p>
+              <a href={`tel:${CLINIC.telephoneLink}`} className="text-xl font-bold text-slate-900 hover:text-teal-700 transition-colors block">
+                {CLINIC.telephone}
+              </a>
+              <p className="text-xs text-slate-600 font-medium"><OpeningLine /></p>
             </div>
           </div>
 
-          <div className="p-8 bg-slate-950 rounded-[3rem] text-white space-y-6 relative overflow-hidden group">
-             <div className="relative z-10 flex items-center gap-6">
-                <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-teal-400 shrink-0">
-                  <ShieldCheck size={32} />
+          <div className="flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <Mail size={24} aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest">Email</p>
+              {/* Breaks after the @ if it must, never in the middle of a
+                  word ("wellbei / ng.co.uk"). */}
+              <a href={`mailto:${CLINIC.email}`} className="text-sm sm:text-base font-bold text-slate-900 hover:text-teal-700 transition-colors block break-words">
+                <EmailText email={CLINIC.email} />
+              </a>
+              <p className="text-xs text-slate-600 font-medium">We answer as soon as we can</p>
+            </div>
+          </div>
+
+          <div className="flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all md:col-span-2 xl:col-span-1">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <MapPin size={24} aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest">The Clinic</p>
+              <p className="text-xl font-bold text-slate-900">{CLINIC.address.town}, {CLINIC.address.county}</p>
+              <p className="text-xs text-slate-600 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
+            </div>
+          </div>
+
+          <div className="p-6 sm:p-8 bg-slate-950 rounded-[2rem] sm:rounded-[3rem] text-white relative overflow-hidden group md:col-span-2 xl:col-span-1">
+             <div className="relative z-10 flex items-center gap-4 sm:gap-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 flex items-center justify-center text-teal-400 shrink-0">
+                  <ShieldCheck size={32} aria-hidden="true" />
                 </div>
                 <div>
                    <h2 className="text-lg font-bold">What happens to your message</h2>
@@ -211,7 +259,7 @@ export default function ContactPage() {
                      * so the claim is gone and the link waits for a real
                      * privacy notice from the clinic.
                      */}
-                   <p className="text-slate-300 text-sm font-light">What you send here goes to the clinic and is used only to answer your message. It travels over an encrypted connection. If you would like to know how the clinic keeps your details, please ask.</p>
+                   <p className="mt-1 text-slate-300 text-sm font-light">What you send here goes to the clinic and is used only to answer your message. It travels over an encrypted connection. If you would like to know how the clinic keeps your details, please ask.</p>
                 </div>
              </div>
              <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-1000"></div>
@@ -219,7 +267,7 @@ export default function ContactPage() {
         </div>
 
         {/* Right Column: Form */}
-        <div className="lg:col-span-7">
+        <div className="xl:col-span-7">
           <AnimatePresence mode="wait">
             {!isSuccess ? (
               <motion.div 
@@ -227,7 +275,7 @@ export default function ContactPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="bg-white rounded-[4rem] p-10 md:p-16 border border-slate-100 shadow-premium"
+                className="bg-white rounded-[2.5rem] md:rounded-[4rem] p-6 sm:p-10 border border-slate-100 shadow-premium"
               >
                 <form onSubmit={handleSubmit} className="space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -243,7 +291,7 @@ export default function ContactPage() {
                         onChange={handleChange}
                         placeholder="John Doe"
                         {...errorProps('name')}
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium aria-invalid:border-red-700"
+                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium aria-invalid:border-red-700"
                       />
                       {errorText('name')}
                     </div>
@@ -259,7 +307,7 @@ export default function ContactPage() {
                         onChange={handleChange}
                         placeholder="john@example.com"
                         {...errorProps('email')}
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium aria-invalid:border-red-700"
+                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium aria-invalid:border-red-700"
                       />
                       {errorText('email')}
                     </div>
@@ -276,7 +324,7 @@ export default function ContactPage() {
                         value={formData.phone}
                         onChange={handleChange}
                         placeholder="+44 7000 000000"
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium"
+                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium"
                       />
                     </div>
                     <div className="space-y-3">
@@ -286,7 +334,7 @@ export default function ContactPage() {
                         name="subject"
                         value={formData.subject}
                         onChange={handleChange}
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium appearance-none"
+                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium appearance-none"
                       >
                         <option>General Enquiry</option>
                         <option>Booking Request</option>
@@ -307,7 +355,7 @@ export default function ContactPage() {
                       onChange={handleChange}
                       placeholder="How can we help you today?"
                       {...errorProps('message')}
-                      className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium resize-none aria-invalid:border-red-700"
+                      className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium resize-none aria-invalid:border-red-700"
                     />
                     {errorText('message')}
                   </div>
@@ -322,7 +370,7 @@ export default function ContactPage() {
                         <p className="font-bold text-amber-900">
                           We could not send that message
                         </p>
-                        <p className="text-sm text-amber-900/80 leading-relaxed font-light">
+                        <p className="text-sm text-amber-900 leading-relaxed">
                           Nothing has reached us, so please do not wait for a reply to this. Booking
                           online works and reaches the clinic directly — or call us if it is urgent.
                         </p>
@@ -334,7 +382,7 @@ export default function ContactPage() {
                         >
                           <Mail size={16} aria-hidden="true" /> Send this by email instead
                         </a>
-                        <p className="text-sm text-amber-900/80 leading-relaxed font-light">
+                        <p className="text-sm text-amber-900 leading-relaxed">
                           That opens your email app with everything you have written already in it,
                           addressed to the clinic — nothing to retype.
                         </p>
@@ -355,7 +403,7 @@ export default function ContactPage() {
                   <div className="pt-4">
                     <button
                       disabled={isSubmitting}
-                      className="w-full py-6 bg-teal-700 hover:bg-teal-700 text-white rounded-3xl font-bold text-xl transition-all shadow-xl shadow-teal-600/20 active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-50 disabled:grayscale group"
+                      className="w-full py-6 bg-teal-700 hover:bg-teal-800 text-white rounded-3xl font-bold text-xl transition-all shadow-xl shadow-teal-600/20 active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-50 disabled:grayscale group"
                     >
                       {isSubmitting ? (
                         <>
@@ -372,13 +420,13 @@ export default function ContactPage() {
                     </button>
                   </div>
                   
-                  <div className="flex items-center justify-center gap-8 pt-4">
-                     <div className="flex items-center gap-2 text-[10px] font-black text-slate-600 uppercase tracking-[0.2em]">
-                        <Clock size={12} className="text-teal-500" />
-                        {CLINIC.openingHours.slice(0, 2).map((h) => `${h.days}, ${h.hours}`).join(" · ")}
+                  <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 pt-4">
+                     <div className="flex items-center gap-2 text-[11px] font-black text-slate-600 uppercase tracking-[0.15em]">
+                        <Clock size={12} className="shrink-0 text-teal-700" aria-hidden="true" />
+                        <span><OpeningLine /></span>
                      </div>
-                     <div className="flex items-center gap-2 text-[10px] font-black text-slate-600 uppercase tracking-[0.2em]">
-                        <MessageSquare size={12} className="text-teal-500" />
+                     <div className="flex items-center gap-2 text-[11px] font-black text-slate-600 uppercase tracking-[0.15em]">
+                        <MessageSquare size={12} className="shrink-0 text-teal-700" aria-hidden="true" />
                         Professional Advice
                      </div>
                   </div>
@@ -389,7 +437,7 @@ export default function ContactPage() {
                 key="success"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="h-full bg-teal-700 rounded-[4rem] p-16 text-center flex flex-col items-center justify-center text-white space-y-8"
+                className="h-full bg-teal-700 rounded-[2.5rem] md:rounded-[4rem] p-8 sm:p-12 md:p-16 text-center flex flex-col items-center justify-center text-white space-y-8"
               >
                 <div className="w-32 h-32 rounded-[3rem] bg-white/20 flex items-center justify-center mb-4">
                    <CheckCircle2 size={64} className="text-white" />

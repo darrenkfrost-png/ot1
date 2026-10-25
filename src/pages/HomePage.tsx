@@ -74,10 +74,10 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-32 max-w-7xl mx-auto pb-48">
+    <div className="space-y-32 max-w-7xl mx-auto pb-16">
 
       {/* Hero Section - Elevated Cinematic */}
-      <section ref={heroRef} className="relative rounded-[4rem] overflow-hidden min-h-[850px] flex flex-col justify-center p-8 sm:p-16 lg:p-32 text-white shadow-glow-teal group holographic-border">
+      <section ref={heroRef} className="relative rounded-[4rem] overflow-hidden min-h-[850px] flex flex-col justify-center p-8 sm:p-16 sm:pb-36 lg:p-20 lg:pb-36 xl:p-32 xl:pb-40 text-white shadow-glow-teal group holographic-border">
         <motion.div 
            style={{ y: heroY, opacity: heroOpacity, scale: heroScale }}
            className="absolute inset-0 z-0 bg-slate-900 overflow-hidden"
@@ -125,7 +125,7 @@ export default function HomePage() {
             {/* "Transformative." is the longest word here and at text-6xl it ran off
                 the right edge of a 375px phone. Scaled from the viewport so the word
                 always fits, capped at the old desktop size. */}
-            <motion.h1 variants={fadeInUp} className="text-[clamp(2.5rem,11vw,8rem)] font-display font-medium tracking-tighter leading-[0.85] text-white mb-10 drop-shadow-2xl">
+            <motion.h1 variants={fadeInUp} className="text-[clamp(2.5rem,8vw,8rem)] font-display font-medium tracking-tighter leading-[0.85] text-white mb-10 drop-shadow-2xl">
               Precise. Clinical. <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500 bg-300% animate-gradient-x drop-shadow-sm">Transformative.</span>
             </motion.h1>
@@ -141,14 +141,14 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row items-center gap-6 pt-8"
+            className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-6 pt-8"
           >
             <div className="w-full sm:w-auto flex flex-col items-center gap-2">
               <a
                 href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-inset calm-cta w-full sm:w-auto px-12 py-6 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xl transition-all shadow-[0_0_40px_rgba(20,184,166,0.3)] hover:shadow-[0_0_60px_rgba(20,184,166,0.5)] hover:-translate-y-1.5 active:scale-[0.98] flex items-center justify-center gap-4 group cinematic-glow"
+                className="focus-inset calm-cta sm:whitespace-nowrap w-full sm:w-auto px-12 py-6 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xl transition-all shadow-[0_0_40px_rgba(20,184,166,0.3)] hover:shadow-[0_0_60px_rgba(20,184,166,0.5)] hover:-translate-y-1.5 active:scale-[0.98] flex items-center justify-center gap-4 group cinematic-glow"
                 aria-label="Book Assessment — opens our booking system in a new tab"
               >
                 <Calendar size={22} className="group-hover:rotate-12 transition-transform" />
@@ -159,7 +159,7 @@ export default function HomePage() {
                 Opens our secure booking system in a new tab
               </span>
             </div>
-            <Link to="/treatments" className="w-full sm:w-auto px-12 py-6 rounded-2xl bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white font-semibold text-lg transition-all hover:border-white/30 flex items-center justify-center gap-4 group/btn shadow-[0_8px_32px_0_rgba(255,255,255,0.05)]">
+            <Link to="/treatments" className="sm:whitespace-nowrap w-full sm:w-auto px-12 py-6 rounded-2xl bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white font-semibold text-lg transition-all hover:border-white/30 flex items-center justify-center gap-4 group/btn shadow-[0_8px_32px_0_rgba(255,255,255,0.05)]">
               Our Treatments <ChevronRight size={18} className="opacity-50 group-hover/btn:translate-x-1 group-hover/btn:opacity-100 transition-all" />
             </Link>
           </motion.div>
@@ -179,7 +179,7 @@ export default function HomePage() {
           transition={{ delay: 2, duration: 1 }}
           className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 hidden sm:flex pointer-events-none"
         >
-           <span className="text-[9px] font-black uppercase tracking-[0.4em] text-slate-200">Scroll to Explore</span>
+           <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-200">Scroll to Explore</span>
            <div className="w-px h-12 bg-gradient-to-b from-white/40 to-transparent relative overflow-hidden">
              <motion.div
                 animate={calm ? { y: 0 } : { y: [0, 48] }}
@@ -204,11 +204,11 @@ export default function HomePage() {
           { label: "Meet the Team", icon: Users, path: "/practitioners", color: "bg-white/95 backdrop-blur-3xl border-white/40 text-slate-900 shadow-premium", sub: "Who You Will See", desc: "Each practitioner's training and interests.", hoverColor: "group-hover:bg-white" },
           { label: "Recovery Tools", icon: Activity, path: "/dashboard", color: "bg-white/95 backdrop-blur-3xl border-white/40 text-slate-900 shadow-premium", sub: "A Preview", desc: "A look at the tools we are building.", hoverColor: "group-hover:bg-white" }
         ].map((action, i) => (
-          <motion.div key={i} variants={fadeInUp}>
-            <Link 
-              to={action.path} 
+          <motion.div key={i} variants={fadeInUp} className="h-full">
+            <Link
+              to={action.path}
               className={cn(
-                "p-8 rounded-[2.5rem] border transition-all duration-700 group flex flex-col justify-between h-64 relative overflow-hidden block", 
+                "p-8 rounded-[2.5rem] border transition-all duration-700 group flex flex-col justify-between min-h-64 h-full relative overflow-hidden block",
                 action.color,
                 action.hoverColor
               )}
@@ -221,15 +221,17 @@ export default function HomePage() {
                  <div>
                    <div className={cn(
                      "w-14 h-14 rounded-[1.2rem] flex items-center justify-center mb-6 transition-transform group-hover:scale-110 group-hover:rotate-3 duration-500 shadow-lg",
-                     action.color.includes('bg-white') ? "bg-teal-50 text-teal-600 border border-teal-100/50" : "bg-white/10 text-white border border-white/20 backdrop-blur-md"
+                     action.color.includes('bg-white') ? "bg-teal-50 text-teal-700 border border-teal-100/50" : "bg-white/10 text-white border border-white/20 backdrop-blur-md"
                    )}>
-                     <action.icon size={28} />
+                     <action.icon size={28} aria-hidden="true" />
                    </div>
                    {/* h2, not h4: these four are the page's main choices and sit
                        directly under the h1. The classes set the size, so the
                        level change is invisible and only helps screen readers. */}
                    <h2 className="font-display font-bold text-2xl tracking-tight leading-tight mb-2 drop-shadow-sm">{action.label}</h2>
-                   <p className={cn("text-[10px] font-black uppercase tracking-[0.25em]", action.color.includes('bg-teal') || action.color.includes('bg-slate') ? "text-white/90" : "text-teal-700")}>{action.sub}</p>
+                   {/* Solid white, not 90%: on the teal card 90% white was 4.45:1,
+                       a hair under the 4.5:1 floor. */}
+                   <p className={cn("text-[11px] font-black uppercase tracking-[0.2em]", action.color.includes('bg-teal') || action.color.includes('bg-slate') ? "text-white" : "text-teal-700")}>{action.sub}</p>
                  </div>
                  {/*
                    * These cards are translucent, so the colour behind the text
@@ -237,9 +239,13 @@ export default function HomePage() {
                    * for the pale ones - not the page and not white. Measured
                    * against that real backdrop, grey-500 came out at 1.86:1
                    * and the 60% white at 3.01:1, both well under the 4.5:1
-                   * floor. Grey-800 gives 5.73:1 and 90% white 4.76:1.
+                   * floor. Grey-800 gives 5.73:1 and 90% white 4.76:1 - but on the
+                   * teal card 90% white measured 4.45:1, so the dark cards use
+                   * solid white. The card now grows to hold the whole sentence
+                   * (it used to be clipped to one line of "See what we treat,
+                   * then") instead of cutting it off.
                    */}
-                 <p className={cn("text-sm font-medium relative z-10 line-clamp-2", action.color.includes('bg-white') ? "text-slate-800" : "text-white/90")}>{action.desc}</p>
+                 <p className={cn("text-sm font-medium relative z-10 mt-4", action.color.includes('bg-white') ? "text-slate-800" : "text-white")}>{action.desc}</p>
                </div>
                
                {/* Background Decoration */}
@@ -249,101 +255,130 @@ export default function HomePage() {
         ))}
       </motion.section>
 
-      {/* The CT6 Method - Advanced Parallax Typography */}
-      <section className="py-20 border-y border-slate-100 relative overflow-hidden">
-        {/* Decorative background element */}
-        <div className="absolute top-1/2 left-0 -translate-y-1/2 w-full h-[600px] bg-slate-50/50 -z-10 skew-y-3"></div>
-        <div className="absolute -left-64 top-0 w-128 h-128 bg-teal-500/5 rounded-full blur-[160px] pointer-events-none"></div>
+      {/* How treatment works. A calm dark panel, like "What we treat" below.
+          The heading and the lead paragraph used to sit straight on the
+          wallpaper behind a skewed pale polygon, so their ground ran from
+          white to near-black down the page and measured 1.0:1 at worst. On a
+          solid panel the ground never changes. The three steps are an ordered
+          list sized by their own words (they were stretched to 540px with the
+          text in the top half), with a connector between them on a wide screen
+          and a visible "Step n" label everywhere. The big 01/02/03 are
+          decoration only, hidden from screen readers. */}
+      <section aria-labelledby="how-treatment-works" className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-slate-950 text-white p-5 sm:p-12 xl:p-16 shadow-2xl holographic-border">
+        <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute inset-0 neural-grid opacity-20 mix-blend-screen"></div>
+          <div className="absolute -left-40 -top-40 w-[560px] h-[560px] bg-teal-500/15 rounded-full blur-[160px]"></div>
+          <div className="absolute -bottom-48 -right-32 w-[520px] h-[520px] bg-blue-600/10 rounded-full blur-[160px]"></div>
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 relative z-10">
-           <motion.div 
-             initial={{ opacity: 0, x: -30 }}
-             whileInView={{ opacity: 1, x: 0 }}
+        <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-16 xl:items-end">
+           <motion.div
+             initial={{ opacity: 0, y: 24 }}
+             whileInView={{ opacity: 1, y: 0 }}
              viewport={{ once: true }}
              transition={{ duration: 0.8 }}
-             className="lg:border-r border-slate-100 pr-8 space-y-8"
+             className="xl:col-span-7 space-y-6"
            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-700 rounded-full border border-teal-100/50">
-                 <MousePointerClick size={14} />
-                 <span className="text-[10px] font-black uppercase tracking-[0.3em]">The CT6 Standard</span>
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 text-teal-200 rounded-full border border-teal-400/30">
+                 <MousePointerClick size={14} aria-hidden="true" />
+                 <span className="text-[11px] font-black uppercase tracking-[0.3em]">The CT6 Standard</span>
               </div>
-              <h2 className="text-5xl font-display font-medium tracking-tight text-slate-50 leading-[1.1]">How <span className="underline decoration-teal-300 underline-offset-8">treatment</span> works.</h2>
-              <p className="text-xl text-slate-400 font-light leading-relaxed">
-                We look for what is actually causing the problem, treat that, and show you how to keep it settled — rather than easing the symptoms for a day.
-              </p>
-              <div className="pt-6">
-                 {/* Resources holds the films, a written guide and common
-                     questions. The full set of illustrated guides is on the
-                     Gallery page, which the "Illustrated Guides" tile below
-                     links to. */}
-                 <Link to="/resources" className="focus-inset inline-flex items-center gap-3 px-8 py-4 bg-slate-950 text-white rounded-2xl text-xs font-bold uppercase tracking-widest group shadow-xl shadow-slate-900/20 hover:-translate-y-1 transition-all">
-                    Guides, films and answers <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                 </Link>
-              </div>
+              <h2 id="how-treatment-works" className="text-4xl sm:text-5xl xl:text-6xl font-display font-medium tracking-tight text-white leading-[1.1]">How <span className="underline decoration-teal-300 underline-offset-8">treatment</span> works.</h2>
            </motion.div>
 
-           <div className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-8">
-              {[
-                { 
-                  step: "01", 
-                  title: "Assessment", 
-                  desc: "A full case history and a hands-on examination, to find what is actually behind the pain.",
-                  icon: ScanFace
-                },
-                { 
-                  step: "02", 
-                  title: "Treatment", 
-                  desc: "Hands-on treatment matched to what the assessment found, with exercises that suit you.",
-                  icon: Zap
-                },
-                { 
-                  step: "03", 
-                  title: "Keeping It Settled", 
-                  // "ensure the issue never returns" is a promise no clinician can
-                  // keep, and one a regulator would take a dim view of.
-                  desc: "Final stage work on the movement habits behind the problem, so you leave with a plan for keeping it settled.",
-                  icon: ShieldCheck
-                }
-              ].map((m, i) => (
-                <motion.div 
-                   key={i} 
-                   initial={{ opacity: 0, y: 40 }}
-                   whileInView={{ opacity: 1, y: 0 }}
-                   viewport={{ once: true }}
-                   transition={{ delay: i * 0.2, duration: 0.8 }}
-                   className="space-y-6 relative group p-8 rounded-[2.5rem] bg-white border border-slate-100 shadow-sm hover:shadow-2xl hover:border-teal-100 transition-all duration-500 overflow-hidden"
-                >
-                   <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/5 rounded-bl-full mr-[-4rem] mt-[-4rem] group-hover:scale-150 transition-transform duration-700"></div>
-                   
-                   <div className="text-8xl font-display font-black text-slate-50 absolute -top-4 -right-4 -z-0 group-hover:text-teal-50 transition-colors pointer-events-none select-none tracking-tighter">{m.step}</div>
-                   
-                   <div className="w-14 h-14 rounded-2xl bg-slate-950 text-white flex items-center justify-center shadow-lg group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500 relative z-10 border-2 border-slate-800">
-                      <m.icon size={24} />
-                   </div>
-                   <h3 className="text-2xl font-bold text-slate-900 tracking-tight mt-12 relative z-10 group-hover:text-teal-700 transition-colors">{m.title}</h3>
-                   <div className="w-6 h-1 bg-teal-500 rounded-full relative z-10"></div>
-                   <p className="text-sm text-slate-500 font-medium leading-relaxed relative z-10">{m.desc}</p>
-                </motion.div>
-              ))}
-           </div>
+           <motion.div
+             initial={{ opacity: 0, y: 24 }}
+             whileInView={{ opacity: 1, y: 0 }}
+             viewport={{ once: true }}
+             transition={{ duration: 0.8, delay: 0.1 }}
+             className="xl:col-span-5 space-y-8"
+           >
+              <p className="text-lg sm:text-xl text-slate-300 font-light leading-relaxed">
+                We look for what is actually causing the problem, treat that, and show you how to keep it settled — rather than easing the symptoms for a day.
+              </p>
+              {/* Resources holds the films, a written guide and common
+                  questions. The full set of illustrated guides is on the
+                  Gallery page, which the "Illustrated Guides" tile below
+                  links to. */}
+              <Link to="/resources" className="focus-inset inline-flex items-center gap-3 px-8 py-4 bg-white text-slate-950 hover:bg-teal-50 rounded-2xl text-xs font-black uppercase tracking-widest group shadow-xl shadow-slate-950/40 hover:-translate-y-1 transition-all">
+                 Guides, films and answers <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+              </Link>
+           </motion.div>
         </div>
+
+        <ol role="list" className="relative z-10 mt-12 xl:mt-16 grid grid-cols-1 xl:grid-cols-3 gap-5 xl:gap-10">
+           {[
+             {
+               step: "01",
+               title: "Assessment",
+               desc: "A full case history and a hands-on examination, to find what is actually behind the pain.",
+               icon: ScanFace
+             },
+             {
+               step: "02",
+               title: "Treatment",
+               desc: "Hands-on treatment matched to what the assessment found, with exercises that suit you.",
+               icon: Zap
+             },
+             {
+               step: "03",
+               title: "Keeping It Settled",
+               // "ensure the issue never returns" is a promise no clinician can
+               // keep, and one a regulator would take a dim view of.
+               desc: "Final stage work on the movement habits behind the problem, so you leave with a plan for keeping it settled.",
+               icon: ShieldCheck
+             }
+           ].map((m, i, all) => (
+             <motion.li
+                key={m.step}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.2, duration: 0.8 }}
+                className="group relative flex flex-col p-6 xl:p-8 rounded-[2rem] xl:rounded-[2.5rem] bg-slate-900/80 border border-slate-700/60 hover:border-teal-400/40 hover:bg-slate-900 transition-colors duration-500"
+             >
+                {/* Decoration: the big numeral sits in the bottom corner, clipped
+                    to the card, and is hidden from screen readers. */}
+                <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[inherit] pointer-events-none">
+                   <div className="absolute -bottom-5 right-2 text-8xl font-display font-black text-white/5 group-hover:text-teal-300/10 transition-colors select-none tracking-tighter leading-none">{m.step}</div>
+                </div>
+
+                <div className="relative z-10 flex items-center justify-between gap-4">
+                   <div className="w-14 h-14 rounded-2xl bg-teal-500/15 text-teal-300 border border-teal-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
+                      <m.icon size={24} aria-hidden="true" />
+                   </div>
+                   <span className="text-[11px] font-black uppercase tracking-[0.25em] text-teal-300">Step {i + 1}</span>
+                </div>
+                <h3 className="relative z-10 mt-8 text-2xl font-bold text-white tracking-tight">{m.title}</h3>
+                <div className="relative z-10 mt-4 w-6 h-1 bg-teal-400 rounded-full"></div>
+                <p className="relative z-10 mt-4 text-base text-slate-300 leading-relaxed">{m.desc}</p>
+
+                {/* A connector to the next step, where the cards sit side by side. */}
+                {i < all.length - 1 && (
+                  <span aria-hidden="true" className="hidden xl:flex absolute top-11 -right-9 z-20 w-8 h-8 items-center justify-center rounded-full bg-slate-950 border border-teal-400/40 text-teal-300">
+                    <ChevronRight size={16} />
+                  </span>
+                )}
+             </motion.li>
+           ))}
+        </ol>
       </section>
 
       {/* Real-Time Health Insights - Holographic Frame */}
-      <section className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[4rem] p-6 sm:p-12 lg:p-20 shadow-[0_20px_60px_-15px_rgba(31,38,135,0.1)] border border-white/80 relative overflow-hidden holographic-border">
+      <section className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-6 sm:p-12 xl:p-16 shadow-[0_20px_60px_-15px_rgba(31,38,135,0.1)] border border-white/80 relative overflow-hidden holographic-border">
         <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
         <div className="absolute -top-[50%] -left-[10%] w-[120%] h-[200%] bg-gradient-to-br from-teal-500/5 via-transparent to-blue-500/5 pointer-events-none z-0 transform -rotate-12 blur-3xl"></div>
         
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center relative z-10">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-16 items-center relative z-10">
             <motion.div 
               initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
-              className="lg:col-span-5 space-y-10 order-2 lg:order-1"
+              className="xl:col-span-5 space-y-10 order-2 xl:order-1"
             >
                 <div className="space-y-6">
-                  <span className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-teal-50 text-teal-800 font-bold text-[10px] uppercase tracking-[0.3em] border border-teal-100 shadow-sm">
+                  <span className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-teal-50 text-teal-800 font-bold text-[11px] uppercase tracking-[0.3em] border border-teal-100 shadow-sm">
                     <TrendingUp size={16} /> At a Glance
                   </span>
                   <h2 className="text-5xl md:text-6xl font-display font-medium text-slate-900 tracking-tight leading-[1.1]">
@@ -399,10 +434,10 @@ export default function HomePage() {
                whileInView={{ opacity: 1, scale: 1 }}
                viewport={{ once: true }}
                transition={{ duration: 0.8 }}
-               className="lg:col-span-7 order-1 lg:order-2 grid grid-cols-2 gap-6 pb-8 lg:pb-0 relative"
+               className="xl:col-span-7 order-1 xl:order-2 grid grid-cols-1 min-[480px]:grid-cols-2 gap-6 pb-8 xl:pb-0 relative"
             >
                {/* Decorative grid lines */}
-               <div className="absolute inset-0 grid grid-cols-2 gap-6 pointer-events-none">
+               <div className="absolute inset-0 hidden min-[480px]:grid grid-cols-2 gap-6 pointer-events-none" aria-hidden="true">
                   <div className="border-r-2 border-b-2 border-slate-100 rounded-br-[3rem] w-full h-full opacity-50"></div>
                   <div className="border-b-2 border-slate-100 w-full h-full opacity-50"></div>
                </div>
@@ -413,14 +448,14 @@ export default function HomePage() {
                  { icon: Clock, label: "Open", val: "Mon–Sat", desc: `Weekdays ${CLINIC.openingHours[0].hours}, Saturday ${CLINIC.openingHours[1].hours}.` },
                  { icon: MapPin, label: "Location", val: CLINIC.address.town, desc: `${CLINIC.address.line1}, ${CLINIC.address.postcode}.` }
                ].map((item, i) => (
-                 <div key={i} className="bg-white/95 backdrop-blur-sm border border-slate-100 p-8 rounded-[2.5rem] hover:bg-white hover:shadow-[0_20px_40px_rgba(0,0,0,0.05)] hover:border-teal-100 hover:-translate-y-1 transition-all duration-500 group relative overflow-hidden">
+                 <div key={i} className="bg-white/95 backdrop-blur-sm border border-slate-100 p-6 sm:p-8 rounded-[2.5rem] hover:bg-white hover:shadow-[0_20px_40px_rgba(0,0,0,0.05)] hover:border-teal-100 hover:-translate-y-1 transition-all duration-500 group relative overflow-hidden">
                     <div className="absolute -right-12 -top-12 w-32 h-32 bg-slate-50 rounded-full group-hover:scale-150 group-hover:bg-teal-50/50 transition-all duration-700 -z-10"></div>
                     <div className="w-14 h-14 bg-slate-50 border border-slate-100 rounded-[1.2rem] shadow-sm flex items-center justify-center text-slate-800 mb-6 group-hover:scale-110 group-hover:bg-teal-700 group-hover:text-white transition-all duration-500 group-hover:border-transparent">
-                      <item.icon size={26} strokeWidth={1.5} />
+                      <item.icon size={26} strokeWidth={1.5} aria-hidden="true" />
                     </div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-800 mb-2">{item.label}</p>
+                    <p className="text-[11px] font-black uppercase tracking-[0.25em] text-teal-800 mb-2">{item.label}</p>
                     <h3 className="font-display font-medium text-2xl text-slate-900 mb-2">{item.val}</h3>
-                    <p className="text-sm text-slate-500 font-medium">{item.desc}</p>
+                    <p className="text-sm text-slate-600 font-medium">{item.desc}</p>
                  </div>
                ))}
             </motion.div>
@@ -430,31 +465,41 @@ export default function HomePage() {
         <div className="absolute -top-32 -right-32 w-[600px] h-[600px] bg-teal-400/10 rounded-full blur-[120px] pointer-events-none mix-blend-multiply"></div>
       </section>
 
-      {/* Specialists Spotlight - Elevated */}
-      <section className="space-y-16 relative">
+      {/* Specialists Spotlight - Elevated. The heading block is a dark panel
+          (its lead paragraph used to be grey on the wallpaper, 2.2:1), and
+          "View Profile" is a solid pill rather than 10px grey text on the
+          wallpaper (2.7:1). The photographs sit on a solid slate base so the
+          chip and role over them are judged against a predictable ground. */}
+      <section className="space-y-10 relative">
         <div className="absolute -left-32 top-1/2 w-[500px] h-[500px] bg-slate-100/50 rounded-full blur-[140px] -z-10 pointer-events-none"></div>
-        
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 relative z-10">
-            <motion.div 
-               initial={{ opacity: 0, y: 20 }}
-               whileInView={{ opacity: 1, y: 0 }}
-               viewport={{ once: true }}
-               className="space-y-6"
-            >
-              <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-slate-950 text-white rounded-full text-[10px] font-black uppercase tracking-[0.3em] shadow-lg shadow-slate-900/20">
-                <Users size={16} className="text-teal-400" /> The Team
-              </div>
-              <h2 className="text-6xl font-display font-medium text-slate-50 tracking-tight leading-[1.05]">Meet the team.</h2>
-              <p className="text-2xl text-slate-400 font-light max-w-2xl leading-relaxed">Qualified practitioners, each with their own specialism — from osteopathy to foot care. Our osteopaths are registered with the General Osteopathic Council.</p>
-            </motion.div>
-            <Link to="/practitioners" className="shrink-0 px-10 py-5 bg-white border border-slate-200 text-slate-900 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-slate-950 hover:border-slate-950 hover:text-white transition-all shadow-premium flex items-center gap-3 group">
-              See all practitioners <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
-            </Link>
+
+        <div className="relative z-10 overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-slate-950 text-white p-6 sm:p-12 lg:p-16 shadow-2xl holographic-border">
+            <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+              <div className="absolute inset-0 neural-grid opacity-20 mix-blend-screen"></div>
+              <div className="absolute -right-32 -top-32 w-[520px] h-[520px] bg-teal-500/15 rounded-full blur-[140px]"></div>
+            </div>
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+              <motion.div
+                 initial={{ opacity: 0, y: 20 }}
+                 whileInView={{ opacity: 1, y: 0 }}
+                 viewport={{ once: true }}
+                 className="space-y-6 max-w-3xl"
+              >
+                <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-teal-500/10 text-teal-200 border border-teal-400/30 rounded-full text-[11px] font-black uppercase tracking-[0.3em]">
+                  <Users size={16} className="text-teal-300" aria-hidden="true" /> The Team
+                </div>
+                <h2 className="text-5xl sm:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Meet the team.</h2>
+                <p className="text-xl sm:text-2xl text-slate-300 font-light leading-relaxed">Qualified practitioners, each with their own specialism — from osteopathy to foot care. Our osteopaths are registered with the General Osteopathic Council.</p>
+              </motion.div>
+              <Link to="/practitioners" className="shrink-0 self-start lg:self-auto px-10 py-5 bg-white border border-white text-slate-950 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-teal-50 transition-all shadow-premium flex items-center gap-3 group">
+                See all practitioners <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" aria-hidden="true" />
+              </Link>
+            </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10">
           {PRACTITIONERS.slice(0, 4).map((p, i) => (
-            <motion.div 
+            <motion.div
               key={p.id}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -463,28 +508,27 @@ export default function HomePage() {
               className="group relative"
             >
                <Link to={`/practitioners/${p.id}`} className="block">
-                  <div className="relative aspect-[3/4] rounded-[3rem] overflow-hidden mb-6 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.15)] group-hover:shadow-[0_25px_50px_-12px_rgba(20,184,166,0.3)] transition-all duration-700">
+                  <div className="relative aspect-[3/4] rounded-[3rem] overflow-hidden mb-6 bg-slate-900 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.15)] group-hover:shadow-[0_25px_50px_-12px_rgba(20,184,166,0.3)] transition-all duration-700">
                       <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-[1.5s] ease-out" />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-700"></div>
-                      
+
                       <div className="absolute bottom-8 left-8 right-8 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-700">
                          {/* The first specialism the clinic publishes for this
                            * person. This chip used to glue the first word of the
                            * role to "Specialist", inventing titles nobody holds
-                           * ("Principal Specialist", "Foot Specialist"). */}
-                         <div className="px-4 py-1.5 bg-white/10 backdrop-blur-md border border-white/20 text-white text-[9px] font-black uppercase tracking-widest rounded-xl inline-block mb-3 shadow-lg">
-                            <span className="text-teal-300">{p.specialisations?.[0] ?? p.role}</span>
+                           * ("Principal Specialist", "Foot Specialist"). Solid
+                           * dark and 11px, so it reads on any photograph. */}
+                         <div className="px-3 py-1.5 bg-slate-950/90 border border-teal-300/30 text-[11px] font-black uppercase tracking-wider rounded-xl inline-block mb-3 shadow-lg">
+                            <span className="text-teal-200">{p.specialisations?.[0] ?? p.role}</span>
                          </div>
                          <h3 className="text-3xl font-display font-medium text-white mb-2">{p.name}</h3>
-                         <p className="text-[10px] text-slate-300 font-bold uppercase tracking-[0.2em] leading-none">{p.role}</p>
+                         <p className="text-[11px] text-slate-200 font-bold uppercase tracking-[0.15em] leading-snug">{p.role}</p>
                       </div>
                   </div>
-                  <div className="px-4 flex items-center justify-between">
-                     <div className="flex gap-2 items-center">
-                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">View Profile</span>
-                     </div>
+                  <div className="flex items-center justify-between gap-3">
+                     <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-950 border border-white/10 text-[11px] font-black text-white uppercase tracking-widest group-hover:bg-teal-700 transition-colors duration-500">View Profile</span>
                      <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 -rotate-45 group-hover:rotate-0">
-                        <ArrowRight size={16} />
+                        <ArrowRight size={16} aria-hidden="true" />
                      </div>
                   </div>
                </Link>
@@ -493,8 +537,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Advanced Treatment Modules - Dark Cinematic */}
-      <section className="bg-slate-950 rounded-[4rem] p-8 sm:p-16 lg:p-24 text-white relative overflow-hidden holographic-border shadow-2xl">
+      {/* Advanced Treatment Modules - Dark Cinematic. The panel's side padding
+          was 96px, which left each of the four cards about 130px of text
+          column beside its photograph: "OR CALL 01227 366473" and "MONDAY TO
+          SATURDAY" were cut off at the card edge. The photograph now sits on
+          top of the card and the facts wrap to the card's own width. */}
+      <section className="bg-slate-950 rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-5 sm:p-12 lg:p-16 text-white relative overflow-hidden holographic-border shadow-2xl">
         {/* Animated Background Layers */}
         <div className="absolute inset-0 z-0 opacity-30">
            <div className="absolute inset-0 neural-grid opacity-40 mix-blend-screen pointer-events-none"></div>
@@ -512,9 +560,9 @@ export default function HomePage() {
              initial={{ opacity: 0, y: 30 }}
              whileInView={{ opacity: 1, y: 0 }}
              viewport={{ once: true }}
-             className="max-w-4xl mb-24 space-y-8"
+             className="max-w-4xl mb-16 space-y-8"
           >
-            <div className="inline-flex items-center gap-3 px-6 py-2.5 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-500/20 text-teal-400 text-[10px] font-black uppercase tracking-[0.4em] shadow-[0_0_20px_rgba(20,184,166,0.15)]">
+            <div className="inline-flex items-center gap-3 px-6 py-2.5 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-500/20 text-teal-300 text-[11px] font-black uppercase tracking-[0.4em] shadow-[0_0_20px_rgba(20,184,166,0.15)]">
               <Activity size={16} className="animate-pulse" /> What we treat
             </div>
             {/* Was "Engineered for Your Total Structural Resilience." —
@@ -524,7 +572,7 @@ export default function HomePage() {
               Find the treatment <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">that suits you</span>.
             </h2>
-            <p className="text-2xl text-slate-400 font-light leading-relaxed max-w-2xl border-l-4 border-teal-500/30 pl-6">
+            <p className="text-2xl text-slate-300 font-light leading-relaxed max-w-2xl border-l-4 border-teal-500/30 pl-6">
               From acute back pain to sports injuries, treatment is matched to what is
               actually causing the problem — assessed on the day, adjusted as you improve.
             </p>
@@ -539,19 +587,19 @@ export default function HomePage() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
                 whileHover={{ y: -12, scale: 1.02 }}
-                className="group relative flex flex-col lg:flex-row bg-slate-900/40 backdrop-blur-2xl border border-slate-700/50 rounded-[3rem] overflow-hidden hover:bg-slate-800/80 hover:border-teal-500/30 transition-all duration-700 shadow-lg hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)]"
+                className="group relative flex flex-col bg-slate-900/40 backdrop-blur-2xl border border-slate-700/50 rounded-[2.5rem] sm:rounded-[3rem] overflow-hidden hover:bg-slate-800/80 hover:border-teal-500/30 transition-all duration-700 shadow-lg hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)]"
               >
-                  <div className="lg:w-56 overflow-hidden shrink-0 relative">
+                  <div className="h-44 sm:h-52 overflow-hidden shrink-0 relative">
                       <div className="absolute inset-0 bg-teal-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 mix-blend-overlay z-10"></div>
-                      <img src={t.image} alt={t.title} loading="lazy" decoding="async" className="w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-1000" />
+                      <img src={t.image} alt={t.title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover grayscale opacity-50 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-1000" />
                   </div>
-                  <div className="p-10 space-y-6 flex-1 flex flex-col justify-between relative z-20">
+                  <div className="p-6 sm:p-10 space-y-6 flex-1 flex flex-col justify-between relative z-20 min-w-0">
                       <div>
-                          <div className="flex justify-between items-start mb-4">
-                             <h3 className="text-3xl font-display font-medium text-white group-hover:text-teal-400 transition-colors tracking-tight">{t.title}</h3>
+                          <div className="flex justify-between items-start gap-3 mb-4">
+                             <h3 className="min-w-0 text-2xl sm:text-3xl font-display font-medium text-white group-hover:text-teal-400 transition-colors tracking-tight">{t.title}</h3>
                              {/* Was "Module 1" - software language. Now says
                                  where this sits in the full list of treatments. */}
-                             <span className="shrink-0 px-3 py-1 bg-slate-950/50 rounded-lg text-teal-400 text-[9px] font-black uppercase tracking-[0.3em] border border-slate-800 shadow-inner"><span className="sr-only">Treatment </span>{i + 1} of {TREATMENTS.length}</span>
+                             <span className="shrink-0 px-3 py-1 bg-slate-950/50 rounded-lg text-teal-300 text-[11px] font-black uppercase tracking-[0.2em] border border-slate-800 shadow-inner"><span className="sr-only">Treatment </span>{i + 1} of {TREATMENTS.length}</span>
                           </div>
                           <p className="text-slate-400 text-sm font-light leading-relaxed mb-6 group-hover:text-slate-300 transition-colors">{t.desc}</p>
                           {/* These used to tick off "Clinical Assessment",
@@ -561,10 +609,10 @@ export default function HomePage() {
                             * a relaxing massage offers. What is listed now is
                             * true of every treatment, read from the clinic's
                             * own details. */}
-                          <ul className="grid grid-cols-2 gap-4 pb-2">
+                          <ul className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-4 pb-2">
                              {TREATMENT_FACTS.map((item, idx) => (
-                               <li key={idx} className="flex items-center gap-2 text-[10px] font-black text-slate-300 group-hover:text-slate-200 uppercase tracking-widest transition-colors">
-                                  <item.icon size={12} className="shrink-0 text-teal-500" aria-hidden="true" /> {item.text}
+                               <li key={idx} className="flex items-start gap-2 text-[11px] font-black text-slate-300 group-hover:text-slate-200 uppercase tracking-wider transition-colors">
+                                  <item.icon size={12} className="shrink-0 mt-0.5 text-teal-400" aria-hidden="true" /> <span className="min-w-0">{item.text}</span>
                                </li>
                              ))}
                           </ul>
@@ -580,7 +628,7 @@ export default function HomePage() {
             ))}
           </div>
           
-          <div className="mt-24 pt-12 border-t border-slate-800/80 flex flex-col sm:flex-row justify-between items-center gap-10">
+          <div className="mt-16 pt-12 border-t border-slate-800/80 flex flex-col sm:flex-row justify-between items-center gap-6">
              <div className="flex items-center gap-10 p-6 bg-slate-900/50 rounded-[2.5rem] border border-slate-800/50 backdrop-blur-md">
                 <div className="flex -space-x-4">
                    {/* Each face looked clickable and went nowhere; now each
@@ -593,163 +641,191 @@ export default function HomePage() {
                 </div>
                 <div className="pr-6">
                    <p className="text-sm font-bold text-white uppercase tracking-widest mb-1">One team</p>
-                   <p className="text-xs text-slate-400 font-light tracking-wide">{PRACTITIONERS.length} practitioners, all at the Herne Bay clinic.</p>
+                   <p className="text-xs text-slate-300 font-light tracking-wide">{PRACTITIONERS.length} practitioners, all at the Herne Bay clinic.</p>
                 </div>
              </div>
-             <Link to="/treatments" className="px-14 py-6 bg-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-black uppercase tracking-[0.2em] text-sm rounded-[2rem] hover:bg-white hover:text-slate-950 transition-all shadow-xl shadow-slate-950/50 active:scale-95 leading-none flex items-center gap-4 group">
+             <Link to="/treatments" className="px-10 py-6 bg-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-black uppercase tracking-[0.2em] text-sm rounded-[2rem] hover:bg-white hover:text-slate-950 transition-all shadow-xl shadow-slate-950/50 active:scale-95 leading-snug flex items-center gap-4 group">
                 Browse Full Clinical Menu <ChevronRight size={18} className="group-hover:translate-x-2 transition-transform" />
              </Link>
           </div>
         </div>
       </section>
 
-      {/* Patient Education & Resources */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-16 py-12 relative">
-        <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-teal-500/5 rounded-full blur-[140px] -z-10 pointer-events-none mix-blend-multiply"></div>
-        
-        <motion.div 
+      {/* Patient Education & Resources. A light panel like "At a glance": the
+          heading, its teal highlight and the lead paragraph used to sit on the
+          wallpaper (the highlight at 1.7:1, the paragraph at 2.7:1), and the
+          pale tiles below had nothing to stand out against. The four tiles
+          now run across the full width of the panel as their own row, so
+          each one has room for its words (they were squeezed to ~220px beside
+          the heading, five lines of text apiece). */}
+      <section className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(31,38,135,0.12)] border border-white/80 holographic-border">
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-teal-500/5 rounded-full blur-[140px]"></div>
+          <div className="absolute -top-32 -left-32 w-[420px] h-[420px] bg-teal-300/15 rounded-full blur-[120px]"></div>
+        </div>
+
+        <div className="relative z-10 grid grid-cols-1 xl:grid-cols-2 gap-12 xl:gap-16 items-center">
+        <motion.div
           initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
-          className="space-y-12"
+          className="space-y-8"
         >
             <div className="space-y-8">
-                <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-slate-100 border border-slate-200 text-slate-600 font-bold text-[10px] uppercase tracking-[0.3em] shadow-sm">
-                  <BookOpen size={16} className="text-teal-600" /> Guides & films
+                <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px] uppercase tracking-[0.3em] shadow-sm">
+                  <BookOpen size={16} className="text-teal-700" aria-hidden="true" /> Guides & films
                 </div>
-                <h2 className="text-5xl md:text-7xl font-display font-medium text-slate-50 leading-[1.05] tracking-tight">
+                {/* Sized so "what's going on." always fits on ONE line in its column
+                    (it needs ~6.8px of width per px of type): at 375px and at a
+                    1280px window it used to wrap, leaving "on." alone with the
+                    underline stranded beneath it. */}
+                <h2 className="text-[2.5rem] sm:text-5xl md:text-6xl xl:text-[3.25rem] 2xl:text-6xl font-display font-medium text-slate-900 leading-[1.05] tracking-tight">
                   Understand <br/>
                   <span className="relative">
-                    <span className="relative z-10 text-teal-600">what's going on</span>
-                    <svg className="absolute w-full h-4 -bottom-1 left-0 text-teal-200/50 -z-0" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 10 Q50 20 100 10" fill="none" stroke="currentColor" strokeWidth="8"/></svg>
+                    <span className="relative z-10 text-teal-700">what's going on</span>
+                    <svg aria-hidden="true" className="absolute w-full h-4 -bottom-1 left-0 text-teal-200 -z-0" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 10 Q50 20 100 10" fill="none" stroke="currentColor" strokeWidth="8"/></svg>
                   </span>.
                 </h2>
-                <p className="text-2xl text-slate-400 font-light leading-relaxed max-w-xl">
+                <p className="text-xl sm:text-2xl text-slate-600 font-light leading-relaxed max-w-xl">
                   Understanding what is going on helps. Watch, read and look things up at home — free, and at your own pace.
                 </p>
             </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 w-full max-w-2xl">
-               {/* The first two open the page they describe. The last two have
-                   no page of their own, so they no longer lift or show a hand
-                   cursor - they used to look clickable and do nothing. Counts
-                   are read from the data, never typed. */}
-               {[
-                 { icon: Video, title: "Short Films", count: `${VIDEOS.length} films`, desc: "What osteopaths do, and the treatments on offer.", path: "/resources" },
-                 { icon: FileText, title: 'Illustrated Guides', count: `${GALLERY_IMAGES.length} illustrated guides`, desc: "Illustrated guides to common problems, like sciatica.", path: "/gallery" },
-                 { icon: Stethoscope, title: "Self-Care Advice", count: "From your practitioner", desc: "What to do between appointments, shown to you in clinic." },
-                 { icon: Smartphone, title: "Works on Your Phone", count: "Any device", desc: "The guides, films and answers above, wherever you are." }
-               ].map((item, i) => {
-                 const linked = !!item.path;
-                 const body = (
-                   <>
-                    <div className={cn("shrink-0 w-16 h-16 rounded-[1.2rem] bg-teal-50 flex items-center justify-center text-teal-600 shadow-sm border border-teal-100/50 transition-all duration-500", linked && "group-hover:bg-teal-700 group-hover:text-white")}>
-                      <item.icon size={26} strokeWidth={1.5} aria-hidden="true" />
-                    </div>
-                    <div className="space-y-1 mt-1">
-                      <h3 className={cn("font-bold text-[17px] text-slate-900 transition-colors tracking-tight", linked && "group-hover:text-teal-700")}>{item.title}</h3>
-                      <div className="flex items-center gap-2 mb-1.5">
-                         <div className="w-1 h-1 rounded-full bg-teal-500"></div>
-                         <p className="text-[9px] font-black text-teal-800 uppercase tracking-[0.2em]">{item.count}</p>
-                      </div>
-                      <p className="text-xs text-slate-500 font-medium leading-relaxed">{item.desc}</p>
-                    </div>
-                   </>
-                 );
-                 return linked ? (
-                   <motion.div key={i} whileHover={{ y: -5 }}>
-                     <Link
-                       to={item.path!}
-                       className="flex gap-5 group p-4 rounded-3xl bg-white hover:bg-slate-50 border border-transparent hover:border-slate-100 transition-all"
-                     >
-                       {body}
-                     </Link>
-                   </motion.div>
-                 ) : (
-                   <div key={i} className="flex gap-5 p-4 rounded-3xl bg-white border border-transparent">
-                     {body}
-                   </div>
-                 );
-               })}
-            </div>
 
-            <Link to="/resources" className="mt-8 inline-flex items-center gap-4 px-10 py-5 bg-slate-900 hover:bg-teal-700 text-white rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all shadow-xl hover:-translate-y-1 group">
-              Guides, films and answers <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
+            <Link to="/resources" className="inline-flex items-center gap-4 px-10 py-5 bg-slate-900 hover:bg-teal-700 text-white rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all shadow-xl hover:-translate-y-1 group">
+              Guides, films and answers <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" aria-hidden="true" />
             </Link>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          className="relative group h-full min-h-[600px] flex items-center"
+          className="relative flex items-center justify-center"
         >
-           <div className="w-full aspect-[4/5] rounded-[4rem] overflow-hidden shadow-2xl shadow-slate-900/10 border-8 border-white relative z-10">
-              {/* The clinic's own emblem artwork, as neutral decoration. This was
-                * a stock photo of masked surgeons under operating-theatre lights,
-                * captioned "Specialist Consulting", with a real patient's review
-                * floating over it - as if that were the patient, or the clinic.
-                * An osteopathy and massage clinic does not do surgery. */}
-              <img src="/video/emblem-grid.jpg" alt="" loading="lazy" decoding="async" width={1280} height={720} className="w-full h-full object-cover grayscale opacity-90 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-[2s] ease-out" />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent"></div>
-              
-              {/* Floating Review Card - Glassmorphism */}
-              <motion.div
-                animate={calm ? { y: 0 } : { y: [0, -15, 0] }}
-                transition={calm ? STILL : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute bottom-10 left-10 right-10 p-10 bg-white/10 backdrop-blur-3xl border border-white/30 rounded-[3rem] shadow-[0_20px_40px_rgba(0,0,0,0.2)]"
-              >
-                  <div className="flex items-center gap-2 mb-6">
-                     {[...Array(5)].map((_, i) => <Sparkles key={i} size={16} className="text-teal-300 drop-shadow-md fill-teal-400/50" />)}
-                  </div>
-                  {/* A real Google review. This card used to carry a quote from
-                      "Richard James, Post-Operative Rehab" — a patient who does
-                      not exist, praising the software rather than the treatment.
-                      Inventing a testimonial for a healthcare practice is not a
-                      placeholder, it is a false claim, so it is sourced now and
-                      links out to the listing it came from. */}
-                  <p className="text-white text-2xl font-display font-medium leading-relaxed drop-shadow-sm">
-                    “{REVIEWS[6].quote}”
-                  </p>
-                  <div className="mt-8 flex items-center gap-4">
-                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 border-2 border-white/50 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg">
-                        {REVIEWS[6].author.split(' ').map((w) => w[0]).join('').slice(0, 2)}
-                     </div>
-                     <div>
-                        <p className="text-white text-base font-bold drop-shadow-md">{REVIEWS[6].author}</p>
-                        <a
-                          href={REVIEWS_SOURCE.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-teal-300 hover:text-teal-200 text-[9px] font-black uppercase tracking-[0.2em] mt-0.5 inline-flex items-center gap-1.5 transition-colors"
-                        >
-                          {REVIEWS_SOURCE.label} <ExternalLink size={9} />
-                        </a>
-                     </div>
-                  </div>
-              </motion.div>
-           </div>
-           
-           <div className="absolute top-10 -right-10 w-64 h-64 bg-teal-500/15 rounded-full blur-[80px] animate-pulse"></div>
-           <div className="absolute -bottom-10 -left-10 w-80 h-80 bg-blue-500/10 rounded-full blur-[100px]"></div>
-           <div className="absolute -top-10 -left-10 w-32 h-32 bg-slate-900 rounded-[2rem] -rotate-12 -z-10 group-hover:rotate-12 transition-transform duration-1000 opacity-10"></div>
-        </motion.div>
-      </section>
+           {/* The review sits on a clean dark glass card with a large decorative
+             * quotation mark. It used to float over the clinic's emblem
+             * artwork, which showed as two repeated logos above the quote. It
+             * was also a stock photo of masked surgeons before that, captioned
+             * "Specialist Consulting", with a real patient's review over it -
+             * as if that were the patient, or the clinic. An osteopathy and
+             * massage clinic does not do surgery. */}
+           <motion.figure
+             animate={calm ? { y: 0 } : { y: [0, -8, 0] }}
+             transition={calm ? STILL : { duration: 7, repeat: Infinity, ease: "easeInOut" }}
+             className="relative w-full max-w-xl overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] bg-gradient-to-br from-slate-800 via-slate-900 to-teal-950 border border-white/10 shadow-[0_30px_60px_-20px_rgba(15,23,42,0.55)] p-8 sm:p-12"
+           >
+              <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+                <div className="absolute -right-20 -top-20 w-64 h-64 bg-teal-400/15 rounded-full blur-[80px]"></div>
+                <div className="absolute -left-16 -bottom-20 w-64 h-64 bg-blue-500/10 rounded-full blur-[80px]"></div>
+              </div>
 
-      {/* Clinic Locations & Contact - Premium Layout */}
-      <section id="contact" className="space-y-16 py-20 relative">
-        <div className="absolute top-0 right-0 w-full h-full bg-[linear-gradient(to_bottom,transparent,rgba(248,250,252,1)_20%,rgba(248,250,252,1)_80%,transparent)] -z-10"></div>
-        <div className="text-center space-y-6 max-w-3xl mx-auto relative z-10">
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full text-slate-500 font-bold text-xs uppercase tracking-[0.4em] shadow-sm">
-              <MapPin size={16} className="text-teal-600" /> Clinical Reach
-            </span>
-            <h2 className="text-5xl md:text-6xl font-display font-medium text-slate-50 tracking-tight leading-tight">Where to <br/>find us.</h2>
-            <p className="text-xl text-slate-400 font-light leading-relaxed max-w-2xl mx-auto">
-              One clinic, on the High Street in Herne Bay.
-            </p>
+              <div className="relative z-10 flex items-start justify-between gap-4">
+                 <span aria-hidden="true" className="block h-14 text-[8rem] leading-[0.85] font-display font-black text-teal-400/60 select-none">“</span>
+                 <div className="flex items-center gap-2 pt-1">
+                    {[...Array(5)].map((_, i) => <Sparkles key={i} size={16} className="text-teal-300 drop-shadow-md fill-teal-400/50" />)}
+                 </div>
+              </div>
+
+              {/* A real Google review. This card used to carry a quote from
+                  "Richard James, Post-Operative Rehab" — a patient who does
+                  not exist, praising the software rather than the treatment.
+                  Inventing a testimonial for a healthcare practice is not a
+                  placeholder, it is a false claim, so it is sourced now and
+                  links out to the listing it came from. */}
+              <blockquote className="relative z-10 mt-6">
+                <p className="text-white text-xl sm:text-2xl font-display font-medium leading-relaxed">
+                  “{REVIEWS[6].quote}”
+                </p>
+              </blockquote>
+              <figcaption className="relative z-10 mt-8 pt-6 border-t border-white/10 flex items-center gap-4">
+                 <div className="w-12 h-12 shrink-0 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 border-2 border-white/40 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg">
+                    {REVIEWS[6].author.split(' ').map((w) => w[0]).join('').slice(0, 2)}
+                 </div>
+                 <div>
+                    <p className="text-white text-base font-bold">{REVIEWS[6].author}</p>
+                    <a
+                      href={REVIEWS_SOURCE.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-teal-300 hover:text-teal-200 text-[11px] font-black uppercase tracking-[0.2em] mt-0.5 inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      {REVIEWS_SOURCE.label} <ExternalLink size={11} aria-hidden="true" />
+                    </a>
+                 </div>
+              </figcaption>
+           </motion.figure>
+        </motion.div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
+        <div className="relative z-10 mt-12 lg:mt-16 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+           {/* The first two open the page they describe. The last two have
+               no page of their own, so they no longer lift or show a hand
+               cursor - they used to look clickable and do nothing. Counts
+               are read from the data, never typed. */}
+           {[
+             { icon: Video, title: "Short Films", count: `${VIDEOS.length} films`, desc: "What osteopaths do, and the treatments on offer.", path: "/resources" },
+             { icon: FileText, title: 'Illustrated Guides', count: `${GALLERY_IMAGES.length} illustrated guides`, desc: "Illustrated guides to common problems, like sciatica.", path: "/gallery" },
+             { icon: Stethoscope, title: "Self-Care Advice", count: "From your practitioner", desc: "What to do between appointments, shown to you in clinic." },
+             { icon: Smartphone, title: "Works on Your Phone", count: "Any device", desc: "The guides, films and answers above, wherever you are." }
+           ].map((item, i) => {
+             const linked = !!item.path;
+             const body = (
+               <>
+                <div className={cn("shrink-0 w-14 h-14 rounded-[1.2rem] bg-white flex items-center justify-center text-teal-700 shadow-sm border border-teal-100 transition-all duration-500", linked && "group-hover:bg-teal-700 group-hover:text-white")}>
+                  <item.icon size={26} strokeWidth={1.5} aria-hidden="true" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className={cn("font-bold text-[17px] text-slate-900 transition-colors tracking-tight", linked && "group-hover:text-teal-700")}>{item.title}</h3>
+                  <div className="flex items-center gap-2 mb-1.5">
+                     <div className="shrink-0 w-1 h-1 rounded-full bg-teal-600"></div>
+                     <p className="text-[11px] font-black text-teal-800 uppercase tracking-[0.15em]">{item.count}</p>
+                  </div>
+                  <p className="text-sm text-slate-600 font-medium leading-relaxed">{item.desc}</p>
+                </div>
+               </>
+             );
+             return linked ? (
+               <motion.div key={i} whileHover={{ y: -5 }} className="h-full">
+                 <Link
+                   to={item.path!}
+                   className="flex flex-col gap-5 group p-6 rounded-3xl bg-slate-50 hover:bg-white border border-slate-200/70 hover:border-teal-200 hover:shadow-md transition-all h-full"
+                 >
+                   {body}
+                 </Link>
+               </motion.div>
+             ) : (
+               <div key={i} className="flex flex-col gap-5 p-6 rounded-3xl bg-slate-50 border border-slate-200/70">
+                 {body}
+               </div>
+             );
+           })}
+        </div>
+      </section>
+
+      {/* Clinic Locations & Contact - Premium Layout. "Where to find us" is a
+          light panel: its heading and lead paragraph used to sit on a pale
+          fade over the wallpaper (the heading at 1.4:1, the paragraph at
+          1.0:1), and the one clinic card filled half the row and left the
+          other half empty. Now the words sit beside the card. */}
+      <section id="contact" className="space-y-16 relative">
+        <div className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(31,38,135,0.12)] border border-white/80 holographic-border">
+          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+            <div className="absolute -top-32 -left-24 w-[480px] h-[480px] bg-teal-300/15 rounded-full blur-[120px]"></div>
+            <div className="absolute -bottom-40 -right-24 w-[520px] h-[520px] bg-blue-400/10 rounded-full blur-[140px]"></div>
+          </div>
+
+          <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-16 items-center">
+            <div className="xl:col-span-5 text-center xl:text-left space-y-6">
+                <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 rounded-full text-slate-700 font-bold text-xs uppercase tracking-[0.4em] shadow-sm">
+                  <MapPin size={16} className="text-teal-700" aria-hidden="true" /> Clinical Reach
+                </span>
+                <h2 className="text-5xl md:text-6xl font-display font-medium text-slate-900 tracking-tight leading-tight">Where to <br/>find us.</h2>
+                <p className="text-xl text-slate-600 font-light leading-relaxed max-w-md mx-auto xl:mx-0 text-balance">
+                  One clinic, on the High Street in Herne Bay.
+                </p>
+            </div>
+
+            <div className="xl:col-span-7 grid grid-cols-1 gap-8">
             {[
               {
                 id: "herne-bay",
@@ -760,100 +836,119 @@ export default function HomePage() {
                 features: ["Osteopathy", "Acupuncture", "Sports Massage", "Foot Care", "Hypnotherapy"]
               }
             ].map((clinic, i) => (
-              <motion.div 
-                 key={i} 
+              <motion.div
+                 key={i}
                  initial={{ opacity: 0, y: 30 }}
                  whileInView={{ opacity: 1, y: 0 }}
                  viewport={{ once: true }}
                  transition={{ delay: i * 0.2 }}
-                 className="bg-white/95 backdrop-blur-xl border border-slate-200/60 rounded-[3.5rem] p-12 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:shadow-[0_30px_60px_-15px_rgba(20,184,166,0.15)] hover:border-teal-200 transition-all duration-500 group relative overflow-hidden"
+                 className="isolate bg-slate-50 border border-slate-200 rounded-[2.5rem] sm:rounded-[3rem] p-6 sm:p-10 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.06)] hover:shadow-[0_30px_60px_-15px_rgba(20,184,166,0.18)] hover:border-teal-200 transition-all duration-500 group relative overflow-hidden"
               >
-                  <div className="absolute -right-24 -top-24 w-64 h-64 bg-slate-50 rounded-full group-hover:scale-[2] group-hover:bg-teal-50/40 transition-transform duration-[1.5s] -z-10 ease-out"></div>
-                  
-                  <div className="flex justify-between items-start mb-10">
-                      <div className="w-20 h-20 rounded-[2rem] bg-slate-900 text-white flex items-center justify-center group-hover:bg-teal-500 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-xl border-4 border-white">
-                          <MapPin size={32} />
+                  <div className="absolute -right-24 -top-24 w-64 h-64 bg-white rounded-full group-hover:scale-[2] group-hover:bg-teal-50 transition-transform duration-[1.5s] -z-10 ease-out"></div>
+
+                  <div className="flex justify-between items-start mb-8">
+                      <div className="w-20 h-20 rounded-[2rem] bg-slate-900 text-white flex items-center justify-center group-hover:bg-teal-700 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-xl border-4 border-white">
+                          <MapPin size={32} aria-hidden="true" />
                       </div>
-                      <span className="px-5 py-2.5 bg-white border border-slate-100 text-slate-500 text-[9px] font-black uppercase tracking-[0.2em] rounded-full shadow-sm">Our Clinic</span>
+                      <span className="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 text-[11px] font-black uppercase tracking-[0.2em] rounded-full shadow-sm">Our Clinic</span>
                   </div>
                   <h3 className="text-3xl font-display font-medium text-slate-900 mb-3 tracking-tight">{clinic.location}</h3>
                   <p className="text-slate-600 font-medium text-lg mb-8">{clinic.address}</p>
-                  
-                  <div className="space-y-5 mb-12 p-6 bg-slate-50/50 rounded-[2rem] border border-slate-100/50 group-hover:bg-white group-hover:border-teal-50 transition-colors">
-                      <div className="flex items-center gap-4 text-base text-slate-600 font-medium">
-                          <div className="p-2 bg-white rounded-xl shadow-sm"><Clock size={18} className="text-teal-600" /></div>
+
+                  <div className="space-y-5 mb-10 p-6 bg-white rounded-[2rem] border border-slate-200">
+                      <div className="flex items-center gap-4 text-base text-slate-700 font-medium">
+                          <div className="p-2 bg-slate-50 rounded-xl shadow-sm"><Clock size={18} className="text-teal-700" aria-hidden="true" /></div>
                           <span>{clinic.hours}</span>
                       </div>
                       <div className="flex items-center gap-4 text-base text-slate-900 font-bold">
-                          <div className="p-2 bg-white rounded-xl shadow-sm"><Phone size={18} className="text-teal-600" /></div>
+                          <div className="p-2 bg-slate-50 rounded-xl shadow-sm"><Phone size={18} className="text-teal-700" aria-hidden="true" /></div>
                           <span>{clinic.phone}</span>
                       </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 mb-12 px-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10 px-2">
                       {clinic.features.map((f, idx) => (
-                        <div key={idx} className="flex items-center gap-3 text-xs font-black text-slate-600 group-hover:text-slate-700 uppercase tracking-widest transition-colors">
-                            <CheckCircle2 size={14} className="text-teal-500" /> {f}
+                        <div key={idx} className="flex items-center gap-3 text-xs font-black text-slate-700 uppercase tracking-widest">
+                            <CheckCircle2 size={14} className="text-teal-600 shrink-0" aria-hidden="true" /> {f}
                         </div>
                       ))}
                   </div>
 
-                  <div className="flex flex-col xl:flex-row gap-4 mt-auto">
+                  <div className="flex flex-col sm:flex-row gap-4 mt-auto">
                     {/* Said "Dialing … clinical intake" and dialled nothing. */}
                     <Link
                       to="/contact"
-                      className="flex-1 py-5 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold uppercase tracking-widest text-[#10px] transition-all shadow-[0_10px_20px_rgba(20,184,166,0.2)] hover:-translate-y-1 flex items-center justify-center gap-3 group/btn"
+                      className="flex-1 py-5 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold uppercase tracking-widest text-base transition-all shadow-[0_10px_20px_rgba(20,184,166,0.2)] hover:-translate-y-1 flex items-center justify-center gap-3 group/btn"
                     >
-                      Contact Us <Phone size={16} className="group-hover/btn:rotate-12 transition-transform" />
+                      Contact Us <Phone size={16} className="group-hover/btn:rotate-12 transition-transform" aria-hidden="true" />
                     </Link>
-                    <Link 
+                    <Link
                       to="/locations"
-                      className="flex-1 py-5 bg-slate-100 hover:bg-slate-200 text-slate-900 rounded-2xl font-bold uppercase tracking-widest text-[#10px] transition-all flex items-center justify-center gap-3 group/btn"
+                      className="flex-1 py-5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-900 rounded-2xl font-bold uppercase tracking-widest text-base transition-all flex items-center justify-center gap-3 group/btn"
                     >
-                      Full Details <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" />
+                      Full Details <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" aria-hidden="true" />
                     </Link>
                   </div>
               </motion.div>
             ))}
+            </div>
+          </div>
         </div>
 
-        <motion.div 
+        <motion.div
            initial={{ opacity: 0, y: 40 }}
            whileInView={{ opacity: 1, y: 0 }}
            viewport={{ once: true }}
-           className="bg-slate-950 rounded-[4rem] p-12 lg:p-24 flex flex-col lg:flex-row items-center gap-16 relative overflow-hidden border border-slate-800 shadow-2xl holographic-border mt-16"
+           className="bg-slate-950 rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-6 sm:p-12 xl:p-20 grid grid-cols-1 xl:grid-cols-12 items-center gap-10 xl:gap-16 relative overflow-hidden border border-slate-800 shadow-2xl holographic-border"
         >
             <div className="absolute inset-0 z-0">
                 <div className="absolute inset-0 neural-grid opacity-20 mix-blend-screen pointer-events-none"></div>
                 <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-teal-500/10 rounded-full blur-[140px] -translate-y-1/2 translate-x-1/3"></div>
             </div>
-            
-            <div className="relative z-10 space-y-10 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-400 font-black text-[10px] uppercase tracking-[0.3em] shadow-[0_0_15px_rgba(20,184,166,0.1)]">
-                   <MessageSquare size={14} /> Not Sure Yet?
+
+            <div className="relative z-10 space-y-10 xl:col-span-7">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-300 font-black text-[11px] uppercase tracking-[0.3em] shadow-[0_0_15px_rgba(20,184,166,0.1)]">
+                   <MessageSquare size={14} aria-hidden="true" /> Not Sure Yet?
                 </div>
                 <h3 className="text-5xl md:text-6xl font-display font-medium text-white leading-[1.05] tracking-tight">Talk to us first.</h3>
-                <p className="text-xl text-slate-400 font-light leading-relaxed">
+                <p className="text-xl text-slate-300 font-light leading-relaxed">
                   Not sure which treatment you need, or whether we can help? Ask us before you book — a quick question is always welcome.
                 </p>
-                <div className="flex flex-wrap gap-6 pt-4">
-                    <Link to="/contact" className="focus-inset bg-white text-slate-950 px-10 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest border border-transparent hover:bg-teal-50 transition-all flex items-center gap-3 shadow-xl hover:-translate-y-1">
-                       Ask us a question <MessageSquare size={18} className="text-teal-600" />
+                <div className="flex flex-wrap gap-4 pt-4">
+                    <Link to="/contact" className="focus-inset bg-white text-slate-950 px-8 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest border border-transparent hover:bg-teal-50 transition-all flex items-center gap-3 shadow-xl hover:-translate-y-1">
+                       Ask us a question <MessageSquare size={18} className="text-teal-700" aria-hidden="true" />
                     </Link>
                     <a
                       href={BOOKING_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-10 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-white hover:text-slate-950 hover:border-white transition-all shadow-lg flex items-center gap-3 hover:-translate-y-1"
+                      className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-white hover:text-slate-950 hover:border-white transition-all shadow-lg flex items-center gap-3 hover:-translate-y-1"
                       aria-label="Book an appointment — opens our booking system in a new tab"
                     >
-                       Book an Appointment <Calendar size={18} />
+                       Book an Appointment <Calendar size={18} aria-hidden="true" />
                     </a>
                 </div>
             </div>
-            <div className="relative lg:w-1/3 aspect-[4/5] rounded-[3rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 group z-10">
-                <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=800" alt="" loading="lazy" decoding="async" className="w-full h-full object-cover grayscale opacity-70 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-1000 ease-out" />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-teal-900/40 to-transparent mix-blend-overlay group-hover:opacity-50 transition-opacity"></div>
+            {/* The picture is a stock photograph and says nothing about the clinic,
+              * so it stays decorative (empty alt). It used to be a small, grey,
+              * 70%-opacity thumbnail squeezed to about 170px wide. It now takes
+              * its share of the panel, in colour with a teal wash, and carries
+              * a solid caption with the clinic's real number so it has a job. */}
+            <div className="relative z-10 xl:col-span-5">
+                <div className="relative aspect-[4/5] sm:aspect-[5/4] xl:aspect-[4/5] w-full max-w-md mx-auto xl:max-w-none rounded-[2rem] sm:rounded-[3rem] overflow-hidden bg-slate-900 shadow-[0_30px_70px_rgba(0,0,0,0.55)] border border-white/15 ring-1 ring-teal-400/25 group">
+                    <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=1000" alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-90 saturate-[0.85] group-hover:saturate-100 group-hover:scale-105 transition-all duration-1000 ease-out" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-teal-700/40 via-transparent to-slate-950/50"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+                    <div className="absolute inset-x-3 bottom-3 sm:inset-x-6 sm:bottom-6 flex items-center gap-4 p-3 sm:p-4 rounded-2xl bg-slate-950/90 border border-white/15 shadow-xl">
+                        <div className="shrink-0 w-11 h-11 rounded-xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center text-teal-300">
+                            <Phone size={20} aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-300">Prefer to talk?</p>
+                            <a href={`tel:${CLINIC.telephoneLink}`} className="focus-inset text-white text-lg font-bold hover:text-teal-200 transition-colors inline-flex items-center min-h-[44px]">{CLINIC.telephone}</a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </motion.div>
       </section>
@@ -885,14 +980,14 @@ export default function HomePage() {
 
         <div className="relative z-10 max-w-5xl mx-auto space-y-16">
           <div className="space-y-10">
-              <span className="inline-flex items-center gap-3 px-8 py-3 bg-white/5 backdrop-blur-2xl rounded-full border border-white/10 text-teal-400 text-[11px] font-black uppercase tracking-[0.4em] shadow-[0_0_30px_rgba(20,184,166,0.15)]">
+              <span className="inline-flex items-center gap-3 px-8 py-3 bg-white/5 backdrop-blur-2xl rounded-full border border-white/10 text-teal-300 text-[11px] font-black uppercase tracking-[0.4em] shadow-[0_0_30px_rgba(20,184,166,0.15)]">
                  <div className="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div> Book When You Are Ready
               </span>
               <h2 className="text-6xl md:text-8xl lg:text-[7rem] font-display font-medium text-white tracking-tighter leading-[0.85] drop-shadow-2xl">
                 Ready when <br/>
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500 bg-300% animate-gradient-x drop-shadow-sm">you are.</span>
               </h2>
-              <p className="text-2xl lg:text-3xl text-slate-400 mx-auto font-light leading-relaxed max-w-3xl drop-shadow-md">
+              <p className="text-2xl lg:text-3xl text-slate-300 mx-auto font-light leading-relaxed max-w-3xl drop-shadow-md">
                 Book an assessment at the clinic on Herne Bay High Street, and find out what is actually going on.
               </p>
           </div>
@@ -917,17 +1012,17 @@ export default function HomePage() {
                 {/* Read from the clinic's own hours. This used to be typed as
                   * "08:00 - 20:00, Mon - Fri" and left out Saturday morning. */}
                 <span className="text-white font-display font-medium text-3xl tracking-tight">{CLINIC.openingHours[0].hours}</span>
-                <span className="text-teal-400 text-[10px] uppercase tracking-[0.3em] font-black text-center">{CLINIC.openingHours[0].days} · {CLINIC.openingHours[1].days} {CLINIC.openingHours[1].hours}</span>
+                <span className="text-teal-300 text-[11px] uppercase tracking-[0.25em] font-black text-center">{CLINIC.openingHours[0].days} · {CLINIC.openingHours[1].days} {CLINIC.openingHours[1].hours}</span>
              </div>
              <div className="hidden sm:block w-px h-16 bg-gradient-to-b from-transparent via-white/20 to-transparent"></div>
              <div className="flex flex-col items-center gap-3">
                 <span className="text-white font-display font-medium text-3xl tracking-tight">{CLINIC.address.postcode}</span>
-                <span className="text-teal-400 text-[10px] uppercase tracking-[0.3em] font-black">{CLINIC.address.town} {CLINIC.address.line1.replace(/^\d+\s/, "")}</span>
+                <span className="text-teal-300 text-[11px] uppercase tracking-[0.25em] font-black">{CLINIC.address.town} {CLINIC.address.line1.replace(/^\d+\s/, "")}</span>
              </div>
              <div className="hidden sm:block w-px h-16 bg-gradient-to-b from-transparent via-white/20 to-transparent"></div>
              <div className="flex flex-col items-center gap-3">
                 <span className="text-white font-display font-medium text-3xl tracking-tight">GOsC</span>
-                <span className="text-teal-400 text-[10px] uppercase tracking-[0.3em] font-black">Registered Osteopaths</span>
+                <span className="text-teal-300 text-[11px] uppercase tracking-[0.25em] font-black">Registered Osteopaths</span>
              </div>
           </div>
         </div>

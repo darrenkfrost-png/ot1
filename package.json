@@ -18,7 +18,10 @@
     "journey": "node scripts/audit-journey.mjs",
     "build:live": "node scripts/build-live.mjs",
     "gates": "node scripts/gates.mjs",
-    "focus": "node scripts/audit-focus.mjs"
+    "focus": "node scripts/audit-focus.mjs",
+    "pixels": "node scripts/audit-contrast-pixels.mjs",
+    "pixels:phone": "node scripts/audit-contrast-pixels.mjs --phone",
+    "pixels:dark": "node scripts/audit-contrast-pixels.mjs --theme=midnight"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
