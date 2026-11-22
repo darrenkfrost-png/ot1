@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Osteopathy &amp; Wellbeing @CT6</title>
+    <meta name="robots" content="noindex" />
+    <!--
+      Deep-link fallback for a STATIC host (no Node server). The clinic's own
+      site runs the Express server, which serves index.html for every route, so
+      this file is never reached there. On a plain static host (and some embed
+      frames) a cold load of /treatments/osteopathy would 404; this turns it
+      into /?/treatments/osteopathy so index.html loads, and main.tsx then
+      restores the real address. It fires only on a genuine 404, and does
+      nothing on a normal load. App served at the site root (pathSegmentsToKeep = 0).
+    -->
+    <script>
+      (function () {
+        var l = window.location;
+        l.replace(
+          l.pathname.split('/').slice(0, 1).join('/') +
+            '/?/' +
+            l.pathname.slice(1).replace(/&/g, '~and~') +
+            (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+            l.hash
+        );
+      })();
+    </script>
+  </head>
+  <body>Redirecting…</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="140" viewBox="0 0 560 140" role="img" aria-label="Osteopathy & Wellbeing @CT6, Herne Bay">
+  <title>Osteopathy &amp; Wellbeing @CT6</title>
+  <!-- Clinic wordmark lockup. Uses the clinic's real name and accent colour
+       (#0f766e). Transparent background so it sits on any card. -->
+  <g fill="none" fill-rule="evenodd">
+    <!-- emblem badge -->
+    <rect x="8" y="24" width="92" height="92" rx="26" fill="#0f766e"/>
+    <rect x="8" y="24" width="92" height="92" rx="26" fill="url(#g)" opacity="0.25"/>
+    <text x="54" y="86" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="-1">CT6</text>
+    <!-- wordmark -->
+    <text x="124" y="64" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#0f172a">Osteopathy &amp; Wellbeing</text>
+    <text x="126" y="98" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0f766e" letter-spacing="4">@CT6 · HERNE BAY</text>
+  </g>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+</svg>
