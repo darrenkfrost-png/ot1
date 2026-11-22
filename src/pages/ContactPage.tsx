@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2, ChevronRight, A
 import { useAnalytics } from '../context/AnalyticsContext';
 import { useToast } from '../components/ToastSystem';
 import { BOOKING_URL, CLINIC } from '../constants';
+import { insideDefrost, defrostWebsite } from '../utils/defrost';
 
 /*
  * An email address that may wrap after the @ but never inside a word. <wbr>
@@ -40,6 +41,13 @@ function OpeningLine() {
 }
 
 export default function ContactPage() {
+  /*
+   * Inside DEFROST.WORLD this site is static — there is no server for the form
+   * to POST to — so we never pretend to send. We hand the visitor their own
+   * email client with every word already in it (that genuinely arrives), and
+   * the notice above the form offers the phone and the clinic's own website too.
+   */
+  const inDefrost = insideDefrost();
   const { trackClick } = useAnalytics();
   const { showToast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -95,6 +103,16 @@ export default function ContactPage() {
     }
     if (!formData.message.trim()) {
       invalid('message', 'Please write your message.');
+      return;
+    }
+
+    // No server here: hand the message to the patient's own email client,
+    // pre-filled, rather than failing a POST that can never arrive.
+    if (inDefrost) {
+      trackClick('Contact Form Submitted Inside DEFROST');
+      showToast('Opening your email app with your message ready to send to the clinic.', 'info');
+      setIsSubmitting(false);
+      window.location.href = rescueMailto();
       return;
     }
 
@@ -277,6 +295,36 @@ export default function ContactPage() {
                 exit={{ opacity: 0, x: -20 }}
                 className="bg-white rounded-[2.5rem] md:rounded-[4rem] p-6 sm:p-10 border border-slate-100 shadow-premium"
               >
+                {inDefrost && (
+                  <div className="mb-8 rounded-[1.5rem] border border-teal-200 bg-teal-50 p-6 space-y-3">
+                    <p className="font-bold text-teal-900">You are viewing this on DEFROST.WORLD</p>
+                    <p className="text-sm text-teal-900 leading-relaxed">
+                      You can still write your message here — sending it will open your email app
+                      with every word ready to go to the clinic. You can also reach us directly:
+                    </p>
+                    <div className="flex flex-wrap gap-3 pt-1">
+                      <a
+                        href={`tel:${CLINIC.telephoneLink}`}
+                        onClick={() => trackClick('DEFROST notice: call')}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors focus-visible:outline-teal-500"
+                      >
+                        <Phone size={16} aria-hidden="true" /> Call {CLINIC.telephone}
+                      </a>
+                      <a
+                        href={defrostWebsite(CLINIC.website)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => trackClick('DEFROST notice: own website')}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-teal-200 text-teal-800 text-sm font-bold hover:bg-teal-50 transition-colors focus-visible:outline-teal-500"
+                        aria-label="Visit our own website — opens in a new tab"
+                      >
+                        Visit our website
+                        <ExternalLink size={12} className="opacity-70" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
                 <form onSubmit={handleSubmit} className="space-y-8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
