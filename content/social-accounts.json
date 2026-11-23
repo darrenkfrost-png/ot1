@@ -1,0 +1,8 @@
+{
+  "_note": "Owner-controlled consent for DEFROST.WORLD. Only the clinic/owner changes these. The daily social brief (not yet run in this app) would also add an 'accounts' list here; the knowledge pack only needs the consent flags.",
+  "consent": {
+    "defrostFeed": true,
+    "defrostKnowledge": true
+  },
+  "accounts": []
+}

@@ -99,7 +99,34 @@ Today there is nothing to convert.
 
 Accent colour: `#0f766e`.
 
-## 8. Things DEFROST must NOT do
+## 8. DEFROST knowledge pack
+
+So DEFROST's Oracle can answer about this clinic (not just read page titles), the
+build publishes one plain-text pack of everything the site says in public.
+
+- **Path:** `public/defrost/knowledge.json` (served at `/defrost/knowledge.json`).
+  One file, well under 5 MB; if it ever grew past that it would split into
+  `public/defrost/knowledge/part-N.json` listed under `"parts"`.
+- **Consent:** written in full only when `content/social-accounts.json` has
+  `consent.defrostKnowledge === true`. If it is `false`, the pack is still
+  written but with `consent.defrostKnowledge: false` and an empty `documents`
+  list, so nothing is shared. Only the clinic/owner changes that flag.
+- **What is included:** the clinic overview, each practitioner's public profile,
+  every treatment, every FAQ, every public Google review (reviewer name kept as
+  shown), the clinic's own films, the patient-guides page, and the public
+  contact details and opening hours. All of it is the site's own words, pulled
+  from `src/data/*` — it can never drift from the pages.
+- **Never included:** anything behind a login (there is none), any patient's
+  personal data, drafts, secrets, or any email/phone/address other than the
+  clinic's own already-public contact details.
+- **Built from source, checked before every push:** `scripts/defrost/build-knowledge.mjs`
+  runs as the `prebuild` step (so `npm run build` and `npm run build:live`, and
+  the daily 12:00 pull, refresh it). It validates its own output — shape,
+  `version: 1`, every `pagePath` a real route, no empty document, no HTML, no
+  stray personal data, no secrets — and **fails the build** if anything is wrong.
+- **Run it by hand:** `npm run knowledge`.
+
+## 9. Things DEFROST must NOT do
 
 - **Do not treat `POST /api/contact` as deliverable** inside the frame — there is
   no server there. The site already routes visitors to email / phone / the
