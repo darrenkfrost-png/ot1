@@ -3,97 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Palette, Check } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { cn } from '../lib/utils';
-
-type ThemeId =
-  | 'clinical'
-  | 'midnight'
-  | 'sand'
-  | 'contrast'
-  | 'ocean'
-  | 'forest'
-  | 'graphite'
-  | 'blush'
-  | 'ice';
-
-/**
- * The four looks, with a swatch of each so the choice is visible rather than
- * a word you have to try. Each theme sets its own text colours as well as its
- * surfaces, so no combination can end up unreadable.
- */
-const THEMES: { id: ThemeId; name: string; note: string; panel: string; ground: string; ink: string }[] = [
-  {
-    id: 'clinical',
-    name: 'Clinical',
-    note: 'The original — light panels, teal accents',
-    panel: '#ffffff',
-    ground: '#0f172a',
-    ink: '#0f172a',
-  },
-  {
-    id: 'midnight',
-    name: 'Midnight',
-    note: 'Dark panels, easier at night',
-    panel: '#020617',
-    ground: '#020617',
-    ink: '#f8fafc',
-  },
-  {
-    id: 'sand',
-    name: 'Sand',
-    note: 'Warm paper, softer than white',
-    panel: '#faf7f2',
-    ground: '#1c1917',
-    ink: '#2c2622',
-  },
-  {
-    id: 'contrast',
-    name: 'High contrast',
-    note: 'Strong edges, maximum legibility',
-    panel: '#ffffff',
-    ground: '#000000',
-    ink: '#0f172a',
-  },
-  {
-    id: 'ocean',
-    name: 'Ocean',
-    note: 'Deep blue, calm and cool',
-    panel: '#081b31',
-    ground: '#04101d',
-    ink: '#eaf2fb',
-  },
-  {
-    id: 'forest',
-    name: 'Forest',
-    note: 'Deep green, quiet and grounded',
-    panel: '#071c16',
-    ground: '#04140f',
-    ink: '#eaf5f0',
-  },
-  {
-    id: 'graphite',
-    name: 'Graphite',
-    note: 'Neutral dark, no colour cast',
-    panel: '#18181b',
-    ground: '#09090b',
-    ink: '#fafafa',
-  },
-  {
-    id: 'blush',
-    name: 'Blush',
-    note: 'Warm and gentle, softer than white',
-    panel: '#fdf6f6',
-    ground: '#2b1d1f',
-    ink: '#3a2a2c',
-  },
-  {
-    id: 'ice',
-    name: 'Ice',
-    note: 'Cool daylight, crisp and clean',
-    panel: '#f4f9fc',
-    ground: '#0b1b23',
-    ink: '#10212b',
-  },
-];
+import { THEMES } from '../lib/themes';
 
 export default function ThemePicker() {
   const { settings, updateSetting } = useSettings();
@@ -165,16 +75,24 @@ export default function ThemePicker() {
                     isCurrent ? 'bg-[var(--panel-hover)]' : 'hover:bg-[var(--panel-hover)]'
                   )}
                 >
-                  {/* Two squares: the panel colour over the ground behind it. */}
+                  {/*
+                    * The swatch IS the theme: data-app-theme makes this element
+                    * resolve the theme's own CSS variables, so the ground and
+                    * panel squares, and the "A" on the panel, are the real
+                    * colours rather than hand-copied hex that could drift.
+                    */}
                   <span
+                    data-app-theme={theme.id}
                     className="relative w-10 h-10 rounded-xl shrink-0 border border-black/10 overflow-hidden shadow-inner"
-                    style={{ background: theme.ground }}
+                    style={{ background: 'var(--app-bg)' }}
                     aria-hidden="true"
                   >
                     <span
-                      className="absolute inset-x-1 bottom-1 top-3 rounded-lg border border-black/10"
-                      style={{ background: theme.panel }}
-                    />
+                      className="absolute inset-x-1 bottom-1 top-3 rounded-lg border border-black/10 flex items-center justify-center text-[11px] font-black leading-none"
+                      style={{ background: 'var(--panel-bg)', color: 'var(--panel-text)' }}
+                    >
+                      A
+                    </span>
                   </span>
 
                   <span className="flex-1 min-w-0">

@@ -414,7 +414,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
         * it fits and simply scrolls when it does not; the artwork stays put.
         */}
       <div ref={scrollerRef} className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden overscroll-contain">
-        <div className="min-h-full w-full flex flex-col items-center justify-center py-8 short-screen:py-4">
+        <div className="min-h-full w-full flex flex-col items-center justify-center pt-12 pb-8 short-screen:pt-12 short-screen:pb-4">
       <div className="relative w-full max-w-4xl px-8 flex flex-col items-center text-center">
         <motion.div
            initial={{ opacity: 0, y: calm ? 0 : 30 }}
@@ -426,6 +426,14 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-teal-500/20 blur-3xl rounded-full opacity-50"></div>
              <Logo size={88} variant="gradient" still={calm} className="relative z-10 shadow-glow-teal cinematic-glow" />
           </div>
+          {/*
+            * The practice's name, so the first screen of a first visit says who
+            * is speaking. Solid white keeps it well above 4.5:1 over the moving
+            * backdrop; read from CLINIC, never typed.
+            */}
+          <p className="font-display font-medium text-white text-lg md:text-xl mb-6 short-screen:mb-4">
+            {CLINIC.name}
+          </p>
           {/*
             * Where you are, in words a patient can use. This chip once read
             * "Clinical Matrix Online" - the status of a system that does not

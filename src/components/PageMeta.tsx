@@ -75,6 +75,15 @@ const STATIC_META: Record<string, Meta> = {
       'A preview of self-help tools: try the sliders and checklist, and print a summary to bring to your appointment.',
     noindex: true,
   },
+  /* The brand guide is for printers, designers and signage, not a page to rank
+     for, so it is noindex and kept out of the sitemap (see the Disallow in
+     scripts/generate-seo.mjs). */
+  '/brand-guide': {
+    title: `Brand Guide | ${SITE_NAME}`,
+    description:
+      'Logo files, clear-space, colour palette and typography for Osteopathy & Wellbeing @CT6 — for printers, designers and signage.',
+    noindex: true,
+  },
 };
 
 /** Write a meta/link tag, creating it if the document does not have one yet. */
@@ -199,6 +208,7 @@ export default function PageMeta() {
         contact: 'Contact',
         faq: 'Questions',
         dashboard: 'Recovery Tools',
+        'brand-guide': 'Brand Guide',
       };
       crumbs.push({
         name: sectionLabels[segments[0]] ?? segments[0],

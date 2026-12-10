@@ -59,8 +59,15 @@ import WallpaperCanvas from './components/WallpaperCanvas';
 import StaticBackground from './components/StaticBackground';
 import VideoBackground from './components/VideoBackground';
 import SettingsPanel from './components/SettingsPanel';
-import IntroPage from './components/IntroPage';
-import IntroVideo from './components/IntroVideo';
+/*
+ * The opening door and brand film are loaded on demand, not shipped in the
+ * entry bundle. A returning visitor this session has already been through both
+ * and never mounts them, so their code (about 36KB of source) no longer has to
+ * be downloaded and parsed on the way to the page they asked for. They mount
+ * only on a first visit, or when the emblem is pressed to replay the film.
+ */
+const IntroPage = lazyWithRetry(() => import('./components/IntroPage'));
+const IntroVideo = lazyWithRetry(() => import('./components/IntroVideo'));
 import PageMeta from './components/PageMeta';
 import ThemePicker from './components/ThemePicker';
 import MobileNavDock from './components/MobileNavDock';
@@ -68,6 +75,8 @@ import ReadingHighlight from './components/ReadingHighlight';
 import ListenButton from './components/ListenButton';
 import Breadcrumbs from './components/Breadcrumbs';
 import { Logo, REPLAY_INTRO_EVENT } from './components/Logo';
+import BrandLockup from './components/BrandLockup';
+import NotFoundBlock from './components/NotFoundBlock';
 import { EmblemWatermark, SpineMotif } from './components/AnatomyMotif';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ToastProvider, useToast } from './components/ToastSystem';
@@ -86,21 +95,13 @@ import { AnalyticsProvider } from './context/AnalyticsContext';
 import { CommandProvider, useCommand } from './context/CommandContext';
 import { PageContextBridgeProvider } from './context/PageContextContext';
 import { TREATMENTS, PRACTITIONERS } from './data';
+import { NAV_PAGES } from './data/navigation';
 
 // --- Components ---
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: Home, path: '/' },
-  { id: 'health-dashboard', label: 'Recovery Tools', icon: Activity, path: '/dashboard' },
-  { id: 'treatments', label: 'Treatments', icon: HeartPulse, path: '/treatments' },
-  { id: 'practitioners', label: 'Practitioners', icon: Users, path: '/practitioners' },
-  // Named as its page is headed ("Patient guides"), as the footer and the
-  // breadcrumb now name it too.
-  { id: 'gallery', label: 'Patient Guides', icon: ImageIcon, path: '/gallery' },
-  { id: 'resources', label: 'Resources', icon: BookOpen, path: '/resources' },
-  { id: 'locations', label: 'Locations', icon: MapPin, path: '/locations' },
-  { id: 'faq', label: 'Questions', icon: HelpCircle, path: '/faq' },
-  { id: 'contact', label: 'Contact', icon: Mail, path: '/contact' },
-];
+// The sidebar menu reads the one shared navigation list (src/data/navigation.ts),
+// which the footer, the phone dock and the breadcrumb trail read too, so every
+// page has the same name on every surface.
+const NAV_ITEMS = NAV_PAGES;
 
 /*
  * The page routes are keyed by address, so the whole frame - menu, header,
@@ -202,25 +203,19 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile 
           landmark itself it describes nothing a reader can use. */}
       <div className="h-[var(--layout-header-height)] flex items-center px-6 border-b border-[var(--panel-border)] flex-none justify-between relative group/header overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-teal-500/5 to-transparent -translate-x-full group-hover/header:translate-x-0 transition-transform duration-700"></div>
-        <div className="flex items-center gap-4 relative z-10">
-          <div className="relative">
-             <Logo size={42} replayIntroOnClick className={cn("shrink-0 shadow-lg shadow-teal-500/10", !still && "group-hover/sidebar:rotate-[360deg] transition-transform duration-1000")} variant="gradient" />
-             {/* pointer-events-none: this glow sits on top of the emblem, and
-                 it used to swallow every click, so pressing the emblem in the
-                 menu never replayed the film (only the footer's worked). */}
-             <div className="absolute -inset-2 bg-teal-400/20 blur-xl rounded-full opacity-0 group-hover/sidebar:opacity-100 transition-opacity pointer-events-none" aria-hidden="true"></div>
-          </div>
-          {/* The practice trademark, not just the postcode mark. */}
-          {(!isCollapsed || isMobile) && (
-            <span className="flex flex-col leading-tight min-w-0">
-              <span className="font-display font-bold text-[var(--panel-text)] tracking-tight text-[15px] whitespace-nowrap">Osteopathy &amp; Wellbeing</span>
-              {/* Theme colour, not a fixed teal-800: on the four dark panels
-                  (Midnight, Ocean, Forest, Graphite) teal-800 all but vanished.
-                  Allowed to wrap: it grows with Settings > Text size, and on
-                  one line at 150% the fixed-width menu cut off "Herne Bay". */}
-              <span className="text-[10px] font-black uppercase tracking-[0.35em] text-[var(--panel-text-muted)]">@CT6 · Herne Bay</span>
-            </span>
-          )}
+        <div className="flex items-center relative z-10 min-w-0">
+          {/* One brand lockup, shared with the footer (and the spec the door,
+              screensaver and print letterhead follow). The emblem replays the
+              opening film; the name is a link home. Collapsed, only the emblem
+              shows. The second line is calmed from 10px/900/0.35em caps to
+              12px/600 so it is no longer the smallest text on the site. */}
+          <BrandLockup
+            layout={(!isCollapsed || isMobile) ? 'horizontal' : 'mark'}
+            size={42}
+            tone="panel"
+            replayIntroOnClick
+            still={still}
+          />
         </div>
       </div>
       {/* On a screen shorter than about 890px the nine entries plus the ribbon
@@ -279,7 +274,13 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile 
                           exit={{ opacity: 0, x: -10 }}
                           transition={{ duration: 0.2 }}
                           className={cn(
-                            "font-black uppercase tracking-[0.3em] text-[9.5px] flex-1",
+                            // Readable menu labels: 15px in rem (so the text-size
+                            // slider still scales them), weight 600, near-normal
+                            // tracking — not the old 9.5px/900/0.3em caps, which
+                            // were the smallest text on the whole site. Shown as
+                            // written in NAV_PAGES ('Recovery Tools', not forced
+                            // uppercase).
+                            "text-[0.9375rem] font-semibold tracking-[0.01em] flex-1",
                             // The panel's own text colour for every theme. A
                             // fixed slate-700 measured about 1.9:1 on the dark
                             // panels (Midnight, Ocean, Forest, Graphite) - only
@@ -494,15 +495,28 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             1024, 1100, 1180, 1280, 1440 and 1920px. */}
         <div className="flex items-center flex-1 gap-1 sm:gap-3 xl:gap-6 max-w-2xl relative">
           {isMobile && (
-            <button 
-              onClick={onOpenMobile}
-              className="p-3 -ml-3 rounded-xl text-[var(--panel-text-muted)] hover:bg-[var(--panel-hover)] hover:text-[var(--panel-text)] focus-visible:outline-teal-500 cursor-pointer transition-colors"
-              aria-label="Open menu"
-              aria-expanded={isOpenMobile}
-              aria-controls="main-sidebar"
-            >
-              <Menu size={24} />
-            </button>
+            <>
+              <button
+                onClick={onOpenMobile}
+                className="p-3 -ml-3 rounded-xl text-[var(--panel-text-muted)] hover:bg-[var(--panel-hover)] hover:text-[var(--panel-text)] focus-visible:outline-teal-500 cursor-pointer transition-colors"
+                aria-label="Open menu"
+                aria-expanded={isOpenMobile}
+                aria-controls="main-sidebar"
+              >
+                <Menu size={24} />
+              </button>
+              {/* The emblem on every phone page: the top bar carried no name or
+                  mark unless the drawer was opened, so after the first screen a
+                  patient on a phone could not tell whose site they were on. A
+                  still emblem (no film weight in the bar), linking home. */}
+              <Link
+                to="/"
+                aria-label={`${CLINIC.name}, home`}
+                className="p-1.5 shrink-0 rounded-full focus-visible:outline-teal-500"
+              >
+                <Logo size={32} still />
+              </Link>
+            </>
           )}
           {/*
             Clears the screen of everything the clinic's own interface draws -
@@ -923,9 +937,12 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
           <div className="max-w-[var(--layout-content-max-width)] mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,0.64fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-x-12 gap-y-10 xl:gap-x-6 mb-12">
               <div className={FOOTER_COLUMN}>
-                <div className="flex min-h-11 items-center gap-3">
-                  <Logo size={44} variant="gradient" replayIntroOnClick />
-                  <span className="font-display font-medium text-slate-900 text-2xl leading-[1.1] tracking-tighter">{CLINIC.name}</span>
+                {/* The same brand lockup as the sidebar, so the name is set one
+                    way across the site. It used to be a single 24px line that
+                    wrapped at 1440px, leaving "Osteopathy &" dangling over
+                    "Wellbeing @CT6". */}
+                <div className="flex min-h-11 items-center">
+                  <BrandLockup layout="horizontal" size={44} tone="onLight" replayIntroOnClick />
                 </div>
                 {/* The same list of services as the Treatments page: hypnotherapy
                     (Alexandra) used to be missing from this one. */}
@@ -967,20 +984,11 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
               <div className={FOOTER_COLUMN}>
                 <h2 className={FOOTER_HEADING}>Navigation</h2>
                 <nav className="flex flex-col -my-2">
-                  {/* Every page in the menu is here too: on a phone the footer
-                      is where people look, and the dock has no room for
-                      Questions. The guides go by the name their page uses. */}
-                  {[
-                    { label: 'Home', path: '/' },
-                    { label: 'Treatments', path: '/treatments' },
-                    { label: 'Our Team', path: '/practitioners' },
-                    { label: 'Patient Guides', path: '/gallery' },
-                    { label: 'Patient Resources', path: '/resources' },
-                    { label: 'Recovery Tools', path: '/dashboard' },
-                    { label: 'Locations', path: '/locations' },
-                    { label: 'Questions', path: '/faq' },
-                    { label: 'Contact Us', path: '/contact' }
-                  ].map((link) => (
+                  {/* Every page in the menu is here too (the footer is where
+                      people look on a phone, and the dock has no room for
+                      Questions), read from the one shared navigation list so a
+                      page has the same name here as in the menu. */}
+                  {NAV_PAGES.map((link) => (
                     <Link key={link.path} to={link.path} className="text-slate-700 hover:text-teal-800 font-medium transition-colors flex items-center gap-2 group min-h-11 lg:min-h-10 py-1.5 -ml-1.5">
                       <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 -ml-4 group-hover:ml-0 transition-all" />
                       {link.label}
@@ -1046,7 +1054,12 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                 used to sit side by side with their lines centred against each
                 other, so nothing shared a baseline and the policy names broke
                 onto two lines each. */}
-            <div className="pt-8 border-t border-slate-300 grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center text-[11px] font-bold uppercase tracking-[0.12em] text-slate-700">
+            {/* The safety statement and the legal/policy links are exactly what
+                a cautious patient looks for, and they used to be the faintest
+                text on the page: 10–11px, weight 900, wide caps, the disclaimer
+                also italic. Now 14px, sentence case, weight 500, slate-700, no
+                italic, each link in a 44px-high tap area. */}
+            <div className="pt-8 border-t border-slate-300 grid gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center text-sm font-medium text-slate-700">
               {/* "BCA Registered" claimed the British Chiropractic Association
                   for an osteopathy practice. The regulator is the GOsC. */}
               <div className="flex flex-wrap items-center gap-x-6 gap-y-1 lg:col-span-2">
@@ -1058,12 +1071,12 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                   href={CLINIC.regulator.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center min-h-10 lg:min-h-8 hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
+                  className="inline-flex items-center min-h-11 hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
                 >
                   {CLINIC.regulator.abbreviation} regulated
                 </a>
               </div>
-              <div className="text-[11px] text-slate-800 font-bold uppercase tracking-[0.12em] italic max-w-md lg:max-w-none">
+              <div className="text-sm text-slate-700 font-medium max-w-md lg:max-w-none">
                 *Clinical diagnosis requires in-person assessment.
               </div>
               {/* Linked when the document exists; otherwise a plain request
@@ -1076,7 +1089,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                       href={doc.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center min-h-10 lg:min-h-8 whitespace-nowrap hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
+                      className="inline-flex items-center min-h-11 whitespace-nowrap hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
                     >
                       {doc.title}
                     </a>
@@ -1084,7 +1097,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                     <Link
                       key={doc.title}
                       to="/contact"
-                      className="inline-flex items-center min-h-10 lg:min-h-8 whitespace-nowrap hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
+                      className="inline-flex items-center min-h-11 whitespace-nowrap hover:text-teal-800 transition-colors focus-visible:outline-teal-500"
                       title={`${doc.title} — request a copy from the clinic`}
                     >
                       {doc.title}
@@ -1200,12 +1213,17 @@ function AppContent() {
         <SettingsProvider>
           <CommandProvider>
             <PageContextBridgeProvider>
-            <AnimatePresence>
-              {showIntroVideo && <IntroVideo key="intro-film" requested={introRequested} onComplete={completeIntroVideo} />}
-            </AnimatePresence>
-            <AnimatePresence>
-              {!showIntroVideo && showIntro && <IntroPage onComplete={completeEntrance} />}
-            </AnimatePresence>
+            {/* fallback null: both are full-screen overlays shown only on a
+                first visit, so there is nothing to show while their code loads
+                beyond the page already behind them. */}
+            <Suspense fallback={null}>
+              <AnimatePresence>
+                {showIntroVideo && <IntroVideo key="intro-film" requested={introRequested} onComplete={completeIntroVideo} />}
+              </AnimatePresence>
+              <AnimatePresence>
+                {!showIntroVideo && showIntro && <IntroPage onComplete={completeEntrance} />}
+              </AnimatePresence>
+            </Suspense>
             <PageMeta />
             <StaticBackground />
             <VideoBackground />
@@ -1243,33 +1261,13 @@ function AppContent() {
                 <Route path="/faq" element={<PageWrapper><FaqPage /></PageWrapper>} />
                 <Route path="*" element={
                   <PageWrapper>
-                    <div className="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-10 py-20 relative bg-white/60 backdrop-blur-3xl crystal-glass rounded-[4rem] holographic-border shadow-premium mt-12 mx-4 sm:mx-0 overflow-hidden">
-                      <div className="absolute inset-0 neural-grid opacity-20 pointer-events-none mix-blend-screen" />
-                      {/* The big "404" is decoration; the page's one main
-                          heading says what happened in plain words. */}
-                      <div className="relative" aria-hidden="true">
-                        <p className="text-[12rem] font-display font-black text-slate-100 leading-none select-none drop-shadow-sm">404</p>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="w-48 h-48 bg-teal-500/10 rounded-full blur-3xl animate-pulse" />
-                        </div>
-                      </div>
-                      <div className="space-y-4 relative z-10">
-                        <h1 className="text-4xl font-display font-bold text-slate-900 tracking-tight">Page not found</h1>
-                        <p className="text-slate-800 max-w-md mx-auto text-lg">
-                          We cannot find that page. It may have moved. Use the menu, or go back to the home page.
-                        </p>
-                      </div>
-                      <Link 
-                        to="/" 
-                        className="group flex items-center gap-3 px-10 py-5 bg-teal-700 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-teal-900/20 hover:bg-teal-800 hover:-translate-y-1 transition-all active:scale-[0.98] cinematic-glow z-10 relative"
-                      >
-                        <Home size={20} aria-hidden="true" />
-                        {/* It goes to the home page, so it says so. "Dashboard"
-                            is what people call Recovery Tools. */}
-                        Back to the home page
-                        <ChevronRight size={20} aria-hidden="true" className="group-hover:translate-x-1 transition-transform" />
-                      </Link>
-                    </div>
+                    {/* One shared block for all three "not found" states. The
+                        numeral used to be text-[12rem] slate-100 on a 60%-white
+                        card — clipped on a phone and almost invisible; it is now
+                        clamp(5rem,26vw,10rem) in teal-700 on a near-white card. */}
+                    <NotFoundBlock heading="Page not found" ctaTo="/" ctaLabel="Back to the home page">
+                      We cannot find that page. It may have moved. Use the menu, or go back to the home page.
+                    </NotFoundBlock>
                   </PageWrapper>
                 } />
               </Route>

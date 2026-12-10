@@ -18,11 +18,15 @@ import {
   Zap,
   Star,
   BookOpen,
-  HelpCircle
+  HelpCircle,
+  X
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { cn } from '../lib/utils';
 import { BOOKING_URL } from '../constants';
+import { Photo } from '../components/Photo';
+import { EmptyState } from '../components/ui/EmptyState';
+import { excerpt } from '../utils/excerpt';
 
 // The practitioner cards' fade-in. Kept outside the component so the same
 // objects are passed on every render.
@@ -191,16 +195,27 @@ export default function PractitionersPage() {
               </button>
             ))}
           </div>
-          <div className="relative w-full xl:w-[400px] xl:shrink-0 group">
-            <Search aria-hidden="true" className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-teal-700 transition-colors" size={20} />
+          <div className="relative w-full xl:w-[360px] xl:flex-none group">
+            <Search aria-hidden="true" className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-teal-700 transition-colors pointer-events-none" size={20} />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
               aria-label="Filter practitioners by name or speciality"
-              placeholder="Filter by name or speciality..."
+              placeholder="Name or speciality"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-14 pr-6 py-4 rounded-2xl bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-500 border-2 border-slate-200 focus:border-teal-600 outline-none transition-all shadow-sm text-sm focus:ring-8 focus:ring-teal-500/5"
+              className="w-full pl-14 pr-14 py-4 rounded-2xl bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-500 border-2 border-slate-200 focus:border-teal-600 outline-none transition-all shadow-sm text-sm focus:ring-8 focus:ring-teal-500/5 [&::-webkit-search-cancel-button]:appearance-none"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-xl text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition-colors"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -226,7 +241,7 @@ export default function PractitionersPage() {
                 <div className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] p-7 border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-premium hover:-translate-y-2 hover:border-teal-300 transition-all duration-500 h-full flex flex-col overflow-hidden holographic-border relative z-0">
                    <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-[-1]"></div>
                    <div className="aspect-[4/5] rounded-[2rem] overflow-hidden mb-8 relative bg-slate-900">
-                    <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" />
+                    <Photo src={p.image} alt={p.name} label={p.name} className="group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" />
                     {/* Name, then role, in the same order as the profile page.
                         The dark fade is sized by this text block, not by the
                         photo, so a name that wraps onto two lines (Magdalena,
@@ -253,7 +268,11 @@ export default function PractitionersPage() {
                     )}
                   </div>
                   <div className="flex-1 space-y-6 px-2">
-                    <p className="text-slate-600 leading-relaxed font-light text-base line-clamp-3">{p.bio}</p>
+                    {/* The first whole sentence of the bio, not a three-line
+                        clamp that cut every bio mid-word. The full bio is on the
+                        practitioner's own page. A 4-line clamp is kept only as a
+                        guard for an unusually long opening sentence. */}
+                    <p className="text-slate-600 leading-relaxed font-light text-base line-clamp-4">{excerpt(p.bio)}</p>
                     <div className="space-y-3">
                        <span className="block text-[11px] font-black uppercase tracking-widest text-slate-600">Clinical Focus Areas:</span>
                        <div className="flex flex-wrap gap-2">
@@ -278,25 +297,12 @@ export default function PractitionersPage() {
             </motion.div>
           ))}
           {filteredPractitioners.length === 0 && (
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="col-span-full text-center py-24 bg-white rounded-[3rem] border border-slate-100 text-slate-500 text-lg shadow-sm"
-            >
-              <div className="max-w-xs mx-auto space-y-4">
-                <div aria-hidden="true" className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-500">
-                  <Users size={32} />
-                </div>
-                <p className="text-slate-700">No practitioners match that search.</p>
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors"
-                >
-                  Show all practitioners
-                </button>
-              </div>
-            </motion.div>
+            <EmptyState
+              icon={Users}
+              message="No practitioners match that search."
+              onClear={clearFilters}
+              clearLabel="Show all practitioners"
+            />
           )}
         </motion.div>
         {/* Tells a screen-reader user what a filter or search just did. */}

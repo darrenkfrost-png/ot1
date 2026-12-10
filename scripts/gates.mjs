@@ -49,7 +49,12 @@ const waitFor = async (url, ms = 20000) => {
 
 let ok = run('typecheck', 'npx', ['tsc', '--noEmit'])
   && run('build', 'npm', ['run', 'build'])
-  && run('honesty audit', 'node', ['scripts/audit-honesty.mjs']);
+  && run('honesty audit', 'node', ['scripts/audit-honesty.mjs'])
+  && run('performance budget', 'node', ['scripts/audit-perf.mjs']);
+// The design-drift ratchet (scripts/audit-drift.mjs) is NOT wired here yet: its
+// baseline must be captured AFTER a batch of edits settles, or concurrent work
+// makes it false-fail. Re-baseline with `node scripts/audit-drift.mjs --write`,
+// review the diff, then add it to this chain before `build`.
 
 if (ok) {
   // Runs its own servers against a stand-in email service; never the real inbox.

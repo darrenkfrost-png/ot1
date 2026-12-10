@@ -1,0 +1,30 @@
+# Boring, scheduled dependency updates, so the libraries never go stale for a
+# year and a security fix never arrives as one large risky jump.
+#
+# Updates come as grouped weekly pull requests; run `npm run gates` on each
+# before merging. A separate `npm run audit:deps` reports known high-severity
+# vulnerabilities in the production dependencies but is deliberately NOT part
+# of `npm run gates`, so a newly-disclosed advisory can never block a deploy
+# that fixes something else.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # One pull request for the routine patch/minor bumps, so review is quick.
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - "dependencies"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"

@@ -1,8 +1,41 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
+import { GALLERY_IMAGES } from '../data/images';
+import { VIDEO_WALLPAPERS } from '../data/videoWallpapers';
 
 type WallpaperType = 'none' | 'fluid' | 'hyperspace' | 'network' | 'waves' | 'grid' | 'matrix' | 'rain' | 'circuit' | 'aurora' | 'particles' | 'constellation' | 'orbs' | 'ripple' | 'polyrhythm' | 'dna' | 'polymetric' | 'static-image' | 'video';
 
+/*
+ * The nine panel themes. Kept as a runtime list as well as a type so the load
+ * guard can whitelist a saved value against it.
+ */
+const APP_THEMES = [
+  'clinical',
+  'midnight',
+  'sand',
+  'contrast',
+  'ocean',
+  'forest',
+  'graphite',
+  'blush',
+  'ice',
+] as const;
+type AppTheme = (typeof APP_THEMES)[number];
+
+const WALLPAPER_TYPES: WallpaperType[] = ['none', 'fluid', 'hyperspace', 'network', 'waves', 'grid', 'matrix', 'rain', 'circuit', 'aurora', 'particles', 'constellation', 'orbs', 'ripple', 'polyrhythm', 'dna', 'polymetric', 'static-image', 'video'];
+const WALLPAPER_QUALITIES = ['low', 'balanced', 'ultra'] as const;
+const UI_INTENSITIES = ['high', 'medium', 'minimal'] as const;
+const THEME_MODES = ['system', 'light', 'dark'] as const;
+const CARD_STYLES = ['glass', 'solid', 'minimal'] as const;
+
+/*
+ * Every setting below is read somewhere. About twenty keys that were wired to
+ * nothing — an AI assistant persona and voice sliders, notification toggles, a
+ * dashboard layout, haptics, "experimental features" and the like — were
+ * removed in CT6-0010: they only widened the stored JSON and the surface a
+ * stale value could break. A saved file that still carries one is harmless; the
+ * load guard simply ignores any key not listed here.
+ */
 interface Settings {
   // Theme & Wallpaper
   activeWallpaper: WallpaperType;
@@ -12,23 +45,13 @@ interface Settings {
   wallpaperSpeed: number;
   wallpaperBrightness: number;
   wallpaperQuality: 'low' | 'balanced' | 'ultra';
-  
+
   // Visual & UI
   uiIntensity: 'high' | 'medium' | 'minimal';
   themeMode: 'system' | 'light' | 'dark';
   animationsEnabled: boolean;
-  blurEffects: boolean;
   cardStyle: 'glass' | 'solid' | 'minimal';
-  
-  // AI & Voice
-  aiAssistantPersona: 'clinical' | 'friendly' | 'direct';
-  aiVoiceSpeed: number;
-  aiVoicePitch: number;
-  aiPredictiveSuggestions: boolean;
-  aiAutoSpeak: boolean;
-  aiConfidenceThreshold: number;
-  aiResponseDetail: 'concise' | 'standard' | 'verbose';
-  
+
   // Accessibility & UX
   fontSizeMultiplier: number;
   highContrastMode: boolean;
@@ -40,19 +63,15 @@ interface Settings {
   readingAuraColor: string;
   /** Quiet seconds before the idle screen appears. */
   screensaverDelaySeconds: number;
-  hapticFeedback: boolean;
-  screenReaderOptimized: boolean;
-  autoSaveDrafts: boolean;
-  
+  /**
+   * Roomier text: more line-height and a little letter/word spacing, applied
+   * to the content only (html[data-roomy], scoped to #main-content in the
+   * stylesheet). Additive — nothing changes for anyone who leaves it off.
+   */
+  roomyText: boolean;
+
   // App Behavior
-  enableNotifications: boolean;
-  notificationSound: boolean;
-  notificationDuration: number;
-  showLogoCycling: boolean;
-  showClinicalStats: boolean;
-  dashboardLayout: 'grid' | 'list' | 'dense';
   colorAccent: string;
-  enableVoiceWake: boolean;
   /**
    * "Clean View": swaps the round floating settings button for a small
    * 'Settings' tab in the same corner, so less sits over the page. The tab is
@@ -62,19 +81,7 @@ interface Settings {
    */
   hideOverlays: boolean;
   /** Look of the header, sidebar and the ground behind them. */
-  appTheme:
-    | 'clinical'
-    | 'midnight'
-    | 'sand'
-    | 'contrast'
-    | 'ocean'
-    | 'forest'
-    | 'graphite'
-    | 'blush'
-    | 'ice';
-  holographicEffects: boolean;
-  parallaxEnabled: boolean;
-  experimentalFeatures: boolean;
+  appTheme: AppTheme;
 }
 
 interface SettingsContextType {
@@ -93,15 +100,7 @@ const defaultSettings: Settings = {
   uiIntensity: 'high',
   themeMode: 'system',
   animationsEnabled: true,
-  blurEffects: true,
   cardStyle: 'glass',
-  aiAssistantPersona: 'clinical',
-  aiVoiceSpeed: 1,
-  aiVoicePitch: 1,
-  aiPredictiveSuggestions: true,
-  aiAutoSpeak: true,
-  aiConfidenceThreshold: 0.85,
-  aiResponseDetail: 'standard',
   fontSizeMultiplier: 1,
   highContrastMode: false,
   reduceMotion: false,
@@ -109,23 +108,110 @@ const defaultSettings: Settings = {
   readAloudRate: 1,
   readingAuraColor: '#f5b301',
   screensaverDelaySeconds: 60,
-  hapticFeedback: true,
-  screenReaderOptimized: false,
-  autoSaveDrafts: true,
-  enableNotifications: true,
-  notificationSound: true,
-  notificationDuration: 5000,
-  showLogoCycling: true,
-  showClinicalStats: true,
-  dashboardLayout: 'grid',
+  roomyText: false,
   colorAccent: '#14b8a6',
-  enableVoiceWake: false,
   hideOverlays: false,
   appTheme: 'clinical',
-  holographicEffects: true,
-  parallaxEnabled: true,
-  experimentalFeatures: false,
 };
+
+/*
+ * The shape of the saved JSON can change between releases; this marks which
+ * version wrote it. A future change that must migrate an old value can branch
+ * on it. Stored as __v alongside the changed keys; the load guard ignores any
+ * key it does not know, so an old file simply drops what no longer exists.
+ */
+const SETTINGS_VERSION = 1;
+
+/** Ranges that a number setting is clamped into on load. */
+const NUMBER_RANGES: Partial<Record<keyof Settings, [number, number]>> = {
+  fontSizeMultiplier: [0.8, 1.5],
+  readAloudRate: [0.7, 1.4],
+  wallpaperSpeed: [0, 3],
+  wallpaperBrightness: [0.2, 2],
+  screensaverDelaySeconds: [5, 36000],
+};
+
+/** A #rrggbb / #rgb colour, loosely — enough to reject NaN and markup. */
+const isColour = (v: unknown): v is string =>
+  typeof v === 'string' && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v.trim());
+
+/*
+ * SANITISE WHAT WAS SAVED BEFORE IT REACHES THE PAGE.
+ *
+ * The stored JSON is hand-editable and survives across releases, so it cannot
+ * be trusted: a non-number fontSizeMultiplier would set the root font-size to
+ * "NaN%", an unknown appTheme would select no theme, a staticWallpaper whose
+ * picture has since been removed would draw nothing. This returns only the
+ * keys that are present AND valid; everything else falls back to the default
+ * when merged. Booleans must be booleans, numbers are finite and clamped,
+ * enums are whitelisted, colours are checked, and a wallpaper id must still
+ * exist in its catalogue.
+ */
+function sanitiseSettings(raw: unknown): Partial<Settings> {
+  if (!raw || typeof raw !== 'object') return {};
+  const input = raw as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+
+  for (const key of Object.keys(defaultSettings) as (keyof Settings)[]) {
+    if (!(key in input)) continue;
+    const val = input[key];
+
+    // Handled specially below.
+    if (key === 'videoWallpaper' || key === 'staticWallpaper') continue;
+
+    // Enums first, then by the type of the default value.
+    if (key === 'appTheme') {
+      if (APP_THEMES.includes(val as AppTheme)) out[key] = val;
+      continue;
+    }
+    if (key === 'activeWallpaper') {
+      if (WALLPAPER_TYPES.includes(val as WallpaperType)) out[key] = val;
+      continue;
+    }
+    if (key === 'wallpaperQuality') {
+      if (WALLPAPER_QUALITIES.includes(val as Settings['wallpaperQuality'])) out[key] = val;
+      continue;
+    }
+    if (key === 'uiIntensity') {
+      if (UI_INTENSITIES.includes(val as Settings['uiIntensity'])) out[key] = val;
+      continue;
+    }
+    if (key === 'themeMode') {
+      if (THEME_MODES.includes(val as Settings['themeMode'])) out[key] = val;
+      continue;
+    }
+    if (key === 'cardStyle') {
+      if (CARD_STYLES.includes(val as Settings['cardStyle'])) out[key] = val;
+      continue;
+    }
+    if (key === 'wallpaperColor' || key === 'readingAuraColor' || key === 'colorAccent') {
+      if (isColour(val)) out[key] = val;
+      continue;
+    }
+
+    const def = defaultSettings[key];
+    if (typeof def === 'boolean') {
+      if (typeof val === 'boolean') out[key] = val;
+    } else if (typeof def === 'number') {
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        const range = NUMBER_RANGES[key];
+        out[key] = range ? Math.min(range[1], Math.max(range[0], val)) : val;
+      }
+    } else if (typeof def === 'string') {
+      if (typeof val === 'string') out[key] = val;
+    }
+  }
+
+  // The two wallpaper ids: keep only if the picture still exists.
+  if (typeof input.staticWallpaper === 'string' && GALLERY_IMAGES.includes(input.staticWallpaper)) {
+    out.staticWallpaper = input.staticWallpaper;
+  }
+  if (typeof input.videoWallpaper === 'string' && VIDEO_WALLPAPERS.some((c) => c.id === input.videoWallpaper)) {
+    out.videoWallpaper = input.videoWallpaper;
+  }
+
+  return out as Partial<Settings>;
+}
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);
 
@@ -133,7 +219,9 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const [settings, setSettings] = useState<Settings>(() => {
     try {
       const saved = localStorage.getItem('ct6-settings');
-      return saved ? { ...defaultSettings, ...JSON.parse(saved) } : defaultSettings;
+      // Validate before merging: a stale or hand-edited value can no longer
+      // reach CSS or the wallpaper (see sanitiseSettings).
+      return saved ? { ...defaultSettings, ...sanitiseSettings(JSON.parse(saved)) } : defaultSettings;
     } catch (e) {
       // Storage blocked (a browser set to refuse site data throws on the mere
       // touch of localStorage) or unreadable: start from the defaults.
@@ -161,7 +249,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
          )
        );
        if (Object.keys(changed).length > 0) {
-         localStorage.setItem('ct6-settings', JSON.stringify(changed));
+         localStorage.setItem('ct6-settings', JSON.stringify({ ...changed, __v: SETTINGS_VERSION }));
        } else {
          localStorage.removeItem('ct6-settings');
        }
@@ -202,6 +290,9 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
       */
      document.documentElement.style.fontSize = `${Math.round((settings.fontSizeMultiplier || 1) * 100)}%`;
      document.documentElement.classList.toggle('reduce-motion', !!settings.reduceMotion);
+
+     /* Roomier text: the stylesheet opens up #main-content when this is set. */
+     document.documentElement.toggleAttribute('data-roomy', !!settings.roomyText);
 
      /* The reading aura takes its colour from here, so the stylesheet needs to
       * know only the name of the variable, never which colour anyone chose. */

@@ -1,0 +1,28 @@
+#!/bin/sh
+#
+# Pre-push gate: the fast checks that need no build — a type-check and the
+# honesty audit. Both finish well inside a minute. The slower gates (the
+# dead-class audit and the budget check) need a built dist/ and stay in
+# `npm run gates` and CI.
+#
+# In a genuine emergency you can push anyway with:  git push --no-verify
+# (See the README for when that is acceptable.)
+
+echo "Pre-push: type-checking (tsc --noEmit)…"
+if ! npx tsc --noEmit; then
+  echo ""
+  echo "Stop: there is a typing mistake above — the push was cancelled."
+  echo "  See it on its own with:  npx tsc --noEmit"
+  exit 1
+fi
+
+echo "Pre-push: honesty audit…"
+if ! node scripts/audit-honesty.mjs; then
+  echo ""
+  echo "Stop: the honesty audit flagged something that must not ship (listed above)."
+  echo "  See it on its own with:  npm run honesty"
+  exit 1
+fi
+
+echo "Pre-push checks passed."
+exit 0

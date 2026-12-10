@@ -39,6 +39,30 @@ async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
 
+  /*
+   * STANDARD SECURITY HEADERS — the same set public/.htaccess sends, so the
+   * site is protected whichever server is in front of it. They cost nothing
+   * and close real gaps: nosniff, a referrer policy that stops the full page
+   * address leaking to the booking provider, a permissions policy turning off
+   * camera/microphone/geolocation/payment (the site asks for none), and
+   * frame-ancestors 'self' so no other site can frame the clinic's pages.
+   * frame-ancestors only governs who may frame US, so the YouTube and booking
+   * embeds this site itself loads keep working. HSTS is asserted only over
+   * HTTPS (behind Hostinger's proxy the real scheme arrives in
+   * x-forwarded-proto), never on a plain HTTP request.
+   */
+  app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    res.setHeader("Content-Security-Policy", "frame-ancestors 'self'");
+    const proto = req.headers["x-forwarded-proto"] || (req.secure ? "https" : "http");
+    if (proto === "https") {
+      res.setHeader("Strict-Transport-Security", "max-age=31536000");
+    }
+    next();
+  });
+
   for (const [from, to] of Object.entries(OLD_SITE_REDIRECTS)) {
     app.get(from, (_req, res) => res.redirect(301, to));
   }
@@ -206,6 +230,27 @@ async function startServer() {
         const query = q === -1 ? "" : req.originalUrl.slice(q);
         const target = "/" + req.path.replace(/^[/\\]+/, "").replace(/\/+$/, "");
         return res.redirect(301, target + query);
+      }
+      next();
+    });
+
+    /*
+     * Per-route share heads. A crawler or a shared link to a treatment or a
+     * practitioner is served the copy of the app shell that carries THAT
+     * route's title, description and share card (dist/_share/<section>-<id>.html),
+     * written by scripts/generate-seo.mjs. The address the visitor sees never
+     * changes and the same SPA boots from the copy. A missing copy falls
+     * through to the index.html fallback below, so this only ever adds a better
+     * preview. public/.htaccess does the same when the Node server is not in front.
+     */
+    app.get(["/treatments/:id", "/practitioners/:id"], (req, res, next) => {
+      const section = req.path.split("/")[1]; // "treatments" | "practitioners"
+      const id = req.params.id;
+      if (!/^[a-z0-9-]+$/.test(id)) return next();
+      const file = path.join(buildPath, "_share", `${section}-${id}.html`);
+      if (fs.existsSync(file)) {
+        res.setHeader("Cache-Control", "no-cache");
+        return res.sendFile(file);
       }
       next();
     });

@@ -29,7 +29,11 @@ export default defineConfig(({mode}) => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png'],
+        // offline.html is precached so the service worker can show a branded
+        // card (with the clinic's phone number) when a navigation fails with no
+        // connection. It is a SEPARATE file from index.html, which is still
+        // never precached — see the globPatterns note below.
+        includeAssets: ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'offline.html'],
         manifest: {
           // This is the name a patient sees under the icon once they install
           // the site to a home screen. It was 'Clinic OS' — the name of the
@@ -43,7 +47,11 @@ export default defineConfig(({mode}) => {
           start_url: '/',
           scope: '/',
           theme_color: '#0f172a',
-          background_color: '#020617',
+          // The splash screen Android draws while the app opens fills this
+          // colour behind the icon. It must equal the icon's own background
+          // (#0f172a) or a visible box appears around the mark; it used to be
+          // #020617, a different navy, so the box showed.
+          background_color: '#0f172a',
           display: 'standalone',
           icons: [
             {
@@ -66,6 +74,15 @@ export default defineConfig(({mode}) => {
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable'
+            },
+            {
+              // Android's themed-icon feature recolours a flat white mask to
+              // match the user's wallpaper. Without a monochrome entry the OS
+              // falls back to a washed-out version of the full-colour icon.
+              src: 'pwa-monochrome-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'monochrome'
             }
           ]
         },
@@ -108,6 +125,29 @@ export default defineConfig(({mode}) => {
           navigateFallback: undefined,
           runtimeCaching: [
             {
+              /*
+               * PAGE LOADS ALWAYS GO TO THE NETWORK — and only if the network
+               * is unreachable does the precached offline card appear. This is
+               * NetworkOnly, not a cache strategy, so index.html is still never
+               * served from the cache: a new deploy takes effect at once, and a
+               * patient with no signal gets the clinic's phone number instead
+               * of the browser's blank error. offline.html is matched out of
+               * the precache, whose entries carry a revision query string, so
+               * the lookup ignores the search part.
+               */
+              urlPattern: ({ request }) => request.mode === 'navigate',
+              handler: 'NetworkOnly',
+              options: {
+                plugins: [
+                  {
+                    handlerDidError: async () =>
+                      (await caches.match('/offline.html', { ignoreSearch: true })) ||
+                      Response.error(),
+                  },
+                ],
+              },
+            },
+            {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
@@ -149,6 +189,32 @@ export default defineConfig(({mode}) => {
        * If the browser ever needs AI, it must go through a server route that
        * holds the key, never through the bundle.
        */
+    },
+    build: {
+      /*
+       * KEEP THE LIBRARIES IN THEIR OWN LONG-LIVED FILES.
+       *
+       * React, react-dom, motion and react-router change far less often than
+       * the clinic's own pages. Left in one file with the app code, a single
+       * reworded sentence hands every returning visitor a brand-new ~182KB gz
+       * download. Split out, the libraries keep their names (and the browser's
+       * year-long cache) across a deploy, so a content change re-sends only the
+       * app code and the three library chunks download in parallel.
+       *
+       * recharts is deliberately NOT named here: it is reached only through the
+       * lazily-loaded dashboard, so Rollup already gives it its own chunk and
+       * it must stay out of the entry.
+       */
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (/[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react';
+            if (id.includes('motion')) return 'motion';
+            if (id.includes('react-router')) return 'router';
+          },
+        },
+      },
     },
     resolve: {
       alias: {

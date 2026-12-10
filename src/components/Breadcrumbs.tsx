@@ -3,6 +3,7 @@ import { ChevronRight, Home } from 'lucide-react';
 import { usePageContext } from '../context/PageContextContext';
 import { cn } from '../lib/utils';
 import { TREATMENTS, PRACTITIONERS } from '../data';
+import { NAV_PAGES, navLabelForPath } from '../data/navigation';
 
 export default function Breadcrumbs() {
   const location = useLocation();
@@ -25,7 +26,9 @@ export default function Breadcrumbs() {
    * arrive on addresses like that, so they get Home and a plain
    * "Page not found" instead.
    */
-  const SECTIONS = ['treatments', 'practitioners', 'gallery', 'resources', 'locations', 'contact', 'dashboard', 'faq'];
+  // Derived from the one shared navigation list, so the real addresses here
+  // can never drift from the menu's.
+  const SECTIONS = NAV_PAGES.filter((p) => p.path !== '/').map((p) => p.path.slice(1));
   // Lower-cased because the router matches addresses regardless of case.
   const first = (pathParts[0] || '').toLowerCase();
   const isRealAddress =
@@ -34,22 +37,10 @@ export default function Breadcrumbs() {
 
   const getBreadcrumbLabel = (path: string, index: number, parts: string[]) => {
     if (index === 0) {
-      // First level categories
-      switch (path) {
-        case 'treatments': return 'Treatments';
-        case 'practitioners': return 'Our Team';
-        // The page is headed "Patient guides"; it holds the illustrated
-        // guides, not photographs of the clinic.
-        case 'gallery': return 'Patient Guides';
-        case 'resources': return 'Patient Resources';
-        case 'locations': return 'Locations';
-        case 'contact': return 'Contact Us';
-        case 'dashboard': return 'Recovery Tools';
-        // Without this the fallback title-cases the path into "Faq", which is
-        // not what the page is called anywhere else in the interface.
-        case 'faq': return 'Questions';
-        default: return path.charAt(0).toUpperCase() + path.slice(1);
-      }
+      // First-level pages are named from the one shared navigation list, so the
+      // trail calls a page exactly what the menu and footer call it. The
+      // fallback title-cases only an address the list does not have.
+      return navLabelForPath('/' + path) ?? (path.charAt(0).toUpperCase() + path.slice(1));
     } else if (index === 1) {
       // Detail pages
       const parent = parts[0];

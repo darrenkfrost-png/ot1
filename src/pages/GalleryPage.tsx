@@ -2,12 +2,14 @@ import { GALLERY_IMAGES } from '../data/images';
 import { VIDEOS } from '../data/resources';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useCallback, useEffect, useRef, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, Download, Home, Play, Sparkles, Maximize2, RotateCw } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Link } from 'react-router-dom';
 import { useToast } from '../components/ToastSystem';
 import { useAnalytics } from '../context/AnalyticsContext';
 import { CLINIC } from '../data/clinic';
+import { useScrollLock, useBackToClose } from '../components/ui/dialogControls';
 
 /*
  * WHAT EACH GUIDE IS ABOUT, IN WORDS.
@@ -71,6 +73,119 @@ const GUIDE_TOPICS: Record<string, string> = {
 
 const guideTopic = (src: string, index: number) =>
   GUIDE_TOPICS[src] ?? `Patient guide ${index + 1}`;
+
+/*
+ * Several subjects appear on more than one guide (three on neck headaches,
+ * three on knee pain, two on long-lasting pain, two on desk-work neck strain).
+ * Shown with the same caption they look like duplicates. This numbers the
+ * repeats — "… (1 of 3)" — computed from the shown list so the count is always
+ * right. Guides with a one-off subject, or none, keep their plain caption.
+ */
+const guideLabel = (() => {
+  const counts: Record<string, number> = {};
+  GALLERY_IMAGES.forEach((src) => {
+    const topic = GUIDE_TOPICS[src];
+    if (topic) counts[topic] = (counts[topic] ?? 0) + 1;
+  });
+  const seen: Record<string, number> = {};
+  const labels = new Map<string, string>();
+  GALLERY_IMAGES.forEach((src, i) => {
+    const topic = GUIDE_TOPICS[src];
+    const base = guideTopic(src, i);
+    if (topic && counts[topic] > 1) {
+      seen[topic] = (seen[topic] ?? 0) + 1;
+      labels.set(src, `${base} (${seen[topic]} of ${counts[topic]})`);
+    } else {
+      labels.set(src, base);
+    }
+  });
+  return (src: string, index: number) => labels.get(src) ?? guideTopic(src, index);
+})();
+
+/* Hand a download to the browser. */
+function triggerDownload(url: string, name: string) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+const downloadName = (index: number) => `osteopathy-wellbeing-ct6-patient-guide-${index + 1}`;
+
+/* If the canvas compositing cannot run, still save the raw artwork rather than
+   failing the download altogether. */
+function downloadRaw(href: string, index: number) {
+  const extension = href.split('.').pop()?.split('?')[0] || 'webp';
+  triggerDownload(href, `${downloadName(index)}.${extension}`);
+}
+
+/*
+ * Paint a clinic footer strip beneath the guide and save that, so a guide
+ * pinned up at a surgery or sent to a friend carries the practice's own name,
+ * address, phone and web address — the correct ones, read from CLINIC, never
+ * the wrong address some withheld guides once printed. Drawn below the artwork,
+ * never over it. Everything is same-origin, so the canvas is not tainted; if
+ * anything fails, the raw artwork is saved instead.
+ */
+function downloadWithStrip(href: string, index: number) {
+  const art = new Image();
+  art.onload = () => {
+    const emblem = new Image();
+    emblem.onload = () => compose(emblem);
+    emblem.onerror = () => compose(null);
+    emblem.src = '/video/emblem-close.jpg';
+
+    function compose(mark: HTMLImageElement | null) {
+      try {
+        const w = art.naturalWidth || 788;
+        const artH = art.naturalHeight || 1400;
+        const stripH = Math.round(w * 0.2);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = artH + stripH;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) { downloadRaw(href, index); return; }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(art, 0, 0, w, artH);
+        ctx.fillStyle = '#0f172a'; // slate-900
+        ctx.fillRect(0, artH, w, stripH);
+        const pad = Math.round(stripH * 0.16);
+        let textX = pad;
+        if (mark) {
+          const em = stripH - pad * 2;
+          ctx.drawImage(mark, pad, artH + pad, em, em);
+          textX = pad * 2 + em;
+        }
+        ctx.textBaseline = 'top';
+        const f1 = Math.round(stripH * 0.17);
+        const f2 = Math.round(stripH * 0.13);
+        let y = artH + pad;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `600 ${f1}px Inter, system-ui, sans-serif`;
+        ctx.fillText(CLINIC.name, textX, y);
+        y += Math.round(f1 * 1.35);
+        ctx.fillStyle = '#e2e8f0'; // slate-200
+        ctx.font = `400 ${f2}px Inter, system-ui, sans-serif`;
+        ctx.fillText(CLINIC.addressLine, textX, y);
+        y += Math.round(f2 * 1.35);
+        ctx.fillText(`${CLINIC.telephone}  ·  ${CLINIC.website}`, textX, y);
+        canvas.toBlob((blob) => {
+          if (!blob) { downloadRaw(href, index); return; }
+          const url = URL.createObjectURL(blob);
+          triggerDownload(url, `${downloadName(index)}.png`);
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }, 'image/png');
+      } catch {
+        downloadRaw(href, index);
+      }
+    }
+  };
+  art.onerror = () => downloadRaw(href, index);
+  art.src = href;
+}
 
 /*
  * The clinic's own film, read from the list of films rather than typed here.
@@ -163,6 +278,10 @@ export default function GalleryPage() {
   useDialogFocus(selectedIndex !== null, guideDialogRef);
   useDialogFocus(isFilmOpen, filmDialogRef);
 
+  // While any pop-up is open: lock the page behind it (no scrolling away) and
+  // let the phone Back gesture close it instead of leaving the site.
+  const anyDialogOpen = selectedIndex !== null || isFilmOpen;
+
   /*
    * Some of the artwork was saved on its side, so it opens portrait when the
    * content is landscape. Rotation is per-image and resets when you move on,
@@ -181,6 +300,9 @@ export default function GalleryPage() {
     setRotation(0);
   }, []);
 
+  useScrollLock(anyDialogOpen);
+  useBackToClose(anyDialogOpen, close);
+
   const next = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
     setRotation(0);
@@ -196,16 +318,9 @@ export default function GalleryPage() {
   const download = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     if (selectedIndex === null) return;
-    const link = document.createElement('a');
-    const href = GALLERY_IMAGES[selectedIndex];
-    // Take the extension from the file itself; these are WebP, not JPEG, and a
-    // wrong extension saves a file the visitor's computer cannot open.
-    const extension = href.split('.').pop()?.split('?')[0] || 'webp';
-    link.href = href;
-    link.download = `ct6-patient-guide-${selectedIndex + 1}.${extension}`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Save the artwork with a clinic details strip composited beneath it, so a
+    // shared guide can always be traced back to the practice.
+    downloadWithStrip(GALLERY_IMAGES[selectedIndex], selectedIndex);
   }, [selectedIndex]);
 
   useEffect(() => {
@@ -266,32 +381,37 @@ export default function GalleryPage() {
           }}
           className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
         >
+          {/* One card, not a tile with a caption floating below it: the
+              picture sits on top and the subject on a solid dark footer inside
+              the same rounded shape, so each guide reads as a single object.
+              The footer is opaque, so it stays readable whatever the moving
+              wallpaper behind it is doing. */}
           {filteredImages.map((src, index) => (
             <motion.figure
               layout
               key={src}
+              whileHover={{ scale: 1.03, zIndex: 10 }}
               variants={{
                 hidden: { opacity: 0, scale: 0.9, y: 10 },
                 show: { opacity: 1, scale: 1, y: 0 }
               }}
-              className="space-y-3"
-            >
-            <motion.div
-              whileHover={{ scale: 1.05, zIndex: 10 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              className="flex flex-col rounded-[2rem] shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-premium transition-shadow border border-white/60 crystal-glass"
+            >
+            <div
               /*
                * These are portrait guides, not square photographs. A square
                * tile cropped away the top and bottom of every one - which is
                * where their headings and conclusions live.
                */
-              className="aspect-[788/1400] rounded-[2rem] overflow-hidden shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-premium transition-all cursor-pointer relative group border border-white/60 crystal-glass holographic-border focus-visible:outline-teal-500"
+              className="aspect-[788/1400] overflow-hidden cursor-pointer relative group rounded-[2rem]"
               onClick={() => setSelectedIndex(GALLERY_IMAGES.indexOf(src))}
               /* A tile that only answers the mouse shuts out everyone on a
                  keyboard; role="button" + tabIndex puts it in the tab order,
                  and Enter/Space have to be wired by hand on a div. */
               role="button"
               tabIndex={0}
-              aria-label={`Open guide: ${guideTopic(src, index)}`}
+              aria-label={`Open guide: ${guideLabel(src, index)}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
@@ -305,14 +425,13 @@ export default function GalleryPage() {
                   <Maximize2 size={20} />
                 </div>
               </div>
-            </motion.div>
+            </div>
             {/* The subject in words, so a patient can choose by reading, not
                 only by squinting at a thumbnail. Hidden from screen readers
-                because the tile above already says it. On its own dark
-                backing, so it stays readable whatever the moving wallpaper
-                behind it is doing. */}
-            <figcaption aria-hidden="true" className="rounded-xl bg-slate-950/80 px-3 py-2 text-sm font-medium leading-snug text-white">
-              {guideTopic(src, index)}
+                because the tile above already says it. Repeated subjects are
+                numbered so the duplicates can be told apart. */}
+            <figcaption aria-hidden="true" className="bg-slate-950/90 px-3 py-2.5 text-sm font-medium leading-snug text-white">
+              {guideLabel(src, index)}
             </figcaption>
             </motion.figure>
           ))}
@@ -361,6 +480,12 @@ export default function GalleryPage() {
         <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[100px] -mr-32 -mt-32"></div>
       </motion.section>
 
+      {/* The pop-ups are rendered through a portal to <body>, not left inside
+          <main>. Inside main (its own z-10 stacking context) their z-90 was
+          capped below the z-50 header and z-60 menu, so the Close, Download,
+          Rotate and counter controls were drawn underneath the header and the
+          phone could not reach them. On <body> they rise above all of it. */}
+      {typeof document !== 'undefined' && createPortal(
       <AnimatePresence>
         {selectedIndex !== null && (
           <motion.div
@@ -373,21 +498,29 @@ export default function GalleryPage() {
             onClick={close}
             role="dialog"
             aria-modal="true"
-            aria-label={`Patient guide ${selectedIndex + 1} of ${GALLERY_IMAGES.length}: ${guideTopic(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
+            aria-label={`Patient guide ${selectedIndex + 1} of ${GALLERY_IMAGES.length}: ${guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
           >
-            <button aria-label="Close guide" className="absolute top-4 right-4 text-white hover:text-teal-400 p-2 transition" onClick={close}><X size={28} /></button>
-            <button aria-label="Download this guide" className="absolute top-4 right-16 text-white hover:text-teal-400 p-2 transition" onClick={download}><Download size={28} /></button>
-            <button
-              aria-label={`Rotate this guide (currently ${rotation} degrees)`}
-              title="Rotate — or press R"
-              className="absolute top-4 right-28 text-white hover:text-teal-400 p-2 transition"
-              onClick={rotate}
+            {/* One top bar: the page counter on the left, the controls on the
+                right, clear of a phone's notch via the safe-area inset. */}
+            <div
+              className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between gap-2 px-4 pb-4"
+              style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
             >
-              <RotateCw size={28} />
-            </button>
-
-            <div className="absolute top-4 left-4 text-white font-mono text-sm tracking-widest bg-slate-900/50 px-3 py-1 rounded-full">
+              <div className="text-white font-mono text-sm tracking-widest bg-slate-900/60 px-3 py-1 rounded-full">
                 {selectedIndex + 1} / {GALLERY_IMAGES.length}
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  aria-label={`Rotate this guide (currently ${rotation} degrees)`}
+                  title="Rotate — or press R"
+                  className="text-white hover:text-teal-400 p-2 transition"
+                  onClick={rotate}
+                >
+                  <RotateCw size={28} />
+                </button>
+                <button aria-label="Download this guide" className="text-white hover:text-teal-400 p-2 transition" onClick={download}><Download size={28} /></button>
+                <button aria-label="Close guide" className="text-white hover:text-teal-400 p-2 transition" onClick={close}><X size={28} /></button>
+              </div>
             </div>
 
             <button aria-label="Previous guide" className="absolute left-4 text-white hover:text-teal-400 p-2 md:p-6 transition-transform hover:scale-110" onClick={prev}><ChevronLeft size={48} /></button>
@@ -401,7 +534,7 @@ export default function GalleryPage() {
               animate={{ scale: 1, opacity: 1, rotate: rotation }}
               transition={{ rotate: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
               src={GALLERY_IMAGES[selectedIndex]}
-              alt={`${CLINIC.name} patient guide: ${guideTopic(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
+              alt={`${CLINIC.name} patient guide: ${guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
               width={788}
               height={1400}
               /*
@@ -432,7 +565,14 @@ export default function GalleryPage() {
             aria-modal="true"
             aria-label="The clinic's film"
           >
-            <button aria-label="Close the film" className="absolute top-8 right-8 text-white hover:text-teal-400 p-2 transition-all hover:rotate-90" onClick={close}><X size={32} /></button>
+            <button
+              aria-label="Close the film"
+              className="absolute right-6 text-white hover:text-teal-400 p-2 transition-all hover:rotate-90"
+              style={{ top: 'max(1.5rem, env(safe-area-inset-top))' }}
+              onClick={close}
+            >
+              <X size={32} />
+            </button>
 
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
@@ -452,7 +592,9 @@ export default function GalleryPage() {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+      )}
     </div>
   );
 }

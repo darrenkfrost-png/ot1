@@ -156,7 +156,7 @@ export default function SettingsPanel() {
 
   const handleOpen = () => {
      setIsOpen(true);
-     trackClick("Open Supreme Settings");
+     trackClick("Open settings");
   };
 
   useEffect(() => {
@@ -164,11 +164,6 @@ export default function SettingsPanel() {
     window.addEventListener('open-settings', handleEvent);
     return () => window.removeEventListener('open-settings', handleEvent);
   }, []);
-
-  const handleUpdate = (key: any, value: any) => {
-     updateSetting(key, value);
-     // Occasional feedback for major changes or just silent for slider
-  };
 
   const handleReset = () => {
     resetSettings();
@@ -325,7 +320,7 @@ export default function SettingsPanel() {
 
                   <div className="max-w-3xl">
                      {activeTab === 'theme' && (
-                        <div className="space-y-12 pb-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                        <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
                              <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Theme & Canvas Layer</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Choose what sits behind the pages: a film, an animated pattern, a picture, or nothing.</p>
@@ -341,10 +336,7 @@ export default function SettingsPanel() {
                                  {wallpaperOptions.map(opt => (
                                     <button 
                                        key={opt}
-                                       onClick={() => {
-                                          console.log("Switching wallpaper to:", opt);
-                                          updateSetting('activeWallpaper', opt as any);
-                                       }}
+                                       onClick={() => updateSetting('activeWallpaper', opt as any)}
                                        aria-pressed={settings.activeWallpaper === opt}
                                        className={cn(
                                           "group relative flex flex-col items-center justify-center py-5 px-3 rounded-[1.5rem] text-[9.3px] font-black uppercase tracking-wider transition-all duration-500 border overflow-hidden",
@@ -480,7 +472,7 @@ export default function SettingsPanel() {
                      )}
 
                      {activeTab === 'visuals' && (
-                        <div className="space-y-12 pb-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                        <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
                              <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Visual Engine Controls</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Choose how busy and colourful the site looks.</p>
@@ -615,26 +607,56 @@ export default function SettingsPanel() {
                      )}
 
                      {activeTab === 'accessibility' && (
-                        <div className="space-y-12 pb-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                        <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
                              <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Accessibility & Inclusivity</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Adjust text, colour and motion to suit how you see and read.</p>
                            </div>
 
                            <div className="space-y-10">
-                               <div className="space-y-6">
+                               <div className="space-y-5">
                                   <div className="flex justify-between items-center">
-                                      <label htmlFor="setting-text-size" className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700">Text size</label>
-                                      <span className="text-xs font-black text-slate-600">{Math.round(settings.fontSizeMultiplier * 100)}%</span>
+                                      <label htmlFor="setting-text-size" className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-800">Text size</label>
+                                      <span className="text-sm font-black text-slate-700 tabular-nums">{textSizePercent}%</span>
+                                  </div>
+                                  {/*
+                                    * The most-used accessibility control, made easy to hit: three big
+                                    * A-A-A presets for the common sizes, with the slider underneath for
+                                    * anything in between. The sample sentence grows with the whole panel
+                                    * (the root font-size scales), so it shows the real effect.
+                                    */}
+                                  <div className="flex gap-3" role="group" aria-label="Text size presets">
+                                     {([{ pct: 100, mult: 1, a: 'text-lg' }, { pct: 125, mult: 1.25, a: 'text-2xl' }, { pct: 150, mult: 1.5, a: 'text-3xl' }] as const).map(({ pct, mult, a }) => {
+                                        const active = Math.round(settings.fontSizeMultiplier * 100) === pct;
+                                        return (
+                                           <button
+                                              key={pct}
+                                              type="button"
+                                              onClick={() => updateSetting('fontSizeMultiplier', mult)}
+                                              aria-pressed={active}
+                                              aria-label={`Text size ${pct} per cent`}
+                                              className={cn(
+                                                 'flex-1 min-h-14 rounded-2xl border-2 flex flex-col items-center justify-center gap-0.5 transition-all focus-visible:outline-teal-500 active:scale-95',
+                                                 active ? 'border-teal-700 bg-teal-50 text-teal-900' : 'border-slate-200 text-slate-600 hover:border-slate-400'
+                                              )}
+                                           >
+                                              <span className={cn('font-display font-bold leading-none', a)} aria-hidden="true">A</span>
+                                              <span className="text-[11px] font-bold tabular-nums">{pct}%</span>
+                                           </button>
+                                        );
+                                     })}
                                   </div>
                                   <input
                                      id="setting-text-size"
                                      type="range" min="0.8" max="1.5" step="0.05"
                                      value={settings.fontSizeMultiplier}
                                      onChange={(e) => updateSetting('fontSizeMultiplier', parseFloat(e.target.value))}
-                                     aria-valuetext={`${Math.round(settings.fontSizeMultiplier * 100)} per cent`}
-                                     className="w-full accent-teal-600 h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer"
+                                     aria-valuetext={`${textSizePercent} per cent`}
+                                     className="text-size-range w-full accent-teal-700 cursor-pointer"
                                   />
+                                  <div className="p-4 rounded-2xl bg-white border border-slate-100">
+                                     <p className="text-slate-700 leading-relaxed">A gentle treatment plan, explained clearly.</p>
+                                  </div>
                                </div>
 
                                <div className="space-y-6 pt-10 border-t border-slate-100">
@@ -643,6 +665,15 @@ export default function SettingsPanel() {
                                       description="Turns off moving and sliding effects. Helpful if movement on screen is distracting or makes you feel unwell."
                                       enabled={settings.reduceMotion}
                                       onToggle={() => updateSetting('reduceMotion', !settings.reduceMotion)}
+                                   />
+                               </div>
+
+                               <div className="space-y-6 pt-10 border-t border-slate-100">
+                                   <ToggleOption
+                                      label="Roomier lines"
+                                      description="Opens the text up: more space between lines, and a little more between letters and words. Can make longer passages easier to follow. Nothing is removed if you leave it off."
+                                      enabled={settings.roomyText}
+                                      onToggle={() => updateSetting('roomyText', !settings.roomyText)}
                                    />
                                </div>
 
@@ -720,7 +751,7 @@ export default function SettingsPanel() {
                      )}
 
                      {activeTab === 'diagnostics' && (
-                        <div className="space-y-12 pb-10 animate-in fade-in slide-in-from-right-4 duration-500">
+                        <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
                              <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Diagnostics</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Checks what this browser can do with the site: saving your settings, reading aloud, and whether the contact form's server answers and says sending is set up.</p>
