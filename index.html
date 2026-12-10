@@ -59,9 +59,20 @@
     />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:url" content="https://osteopathyandwellbeing.co.uk/" />
-    <meta property="og:image" content="https://osteopathyandwellbeing.co.uk/og-image.png" />
+    <!--
+      The share card carries the clinic's name, one descriptor line and the
+      address, phone and web address, set in the brand font Outfit (v2: it was
+      rebuilt from the flat emblem with those contact details, and renamed so
+      that previews cached against the old og-image.png refresh). The 1200x1200
+      square is centred on the emblem and name for apps that crop to a square.
+    -->
+    <meta property="og:image" content="https://osteopathyandwellbeing.co.uk/og-image-v2.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Osteopathy &amp; Wellbeing @CT6 — 180 High Street, Herne Bay · 01227 366473" />
+    <meta property="og:image" content="https://osteopathyandwellbeing.co.uk/og-image-square.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
     <meta property="og:image:alt" content="Osteopathy &amp; Wellbeing @CT6 — Herne Bay, Kent." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Osteopathy &amp; Wellbeing @CT6 | Osteopath in Herne Bay, Kent" />
@@ -69,7 +80,7 @@
       name="twitter:description"
       content="Osteopathy, massage, acupuncture, foot care and hypnotherapy in Herne Bay, Kent. Osteopaths registered with the General Osteopathic Council."
     />
-    <meta name="twitter:image" content="https://osteopathyandwellbeing.co.uk/og-image.png" />
+    <meta name="twitter:image" content="https://osteopathyandwellbeing.co.uk/og-image-v2.png" />
 
     <link rel="preconnect" href="https://images.unsplash.com" />
 
@@ -81,6 +92,39 @@
     -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/outfit-500-normal.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-400-normal.woff2" crossorigin />
+
+    <!--
+      THE BRAND SHOWS WHILE THE PAGE CODE LOADS.
+      On slow coastal 4G the first JavaScript can take seconds to arrive, and
+      until it did the body was a blank white page. This paints the clinic's
+      emblem and name on the same navy as the entrance the moment the HTML is
+      parsed; React replaces it the instant it mounts. It only fades IN (never
+      out), so the intro film's black first frame follows without a flash —
+      the project's boot-splash lesson. No external files are referenced, so a
+      slow or failed asset cannot leave a half-drawn splash.
+    -->
+    <style>
+      html, body { background: #0f172a; }
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background: #0f172a;
+        color: #ffffff;
+        font-family: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+        padding: 1.5rem;
+        animation: boot-splash-in 420ms ease-out both;
+      }
+      #boot-splash .name { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+      #boot-splash .place { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.25em; color: #5eead4; }
+      @keyframes boot-splash-in { from { opacity: 0; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #boot-splash { animation: none; } }
+    </style>
 
     <!--
       Structured data. This is what lets Google show the practice as a local
@@ -106,7 +150,7 @@
         "legalName": "Osteopathy & Wellbeing @CT6 Limited",
         "description": "Osteopathy, acupuncture, sports massage, Swedish massage, hypnotherapy and foot care in Herne Bay, Kent. Osteopaths registered with the General Osteopathic Council.",
         "medicalSpecialty": "Musculoskeletal",
-        "image": "https://osteopathyandwellbeing.co.uk/og-image.png",
+        "image": "https://osteopathyandwellbeing.co.uk/og-image-v2.png",
         "logo": "https://osteopathyandwellbeing.co.uk/pwa-512x512.png",
         "url": "https://osteopathyandwellbeing.co.uk/",
         "sameAs": [
@@ -165,6 +209,10 @@
     -->
     <noscript>
       <div style="max-width:40rem;margin:3rem auto;padding:1.5rem;font-family:system-ui,sans-serif;font-size:1.125rem;color:#0f172a;background:#fff;line-height:1.6;border-radius:1rem">
+        <svg width="72" height="72" viewBox="0 0 92 92" role="img" aria-label="Osteopathy & Wellbeing @CT6 emblem" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 0 1rem">
+          <rect width="92" height="92" rx="26" fill="#0f766e" />
+          <text x="46" y="60" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="-1">CT6</text>
+        </svg>
         <h1 style="font-size:1.5rem;margin:0 0 1rem">Osteopathy &amp; Wellbeing @CT6</h1>
         <p style="margin:0 0 1rem">This website needs JavaScript switched on to show its pages. You can still reach the clinic:</p>
         <p style="margin:0">
@@ -174,7 +222,57 @@
         </p>
       </div>
     </noscript>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        The brand, painted before any JavaScript arrives. React replaces the
+        whole of #root the instant it mounts, so this is seen only during the
+        load itself. Inline SVG, no external files.
+      -->
+      <div id="boot-splash">
+        <svg width="88" height="88" viewBox="0 0 92 92" role="img" aria-label="Osteopathy & Wellbeing @CT6 emblem" xmlns="http://www.w3.org/2000/svg">
+          <rect width="92" height="92" rx="26" fill="#0f766e" />
+          <text x="46" y="60" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="-1">CT6</text>
+        </svg>
+        <div class="name">Osteopathy &amp; Wellbeing @CT6</div>
+        <div class="place">HERNE BAY · KENT</div>
+      </div>
+    </div>
+    <!--
+      TOO-OLD-BROWSER CARD. Tailwind v4's output uses color-mix, @property and
+      oklch, whose floor is roughly Safari 16.4, Chrome 111 and Firefox 128. An
+      older iPad or Android phone would otherwise render the site unstyled or
+      with invisible text and NO phone number. This runs before the module
+      script: if the browser lacks either feature, it hides #root (and the
+      splash with it) and shows a plain card with the same contact details as
+      the <noscript> block above. The markup is repeated here because a
+      <noscript> and a <template> cannot share their content with a script.
+      Keep both copies in step with src/data/clinic.ts.
+    -->
+    <script>
+      (function () {
+        var ok =
+          window.CSS &&
+          typeof CSS.supports === 'function' &&
+          CSS.supports('color', 'color-mix(in srgb, red, blue)') &&
+          'registerProperty' in CSS;
+        if (ok) return;
+        var root = document.getElementById('root');
+        if (root) root.style.display = 'none';
+        var card = document.createElement('div');
+        card.setAttribute('role', 'alert');
+        card.style.cssText =
+          'max-width:40rem;margin:3rem auto;padding:1.5rem;font-family:system-ui,sans-serif;font-size:1.125rem;color:#0f172a;background:#fff;line-height:1.6;border-radius:1rem';
+        card.innerHTML =
+          '<h1 style="font-size:1.5rem;margin:0 0 1rem">Your browser is too old to show this site properly</h1>' +
+          '<p style="margin:0 0 1rem">You can still reach the clinic:</p>' +
+          '<p style="margin:0">' +
+          'Telephone: <a href="tel:+441227366473" style="color:#0f766e">01227 366473</a><br />' +
+          'Email: <a href="mailto:info@osteopathyandwellbeing.co.uk" style="color:#0f766e">info@osteopathyandwellbeing.co.uk</a><br />' +
+          '180 High Street, Herne Bay, Kent, CT6 5AJ' +
+          '</p>';
+        document.body.appendChild(card);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

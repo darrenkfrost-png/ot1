@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, Phone, Home } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Phone, Home, MapPin, Clock } from 'lucide-react';
 import { CLINIC } from '../constants';
 import { isDeploySkewError, reloadForFreshDeploy } from '../utils/chunkGuard';
 
@@ -62,17 +62,62 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen flex items-center justify-center bg-slate-950 p-6 font-sans">
           <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
             <div className="absolute inset-0 bg-red-500/5 pointer-events-none" />
-            <div className="flex items-center justify-center w-16 h-16 bg-red-500/10 rounded-full mb-6 text-red-400">
-              <AlertTriangle size={32} />
+
+            {/*
+              The emblem, clinic name, address and opening hours, so the one
+              screen shown when everything breaks still looks like the clinic
+              and still points to the phone. The emblem is inline SVG, not an
+              <img>: the assets are exactly what may have failed to load. It is
+              a plain medallion, not a copy of the official mark.
+            */}
+            <div className="flex items-center gap-3 mb-5 relative">
+              <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" className="shrink-0">
+                <circle cx="22" cy="22" r="21" fill="#0f172a" stroke="#14b8a6" strokeWidth="1.5" />
+                <circle cx="22" cy="22" r="15" fill="none" stroke="#2dd4bf" strokeWidth="1" opacity="0.5" />
+                {/* A small vertical "spine" of beads, echoing the site's motif. */}
+                <g fill="#2dd4bf">
+                  <circle cx="22" cy="13" r="2" />
+                  <circle cx="22" cy="18.5" r="2.2" />
+                  <circle cx="22" cy="24" r="2.2" />
+                  <circle cx="22" cy="29.5" r="2" />
+                </g>
+              </svg>
+              <span className="font-bold text-white text-lg leading-tight tracking-tight">{CLINIC.name}</span>
             </div>
-            <h1 className="text-2xl font-bold text-white mb-2 tracking-tight">
-              This page didn&apos;t load
-            </h1>
-            <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+
+            <div className="flex items-center gap-2 mb-4 text-amber-300">
+              <AlertTriangle size={18} className="shrink-0" />
+              <h1 className="text-xl font-bold text-white tracking-tight">
+                This page didn&apos;t load
+              </h1>
+            </div>
+            <p className="text-slate-300 text-sm mb-6 leading-relaxed">
               Something went wrong at our end, not yours. Reloading usually fixes it.
               If it keeps happening, please call the clinic and we will book you in
               over the phone.
             </p>
+
+            {/* Address and opening hours, read from the one clinic record. */}
+            <div className="space-y-3 mb-6 text-sm text-slate-300">
+              <div className="flex gap-3">
+                <MapPin size={18} className="shrink-0 mt-0.5 text-teal-400" />
+                <address className="not-italic leading-relaxed">
+                  {CLINIC.address.line1}<br />
+                  {CLINIC.address.town}, {CLINIC.address.county} {CLINIC.address.postcode}
+                </address>
+              </div>
+              <div className="flex gap-3">
+                <Clock size={18} className="shrink-0 mt-0.5 text-teal-400" />
+                <dl className="leading-relaxed space-y-0.5">
+                  {CLINIC.openingHours.map((slot) => (
+                    <div key={slot.days} className="flex gap-3 justify-between">
+                      <dt className="text-slate-400">{slot.days}</dt>
+                      <dd>{slot.hours}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
 
             <div className="space-y-3 mb-6">
               <button

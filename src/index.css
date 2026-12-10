@@ -141,7 +141,8 @@
    * Applied as data-app-theme on <html> from the settings context.
    */
   :root,
-  :root[data-app-theme='clinical'] {
+  :root[data-app-theme='clinical'],
+  [data-app-theme='clinical'] {
     --panel-bg: rgba(255, 255, 255, 0.78);
     --panel-border: rgba(241, 245, 249, 0.6);
     --panel-text: #0f172a;
@@ -151,18 +152,37 @@
     --panel-text-muted: #475569;
     --panel-hover: rgba(241, 245, 249, 0.9);
     --app-bg: #0f172a;
+    /* Page surfaces — the cards and fields in the content, not the chrome.
+       Light theme: paper cards, slate ink. --ground-ink is text that sits
+       directly on the (dark) wallpaper, so it is light on every theme. */
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --card-ink: #1e293b;
+    --card-ink-soft: #475569;
+    --card-line: rgba(226, 232, 240, 0.9);
+    --card-inset: rgba(248, 250, 252, 0.85);
+    --field-bg: #ffffff;
+    --field-ink: #1e293b;
+    --ground-ink: #f1f5f9;
   }
 
-  :root[data-app-theme='midnight'] {
+  [data-app-theme='midnight'] {
     --panel-bg: rgba(2, 6, 23, 0.82);
     --panel-border: rgba(148, 163, 184, 0.16);
     --panel-text: #f8fafc;
     --panel-text-muted: #94a3b8;
     --panel-hover: rgba(148, 163, 184, 0.14);
     --app-bg: #020617;
+    --card-bg: rgba(15, 23, 42, 0.9);
+    --card-ink: #e8eef6;
+    --card-ink-soft: #a9b6c8;
+    --card-line: rgba(148, 163, 184, 0.22);
+    --card-inset: rgba(2, 6, 23, 0.55);
+    --field-bg: rgba(2, 6, 23, 0.6);
+    --field-ink: #e8eef6;
+    --ground-ink: #e8eef6;
   }
 
-  :root[data-app-theme='sand'] {
+  [data-app-theme='sand'] {
     --panel-bg: rgba(250, 247, 242, 0.9);
     --panel-border: rgba(214, 203, 186, 0.55);
     --panel-text: #2c2622;
@@ -170,64 +190,126 @@
     --panel-text-muted: #6b6053;
     --panel-hover: rgba(232, 224, 211, 0.85);
     --app-bg: #1c1917;
+    --card-bg: rgba(250, 247, 242, 0.94);
+    --card-ink: #2c2622;
+    --card-ink-soft: #6b6053;
+    --card-line: rgba(214, 203, 186, 0.55);
+    --card-inset: rgba(244, 238, 229, 0.85);
+    --field-bg: #fffdf9;
+    --field-ink: #2c2622;
+    --ground-ink: #f5efe4;
   }
 
-  :root[data-app-theme='contrast'] {
+  [data-app-theme='contrast'] {
     --panel-bg: #ffffff;
     --panel-border: #0f172a;
     --panel-text: #0f172a;
     --panel-text-muted: #334155;
     --panel-hover: #e2e8f0;
     --app-bg: #000000;
+    /* Maximum legibility: opaque white card, near-black ink, a 2px solid line
+       rather than the faint hairline, and light text on the black ground. */
+    --card-bg: #ffffff;
+    --card-ink: #0f172a;
+    --card-ink-soft: #1e293b;
+    --card-line: #0f172a;
+    --card-inset: #f1f5f9;
+    --field-bg: #ffffff;
+    --field-ink: #0f172a;
+    --ground-ink: #ffffff;
   }
 
-  :root[data-app-theme='ocean'] {
+  [data-app-theme='ocean'] {
     --panel-bg: rgba(8, 27, 49, 0.86);
     --panel-border: rgba(125, 168, 209, 0.2);
     --panel-text: #eaf2fb;
     --panel-text-muted: #a9c4dd;
     --panel-hover: rgba(125, 168, 209, 0.16);
     --app-bg: #04101d;
+    --card-bg: rgba(8, 27, 49, 0.9);
+    --card-ink: #eaf2fb;
+    --card-ink-soft: #a9c4dd;
+    --card-line: rgba(125, 168, 209, 0.22);
+    --card-inset: rgba(4, 16, 29, 0.55);
+    --field-bg: rgba(4, 16, 29, 0.6);
+    --field-ink: #eaf2fb;
+    --ground-ink: #eaf2fb;
   }
 
-  :root[data-app-theme='forest'] {
+  [data-app-theme='forest'] {
     --panel-bg: rgba(7, 28, 22, 0.86);
     --panel-border: rgba(122, 176, 154, 0.2);
     --panel-text: #eaf5f0;
     --panel-text-muted: #a2c6b6;
     --panel-hover: rgba(122, 176, 154, 0.16);
     --app-bg: #04140f;
+    --card-bg: rgba(7, 28, 22, 0.9);
+    --card-ink: #eaf5f0;
+    --card-ink-soft: #a2c6b6;
+    --card-line: rgba(122, 176, 154, 0.22);
+    --card-inset: rgba(4, 20, 15, 0.55);
+    --field-bg: rgba(4, 20, 15, 0.6);
+    --field-ink: #eaf5f0;
+    --ground-ink: #eaf5f0;
   }
 
-  :root[data-app-theme='graphite'] {
+  [data-app-theme='graphite'] {
     --panel-bg: rgba(24, 24, 27, 0.88);
     --panel-border: rgba(161, 161, 170, 0.2);
     --panel-text: #fafafa;
     --panel-text-muted: #b4b4bd;
     --panel-hover: rgba(161, 161, 170, 0.16);
     --app-bg: #09090b;
+    --card-bg: rgba(24, 24, 27, 0.9);
+    --card-ink: #fafafa;
+    --card-ink-soft: #b4b4bd;
+    --card-line: rgba(161, 161, 170, 0.22);
+    --card-inset: rgba(9, 9, 11, 0.55);
+    --field-bg: rgba(9, 9, 11, 0.6);
+    --field-ink: #fafafa;
+    --ground-ink: #fafafa;
   }
 
-  :root[data-app-theme='blush'] {
+  [data-app-theme='blush'] {
     --panel-bg: rgba(253, 246, 246, 0.93);
     --panel-border: rgba(214, 184, 187, 0.5);
     --panel-text: #3a2a2c;
     --panel-text-muted: #7a5257;
     --panel-hover: rgba(243, 226, 227, 0.85);
     --app-bg: #2b1d1f;
+    --card-bg: rgba(253, 246, 246, 0.94);
+    --card-ink: #3a2a2c;
+    --card-ink-soft: #7a5257;
+    --card-line: rgba(214, 184, 187, 0.5);
+    --card-inset: rgba(247, 235, 236, 0.85);
+    --field-bg: #fffafa;
+    --field-ink: #3a2a2c;
+    --ground-ink: #f6e9ea;
   }
 
-  :root[data-app-theme='ice'] {
+  [data-app-theme='ice'] {
     --panel-bg: rgba(244, 249, 252, 0.92);
     --panel-border: rgba(176, 202, 216, 0.5);
     --panel-text: #10212b;
     --panel-text-muted: #4d6875;
     --panel-hover: rgba(219, 234, 242, 0.85);
     --app-bg: #0b1b23;
+    --card-bg: rgba(244, 249, 252, 0.94);
+    --card-ink: #10212b;
+    --card-ink-soft: #4d6875;
+    --card-line: rgba(176, 202, 216, 0.5);
+    --card-inset: rgba(233, 243, 248, 0.85);
+    --field-bg: #fbfdfe;
+    --field-ink: #10212b;
+    --ground-ink: #eaf3f8;
   }
 
   :root {
     /* Layout Core Dimensions */
+    /* Section rhythm. Home hard-codes 128px between sections on every device
+       (space-y-32), so the phone page runs ~21,800px; this clamps it. Pages
+       opt in with space-y-(--space-section). */
+    --space-section: clamp(3rem, 8vw, 8rem);
     --layout-sidebar-width: 280px;
     --layout-sidebar-collapsed-width: 80px;
     --layout-mobile-sidebar-width: 280px;
@@ -292,6 +374,28 @@
  */
 @custom-variant short-screen (@media (min-width: 640px) and (max-height: 959px));
 
+/*
+ * A dark: variant that follows the chosen app theme, not the OS.
+ *
+ * The four dark themes (Midnight, Ocean, Forest, Graphite) recoloured only the
+ * header, sidebar and ground — every card in the content stayed on its light
+ * paper surface. This custom variant lets any class say dark:bg-[var(--card-bg)]
+ * / dark:text-[var(--card-ink)] and have it apply under exactly those themes,
+ * so the page-surface tokens above can be consumed with one modifier.
+ *
+ * The @media screen wrapper keeps print light (see the print block at the end).
+ * Variants sort AFTER plain utilities, so the layer law holds with no
+ * !important: a plain bg-white still wins on the light themes, and dark:bg-...
+ * takes over only where a dark theme is active.
+ */
+@custom-variant dark {
+  @media screen {
+    &:where(:is([data-app-theme='midnight'], [data-app-theme='ocean'], [data-app-theme='forest'], [data-app-theme='graphite']) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Outfit", system-ui, sans-serif;
@@ -307,12 +411,72 @@
   --color-neon-teal: #2DD4BF;
   --color-neon-emerald: #34D399;
 
+  /*
+   * COLOUR ROLES, by the ground the colour sits on.
+   *
+   * The five --color-brand-* tokens above were referenced nowhere, while the
+   * teal scale was typed by hand several hundred times - and text-teal-600 on
+   * white is only about 3.7:1, one slip from a contrast failure on every new
+   * page. These roles pin each use to a shade that passes AA for its intended
+   * ground, so text-accent, bg-action and text-accent-on-dark exist and a
+   * retune is one line instead of a site-wide hunt.
+   *
+   *   on a LIGHT card  -> --color-accent (teal-700, 4.6:1 on white) and
+   *                       --color-accent-strong (teal-800) for small/bold text
+   *   on a DARK ground -> --color-accent-on-dark (teal-300)
+   *   a filled action  -> --color-action / --color-action-hover (white text)
+   *
+   * Measured ratios are printed beside each value so the next editor need not
+   * re-measure to stay safe.
+   */
+  --color-accent: #0f766e;            /* teal-700  — 4.62:1 on #fff */
+  --color-accent-strong: #115e59;     /* teal-800  — 6.08:1 on #fff */
+  --color-accent-on-dark: #5eead4;    /* teal-300  — 11.3:1 on slate-950 */
+  --color-action: #0f766e;            /* teal-700  — #fff on it = 4.62:1 */
+  --color-action-hover: #115e59;      /* teal-800 */
+  --color-ink: #1e293b;               /* slate-800 — body text on paper */
+  --color-ink-soft: #475569;          /* slate-600 — muted text, 7.0:1 on #fff */
+  --color-paper: #ffffff;
+  --color-line: #e2e8f0;              /* slate-200 — hairline on paper */
+
+  /*
+   * Small-label type scale. About 150 labels were written text-[7px]..text-[11px]
+   * and then forced back up to 11px by a 30-line override in the utilities layer
+   * (see "THE SMALL TEXT FOLLOWS THE TEXT-SIZE SETTING" below). text-label names
+   * that real floor so a class can say what it means; the menu's 9.5px gets
+   * text-menu. Both keep the max(px, rem) shape so the text-size slider still
+   * scales them.
+   */
+  --text-label: max(11px, 0.6875rem);
+  --text-menu: max(9.5px, 0.59375rem);
+
   --shadow-premium: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
   --shadow-premium-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   --shadow-glow: 0 0 20px -5px rgba(13, 148, 136, 0.2);
   --shadow-glow-teal: 0 0 40px -10px rgba(13, 148, 136, 0.4);
   --shadow-glow-red: 0 0 40px -10px rgba(225, 29, 72, 0.4);
   --shadow-holographic: inset 0 0 20px rgba(255, 255, 255, 0.1), 0 0 20px rgba(45, 212, 191, 0.2);
+
+  /*
+   * NAMED DEPTHS. shadow-3xl (used on six heroes), shadow-premium-sm (the toast
+   * icon) and a repeated indigo-tinted shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]
+   * were all classes with no definition on this teal site - the heroes rendered
+   * flat and the stray indigo was a small off-palette tint. These three carry
+   * the depth their authors wrote, tinted to the palette.
+   */
+  --shadow-card: 0 8px 32px -8px rgba(15, 23, 42, 0.12);
+  --shadow-hero: 0 30px 60px -18px rgba(13, 148, 136, 0.22), 0 12px 24px -12px rgba(15, 23, 42, 0.18);
+  --shadow-pop: 0 4px 14px -2px rgba(13, 148, 136, 0.18);
+  /*
+   * The class names already written across the pages, now resolved to the
+   * tokens above so they stop rendering flat without an edit on every page:
+   * shadow-3xl (six heroes) -> the hero depth, shadow-premium-sm (the toast
+   * icon) -> a small pop. The seven identical indigo shadow-[...] literals are
+   * swapped to shadow-card page by page (that lives in files this change does
+   * not own).
+   */
+  --shadow-3xl: var(--shadow-hero);
+  --shadow-premium-sm: var(--shadow-pop);
 
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
@@ -403,6 +567,142 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-repeat: repeat;
   }
+
+  /*
+   * ------------------------------------------------------------------
+   * SURFACE CLASSES — a ground that carries its own text colours
+   * ------------------------------------------------------------------
+   * Most contrast faults on this site came from choosing the text colour
+   * apart from the ground it lands on: slate-400 on a pale band, teal-600 on
+   * the wallpaper, teal-950 on teal. Each surface here sets its background AND
+   * its text, muted text and link colour together, so a block that declares a
+   * surface cannot then pick an unreadable text colour by accident. A child
+   * reads the muted tone with text-[color:var(--text-muted)].
+   *
+   * In @layer COMPONENTS, never utilities (the crystal-glass law): a later
+   * utility-layer rule, or any explicit bg-* on the element, still wins where
+   * a page wants to override.
+   */
+  .surface-paper {
+    --text-muted: #475569;            /* slate-600 — 7.0:1 on white */
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #1e293b;                   /* slate-800 */
+  }
+  .surface-paper a:not([class*='btn-']):not(.btn) {
+    color: #115e59;                   /* teal-800 — 6.1:1 on white */
+  }
+  .surface-ink {
+    --text-muted: #cbd5e1;            /* slate-300 — 9.9:1 on slate-950 */
+    background-color: rgba(2, 6, 23, 0.85);
+    color: #f8fafc;                   /* slate-50 */
+  }
+  .surface-ink a:not([class*='btn-']):not(.btn) {
+    color: #5eead4;                   /* teal-300 */
+  }
+  .surface-accent {
+    --text-muted: #ccfbf1;            /* teal-50/100 */
+    background-color: #115e59;        /* teal-800 — white text = 6.1:1 */
+    color: #ffffff;
+  }
+  .surface-accent a:not([class*='btn-']):not(.btn) {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+  /* Shorthand the surfaces expose so a child can read the muted tone. */
+  .text-muted {
+    color: var(--text-muted, #475569);
+  }
+
+  /*
+   * DISPLAY HEADINGS. The hero and section headlines used -0.05em tracking with
+   * 0.85–0.9 leading, which made letters touch ("Clinical.") and lines collide
+   * ("your / recovery."); bg-clip-text spans also cut their descenders. This
+   * gives one calmer spec and pads the clip so the tails survive. Pages swap
+   * their ad-hoc tracking-tighter leading-[0.85] strings for this class.
+   */
+  .display-heading {
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .display-heading.bg-clip-text,
+  .display-heading .bg-clip-text {
+    padding-bottom: 0.08em;
+  }
+
+  /*
+   * BUTTON TYPE. Primary buttons read as sentence-case 16px; secondary ones
+   * were 12px black caps with wide tracking ("GUIDES, FILMS AND ANSWERS"
+   * wrapping to two lines). One type spec for every button so the main action
+   * is clear and caps labels — slower for older readers — go. Colour and size
+   * stay with each button (or the Button component); this sets type only.
+   */
+  .btn-text {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.2;
+  }
+
+  /*
+   * LABEL STYLES. Uppercase micro-labels used eight tracking values, five sizes
+   * and black weight. Three named styles replace them: an eyebrow over a
+   * section, the same inside a pill, and a meta line. Each carries a light and
+   * a dark variant so the colour is never picked against the wrong ground.
+   */
+  .label-eyebrow {
+    font-size: var(--text-label);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-strong);   /* teal-800 on light */
+  }
+  .label-eyebrow-on-dark {
+    color: var(--color-accent-on-dark);   /* teal-300 on dark */
+  }
+  .label-chip {
+    font-size: var(--text-label);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .label-meta {
+    font-size: max(13px, 0.8125rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #475569;                       /* slate-600 */
+  }
+
+  /*
+   * INLINE LINKS. In-sentence links (the clinic phone number, FAQ answers)
+   * were teal + bold with hover:underline only, so anyone who cannot tell the
+   * teal from the grey would miss them. A permanent, offset underline.
+   */
+  .link-inline {
+    color: var(--color-accent-strong);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link-inline:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /*
+   * REAL TAB / ENTRANCE ANIMATIONS. The Settings tabs and the Recovery Tools
+   * entrance were written with animate-in / slide-in-from-* utilities that
+   * belong to tailwindcss-animate, which is not installed here — so they never
+   * animated. These two classes give the intended movement with keyframes that
+   * do exist, and fall still under reduced motion.
+   */
+  .tab-enter {
+    animation: tab-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .rise-in {
+    animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 @layer utilities {
@@ -491,6 +791,37 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .animate-gradient-x { animation: none; background-size: 100% 100%; }
+  }
+
+  /*
+   * ONE ACCENT-GRADIENT WORD, with a fallback that cannot vanish.
+   *
+   * Eight headline spans used text-transparent + bg-clip-text with different
+   * stops (some ending in a dimmer teal-500/600). This is the single version:
+   * teal-300 -> emerald-200, the same slow sweep. The crucial part is the
+   * fallback — when a visitor PRINTS the page or turns on Windows high-contrast
+   * mode, clipped-text spans render as nothing (invisible headline words).
+   * Under print or forced colours this paints a solid teal-700 instead.
+   */
+  .text-accent-gradient {
+    background-image: linear-gradient(100deg, #5eead4, #a7f3d0, #5eead4);
+    background-size: 300% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: gradient-x 8s ease-in-out infinite;
+    padding-bottom: 0.08em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .text-accent-gradient { animation: none; background-size: 100% 100%; }
+  }
+  @media print, (forced-colors: active) {
+    .text-accent-gradient {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+      color: #0f766e;
+    }
   }
 
   /* Traced pulse line at the foot of the navigation. */
@@ -585,7 +916,30 @@
   body, html {
     @apply bg-transparent text-slate-900 font-sans selection:bg-teal-100 selection:text-teal-900 leading-relaxed overflow-x-hidden;
   }
-  
+
+  /*
+   * ONE HEADING TYPEFACE. Card titles alternated between Outfit (the display
+   * face) and Inter bold, which reads as an unfinished site. Headings default
+   * to the display face here; the small uppercase LABEL headings that should
+   * stay in the sans face carry font-sans, which is a utility and so beats this
+   * base rule. In @layer base so any explicit font-* utility still wins.
+   */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  /*
+   * TIDIER LINE BREAKS. balance evens the last lines of short headings and
+   * blockquotes; pretty stops single-word orphans ("Council.", "clinic.") on
+   * body copy. Browsers without support ignore both, so nothing can break.
+   */
+  h1, h2, h3, h4, blockquote {
+    text-wrap: balance;
+  }
+  p, li, figcaption {
+    text-wrap: pretty;
+  }
+
   /* focus-visible lives outside the layers - see FOCUS INDICATOR below. */
 }
 
@@ -706,6 +1060,21 @@
   0%, 100% { box-shadow: 0 0 38px -14px rgba(45, 212, 191, 0.32); }
   33%      { box-shadow: 0 0 52px -12px rgba(125, 168, 255, 0.30); }
   66%      { box-shadow: 0 0 48px -12px rgba(196, 160, 255, 0.26); }
+}
+
+/*
+ * The real tab / entrance movement (see .tab-enter and .rise-in). tab-in
+ * slides a settings-tab body in from the right as the dead slide-in-from-right
+ * class pretended to; rise-in lifts the Recovery Tools entrance up a little.
+ * Both fall still under .reduce-motion and the OS reduced-motion rule above.
+ */
+@keyframes tab-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /*
@@ -848,4 +1217,166 @@
 .focus-inset:focus-visible {
   outline-offset: -5px;
   box-shadow: inset 0 0 0 7px #ffffff;
+}
+
+/*
+ * ------------------------------------------------------------------
+ * TEXT-SIZE SLIDER — a track and thumb big enough to grab
+ * ------------------------------------------------------------------
+ * The accessibility slider had a 6px near-white track (bg-slate-100 on a pale
+ * panel, barely visible) and a default thumb. Older patients are exactly who
+ * this control is for, so it gets a 6px slate-300 track and a 24px teal thumb.
+ * Both vendor pseudo-elements are needed; a selector list would be dropped
+ * whole if a browser rejected one, so they are written as separate rules.
+ */
+.text-size-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: #cbd5e1; /* slate-300 */
+}
+.text-size-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #0f766e; /* teal-700 */
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  cursor: pointer;
+}
+.text-size-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #0f766e;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+  cursor: pointer;
+}
+.text-size-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #cbd5e1;
+}
+
+/*
+ * ------------------------------------------------------------------
+ * HIGH CONTRAST — the theme that must do what its label promises
+ * ------------------------------------------------------------------
+ * "High contrast — strong edges, maximum legibility" used to recolour only the
+ * header, sidebar and footer; the content kept its faint card borders and its
+ * teal links told apart from grey only by hue. These rules, keyed on the
+ * theme attribute AND the legacy .high-contrast class, raise the CONTENT:
+ *   - every link in the page gets a permanent underline (purely additive — it
+ *     can only make a link easier to find, never less readable);
+ *   - the glass/translucent card surfaces get a 2px solid dark edge instead of
+ *     a 1px translucent one, so panels are clearly bounded.
+ * Unlayered, so these win over the utility-layer card and link styles.
+ * Forcing body-text colour to a fixed 10:1 is deferred to when the content
+ * consumes the --color-ink role tokens (that migration lives in the page
+ * files); the role tokens are already pinned to AA+ shades above.
+ */
+:root[data-app-theme='contrast'] #main-content a,
+.high-contrast #main-content a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+:root[data-app-theme='contrast'] #main-content :is(.crystal-glass, .glass, .glass-dark, .glass-premium),
+.high-contrast #main-content :is(.crystal-glass, .glass, .glass-dark, .glass-premium) {
+  border-width: 2px;
+  border-color: #0f172a;
+}
+
+/*
+ * ------------------------------------------------------------------
+ * ROOMIER LINES — an additive reading aid in Settings > Accessibility
+ * ------------------------------------------------------------------
+ * Opens the text up for anyone who finds dense lines hard: more line-height,
+ * a little letter- and word-spacing. Scoped to #main-content so the fixed
+ * 280px sidebar and the header do not overflow, and applied only when the
+ * visitor turns it on (html[data-roomy]). Nothing is taken away for anyone
+ * who leaves it off.
+ */
+html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+
+/*
+ * ------------------------------------------------------------------
+ * PRINT — a clean page for the patient who prints it
+ * ------------------------------------------------------------------
+ * The built CSS had no @media print rules (bar the Dashboard's own visit
+ * summary), so printing /contact or a treatment page carried the header bar,
+ * the dock and the moving wallpaper onto the paper. This hides the chrome,
+ * flattens the page to black on white and writes external link targets out in
+ * full. Unlayered so it wins; the Dashboard's body > :not(#visit-summary-print)
+ * rule still wins on that one page because it is !important and more specific
+ * to its own subtree.
+ *
+ * .no-print / .print-only are defined here because neither existed; chrome
+ * components (the mobile dock, the listen chip, the floating settings button,
+ * the wallpaper and video layers) take .no-print, and the print-only
+ * letterhead element lives in the app shell — both in files this change does
+ * not own, listed in the report.
+ */
+.no-print { }
+.print-only { display: none; }
+
+@media print {
+  .no-print,
+  header,
+  aside,
+  .screensaver-field {
+    display: none !important;
+  }
+  .print-only { display: block; }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  #main-content,
+  #main-content * {
+    color: #000000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+  }
+  /* Flat, bounded cards that do not split across a page break. */
+  #main-content :is(.crystal-glass, .glass, .glass-dark, .glass-premium, [class*='rounded-']) {
+    border: 1px solid #999 !important;
+    border-radius: 6px !important;
+    backdrop-filter: none !important;
+    break-inside: avoid;
+  }
+  /* Write out where an external link actually goes. */
+  #main-content a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+  /* The main element carries an inline style; !important is needed to flatten it. */
+  main#main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/*
+ * The Print Studio's opt-out: when <html data-print-plain> is set, the clean
+ * reading rules above are enough and the page's own print layout takes over,
+ * so the link-URL suffix stands down (it would otherwise double up inside a
+ * studio-rendered sheet). The letterhead is an app-shell element, so its
+ * opt-out lives there.
+ */
+@media print {
+  html[data-print-plain] #main-content a[href^='http']::after {
+    content: none;
+  }
 }

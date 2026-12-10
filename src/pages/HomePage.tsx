@@ -7,7 +7,7 @@ import {
   Calendar, Users, Phone, BookOpen, Clock, MapPin, Activity, Sparkles,
   ChevronRight, ShieldCheck, Zap, ArrowRight, TrendingUp, Brain, Award,
   Video, FileText, Smartphone, CheckCircle2, ScanFace, MousePointerClick, ExternalLink,
-  Stethoscope, MessageSquare
+  Stethoscope, MessageSquare, Star
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { TREATMENTS, PRACTITIONERS } from '../data';
@@ -127,7 +127,7 @@ export default function HomePage() {
                 always fits, capped at the old desktop size. */}
             <motion.h1 variants={fadeInUp} className="text-[clamp(2.5rem,8vw,8rem)] font-display font-medium tracking-tighter leading-[0.85] text-white mb-10 drop-shadow-2xl">
               Precise. Clinical. <br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500 bg-300% animate-gradient-x drop-shadow-sm">Transformative.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500 animate-gradient-x drop-shadow-sm">Transformative.</span>
             </motion.h1>
             
             <motion.div variants={fadeInUp} className="relative inline-block">
@@ -141,25 +141,25 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-6 pt-8"
+            className="flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start gap-6 pt-8"
           >
             <div className="w-full sm:w-auto flex flex-col items-center gap-2">
               <a
                 href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-inset calm-cta sm:whitespace-nowrap w-full sm:w-auto px-12 py-6 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xl transition-all shadow-[0_0_40px_rgba(20,184,166,0.3)] hover:shadow-[0_0_60px_rgba(20,184,166,0.5)] hover:-translate-y-1.5 active:scale-[0.98] flex items-center justify-center gap-4 group cinematic-glow"
+                className="focus-inset calm-cta sm:whitespace-nowrap w-full sm:w-auto min-h-[4.5rem] px-12 py-6 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xl transition-all shadow-[0_0_40px_rgba(20,184,166,0.3)] hover:shadow-[0_0_60px_rgba(20,184,166,0.5)] hover:-translate-y-1.5 active:scale-[0.98] flex items-center justify-center gap-4 group cinematic-glow"
                 aria-label="Book Assessment — opens our booking system in a new tab"
               >
                 <Calendar size={22} className="group-hover:rotate-12 transition-transform" />
                 Book Assessment
                 <ExternalLink size={16} className="opacity-70" aria-hidden="true" />
               </a>
-              <span className="text-[11px] text-slate-300 font-medium tracking-wide">
+              <span className="text-[11px] text-slate-200 font-medium tracking-wide">
                 Opens our secure booking system in a new tab
               </span>
             </div>
-            <Link to="/treatments" className="sm:whitespace-nowrap w-full sm:w-auto px-12 py-6 rounded-2xl bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white font-semibold text-lg transition-all hover:border-white/30 flex items-center justify-center gap-4 group/btn shadow-[0_8px_32px_0_rgba(255,255,255,0.05)]">
+            <Link to="/treatments" className="sm:whitespace-nowrap w-full sm:w-auto min-h-[4.5rem] px-12 py-6 rounded-2xl bg-white/5 backdrop-blur-2xl border border-white/10 hover:bg-white/10 text-white font-bold text-xl transition-all hover:border-white/30 flex items-center justify-center gap-4 group/btn shadow-[0_8px_32px_0_rgba(255,255,255,0.05)]">
               Our Treatments <ChevronRight size={18} className="opacity-50 group-hover/btn:translate-x-1 group-hover/btn:opacity-100 transition-all" />
             </Link>
           </motion.div>
@@ -199,20 +199,18 @@ export default function HomePage() {
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
       >
         {[
-          { label: "Choose a Treatment", icon: Calendar, path: "/treatments", color: "bg-teal-700 border-teal-500 text-white shadow-[0_0_40px_rgba(20,184,166,0.2)]", sub: "Then Book Online", desc: "See what we treat, then book at the Herne Bay clinic.", hoverColor: "group-hover:bg-teal-800" },
+          { label: "Book Online", icon: Calendar, href: BOOKING_URL, external: true, color: "bg-teal-700 border-teal-500 text-white shadow-[0_0_40px_rgba(20,184,166,0.2)]", sub: "Opens in a new tab", desc: "Book an appointment at the Herne Bay clinic.", hoverColor: "group-hover:bg-teal-800" },
           { label: "Our Treatments", icon: Stethoscope, path: "/treatments", color: "bg-slate-900 border-slate-700 text-white shadow-xl", sub: "What We Offer", desc: "Osteopathy, acupuncture, massage, foot care, hypnotherapy.", hoverColor: "group-hover:bg-slate-800" },
           { label: "Meet the Team", icon: Users, path: "/practitioners", color: "bg-white/95 backdrop-blur-3xl border-white/40 text-slate-900 shadow-premium", sub: "Who You Will See", desc: "Each practitioner's training and interests.", hoverColor: "group-hover:bg-white" },
           { label: "Recovery Tools", icon: Activity, path: "/dashboard", color: "bg-white/95 backdrop-blur-3xl border-white/40 text-slate-900 shadow-premium", sub: "A Preview", desc: "A look at the tools we are building.", hoverColor: "group-hover:bg-white" }
-        ].map((action, i) => (
-          <motion.div key={i} variants={fadeInUp} className="h-full">
-            <Link
-              to={action.path}
-              className={cn(
-                "p-8 rounded-[2.5rem] border transition-all duration-700 group flex flex-col justify-between min-h-64 h-full relative overflow-hidden block",
-                action.color,
-                action.hoverColor
-              )}
-            >
+        ].map((action, i) => {
+          const cardClass = cn(
+            "p-8 rounded-[2.5rem] border transition-all duration-700 group flex flex-col justify-between min-h-64 h-full relative overflow-hidden block",
+            action.color,
+            action.hoverColor
+          );
+          const inner = (
+            <>
                <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
                {/* Animated sweep overlay */}
                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out"></div>
@@ -250,9 +248,36 @@ export default function HomePage() {
                
                {/* Background Decoration */}
                <div className="absolute -bottom-12 -right-12 w-48 h-48 bg-teal-500/10 rounded-full blur-3xl group-hover:scale-[2] transition-transform duration-[1.5s] ease-out"></div>
-            </Link>
-          </motion.div>
-        ))}
+
+               {/* The external (booking) card carries a new-tab mark at rest, so
+                   a visitor can see it leaves the site before they tap it. */}
+               {action.external && (
+                 <span aria-hidden="true" className="absolute top-8 right-8 z-20 text-white/80 group-hover:text-white group-hover:translate-x-0.5 transition-all">
+                   <ExternalLink size={18} />
+                 </span>
+               )}
+            </>
+          );
+          return (
+            <motion.div key={i} variants={fadeInUp} className="h-full">
+              {action.external ? (
+                <a
+                  href={action.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cardClass}
+                  aria-label={`${action.label} — opens our booking system in a new tab`}
+                >
+                  {inner}
+                </a>
+              ) : (
+                <Link to={action.path!} className={cardClass}>
+                  {inner}
+                </Link>
+              )}
+            </motion.div>
+          );
+        })}
       </motion.section>
 
       {/* How treatment works. A calm dark panel, like "What we treat" below.
@@ -306,7 +331,7 @@ export default function HomePage() {
            </motion.div>
         </div>
 
-        <ol role="list" className="relative z-10 mt-12 xl:mt-16 grid grid-cols-1 xl:grid-cols-3 gap-5 xl:gap-10">
+        <ol role="list" className="relative z-10 mt-12 xl:mt-16 grid grid-cols-1 xl:grid-cols-3 gap-5 xl:gap-10 items-start">
            {[
              {
                step: "01",
@@ -349,7 +374,7 @@ export default function HomePage() {
                    </div>
                    <span className="text-[11px] font-black uppercase tracking-[0.25em] text-teal-300">Step {i + 1}</span>
                 </div>
-                <h3 className="relative z-10 mt-8 text-2xl font-bold text-white tracking-tight">{m.title}</h3>
+                <h3 className="relative z-10 mt-8 min-h-[2.6em] text-2xl font-bold text-white tracking-tight">{m.title}</h3>
                 <div className="relative z-10 mt-4 w-6 h-1 bg-teal-400 rounded-full"></div>
                 <p className="relative z-10 mt-4 text-base text-slate-300 leading-relaxed">{m.desc}</p>
 
@@ -389,39 +414,28 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <div className="space-y-8 bg-white/95 backdrop-blur-md p-8 rounded-[2rem] border border-white shadow-sm">
-                    {/* Checkable figures only. A 98.4% recovery rate and a
-                        4.9/5 satisfaction score were stated here with nothing
-                        behind them; the real Google rating is better anyway.
-                        Read from the data files, never typed here, so this
-                        card cannot drift from every other page. */}
-                    {[
-                      { label: "Google rating", value: REVIEWS_SOURCE.rating, color: "teal", delay: 0.2 },
-                      { label: "Reviews", value: String(REVIEWS_SOURCE.count), color: "emerald", delay: 0.4 },
-                      { label: "Practising since", value: String(CLINIC.establishedYear), color: "blue", delay: 0.6 }
-                    ].map((stat, i) => (
-                      <div key={i} className="space-y-3">
-                         <div className="flex justify-between text-sm font-bold uppercase tracking-[0.2em] text-slate-600">
-                            <span>{stat.label}</span>
-                            {/* Interpolated Tailwind classes are invisible to the
-                                scanner and only exist if the same literal appears
-                                elsewhere - the dead-class trap. Written out, and a
-                                shade deeper so the small figures clear 4.5:1. */}
-                            <span className={cn("font-black", stat.color === "teal" ? "text-teal-700" : stat.color === "blue" ? "text-blue-700" : "text-emerald-700")}>{stat.value}</span>
-                         </div>
-                         <div className="h-2.5 bg-slate-200/50 rounded-full overflow-hidden shadow-inner">
-                            <motion.div 
-                              initial={{ width: 0 }}
-                              whileInView={{ width: '90%' }}
-                              viewport={{ once: true }}
-                              transition={{ duration: 1.5, delay: stat.delay, ease: "easeOut" }}
-                              className={cn("h-full rounded-full relative overflow-hidden", stat.color === 'teal' ? "bg-teal-500" : stat.color === 'emerald' ? "bg-emerald-500" : "bg-blue-500")}
-                            >
-                               <div className="absolute inset-0 bg-white/30 w-1/4 -skew-x-12 -translate-x-full animate-[shimmer_2s_infinite]"></div>
-                            </motion.div>
-                         </div>
-                      </div>
-                    ))}
+                {/* Three plain figures, read from the data files. There used to
+                    be three progress bars here, each animating to the SAME 90%
+                    whatever the number (5.0, 56, 2012) in teal, emerald and blue
+                    — a scale that does not exist, and two colours used nowhere
+                    else on the site. Plain numerals are honest and quicker to
+                    read. Values still come from REVIEWS_SOURCE and
+                    CLINIC.establishedYear, never typed here, so this card cannot
+                    drift from every other page. */}
+                <div className="bg-white/95 backdrop-blur-md p-8 rounded-[2rem] border border-white shadow-sm">
+                    <div className="grid grid-cols-3 gap-4 sm:gap-6">
+                      {[
+                        { label: "Google rating", value: REVIEWS_SOURCE.rating },
+                        { label: "Reviews", value: String(REVIEWS_SOURCE.count) },
+                        { label: "Practising since", value: String(CLINIC.establishedYear) }
+                      ].map((stat, i) => (
+                        <div key={i} className="flex flex-col">
+                           <span className="font-display font-semibold text-slate-900 text-4xl sm:text-5xl leading-none tracking-tight tabular-nums">{stat.value}</span>
+                           <span className="mt-3 text-[13px] font-bold uppercase tracking-[0.1em] text-slate-700 leading-snug">{stat.label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-6 h-px w-full bg-gradient-to-r from-teal-500/50 via-slate-200 to-transparent"></div>
                 </div>
 
                 <Link to="/practitioners" className="focus-inset inline-flex items-center gap-4 bg-slate-950 text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-teal-700 hover:-translate-y-1 transition-all shadow-[0_10px_30px_rgba(15,23,42,0.2)] group">
@@ -609,10 +623,14 @@ export default function HomePage() {
                             * a relaxing massage offers. What is listed now is
                             * true of every treatment, read from the clinic's
                             * own details. */}
-                          <ul className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-4 pb-2">
+                          {/* Sentence case at 13px, one fact per row below sm and
+                              two columns above, so the phone number and opening
+                              days — the facts a patient scrolls here for — are no
+                              longer 10px tracked caps clipped at the card edge. */}
+                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 pb-2">
                              {TREATMENT_FACTS.map((item, idx) => (
-                               <li key={idx} className="flex items-start gap-2 text-[11px] font-black text-slate-300 group-hover:text-slate-200 uppercase tracking-wider transition-colors">
-                                  <item.icon size={12} className="shrink-0 mt-0.5 text-teal-400" aria-hidden="true" /> <span className="min-w-0">{item.text}</span>
+                               <li key={idx} className="flex items-start gap-2.5 text-[13px] font-medium text-slate-200 leading-snug">
+                                  <item.icon size={14} className="shrink-0 mt-0.5 text-teal-400" aria-hidden="true" /> <span className="min-w-0">{item.text}</span>
                                </li>
                              ))}
                           </ul>
@@ -721,8 +739,8 @@ export default function HomePage() {
 
               <div className="relative z-10 flex items-start justify-between gap-4">
                  <span aria-hidden="true" className="block h-14 text-[8rem] leading-[0.85] font-display font-black text-teal-400/60 select-none">“</span>
-                 <div className="flex items-center gap-2 pt-1">
-                    {[...Array(5)].map((_, i) => <Sparkles key={i} size={16} className="text-teal-300 drop-shadow-md fill-teal-400/50" />)}
+                 <div className="flex items-center gap-2 pt-1" role="img" aria-label={`Google rating ${REVIEWS_SOURCE.rating} out of 5 from ${REVIEWS_SOURCE.count} reviews`}>
+                    {[...Array(5)].map((_, i) => <Star key={i} size={16} className="text-amber-400 fill-amber-400 drop-shadow-md" aria-hidden="true" />)}
                  </div>
               </div>
 
@@ -778,7 +796,7 @@ export default function HomePage() {
                   <h3 className={cn("font-bold text-[17px] text-slate-900 transition-colors tracking-tight", linked && "group-hover:text-teal-700")}>{item.title}</h3>
                   <div className="flex items-center gap-2 mb-1.5">
                      <div className="shrink-0 w-1 h-1 rounded-full bg-teal-600"></div>
-                     <p className="text-[11px] font-black text-teal-800 uppercase tracking-[0.15em]">{item.count}</p>
+                     <p className="text-[11px] font-black text-teal-800 uppercase tracking-[0.15em] whitespace-nowrap">{item.count}</p>
                   </div>
                   <p className="text-sm text-slate-600 font-medium leading-relaxed">{item.desc}</p>
                 </div>
@@ -788,9 +806,15 @@ export default function HomePage() {
                <motion.div key={i} whileHover={{ y: -5 }} className="h-full">
                  <Link
                    to={item.path!}
-                   className="flex flex-col gap-5 group p-6 rounded-3xl bg-slate-50 hover:bg-white border border-slate-200/70 hover:border-teal-200 hover:shadow-md transition-all h-full"
+                   className="relative flex flex-col gap-5 group p-6 rounded-3xl bg-slate-50 hover:bg-white border border-slate-200/70 hover:border-teal-200 hover:shadow-md transition-all h-full"
                  >
                    {body}
+                   {/* Only the linked tiles carry this arrow, so a visitor can
+                       see at rest which tiles open a page and which are plain
+                       information. */}
+                   <span aria-hidden="true" className="absolute top-5 right-5 text-teal-700 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
+                     <ArrowRight size={18} />
+                   </span>
                  </Link>
                </motion.div>
              ) : (
@@ -831,7 +855,7 @@ export default function HomePage() {
                 id: "herne-bay",
                 location: `${CLINIC.address.town} (${CLINIC.address.postcode.split(' ')[0]})`,
                 address: `${CLINIC.address.line1}, ${CLINIC.address.postcode}`,
-                hours: CLINIC.openingHours.map((s) => `${s.days}: ${s.hours}`).join(' · '),
+                mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${CLINIC.address.line1} ${CLINIC.address.town} ${CLINIC.address.postcode}`)}`,
                 phone: CLINIC.telephone,
                 features: ["Osteopathy", "Acupuncture", "Sports Massage", "Foot Care", "Hypnotherapy"]
               }
@@ -853,16 +877,39 @@ export default function HomePage() {
                       <span className="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 text-[11px] font-black uppercase tracking-[0.2em] rounded-full shadow-sm">Our Clinic</span>
                   </div>
                   <h3 className="text-3xl font-display font-medium text-slate-900 mb-3 tracking-tight">{clinic.location}</h3>
-                  <p className="text-slate-600 font-medium text-lg mb-8">{clinic.address}</p>
+                  {/* The address opens the clinic's place on Google Maps, and the
+                      number below dials it — both large enough to tap. */}
+                  <a
+                    href={clinic.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="focus-inset inline-flex w-fit items-center gap-2 min-h-11 text-slate-600 hover:text-teal-700 font-medium text-lg mb-8 transition-colors"
+                  >
+                    {clinic.address}
+                    <ExternalLink size={14} className="shrink-0 opacity-60" aria-hidden="true" />
+                  </a>
 
                   <div className="space-y-5 mb-10 p-6 bg-white rounded-[2rem] border border-slate-200">
-                      <div className="flex items-center gap-4 text-base text-slate-700 font-medium">
-                          <div className="p-2 bg-slate-50 rounded-xl shadow-sm"><Clock size={18} className="text-teal-700" aria-hidden="true" /></div>
-                          <span>{clinic.hours}</span>
+                      <div className="flex items-start gap-4 text-base text-slate-700 font-medium">
+                          <div className="p-2 bg-slate-50 rounded-xl shadow-sm shrink-0"><Clock size={18} className="text-teal-700" aria-hidden="true" /></div>
+                          <ul className="flex-1 space-y-1.5">
+                            {CLINIC.openingHours.map((s) => (
+                              <li key={s.days} className="flex justify-between gap-4">
+                                <span>{s.days}</span>
+                                <span className="font-semibold text-slate-900">{s.hours}</span>
+                              </li>
+                            ))}
+                          </ul>
                       </div>
                       <div className="flex items-center gap-4 text-base text-slate-900 font-bold">
-                          <div className="p-2 bg-slate-50 rounded-xl shadow-sm"><Phone size={18} className="text-teal-700" aria-hidden="true" /></div>
-                          <span>{clinic.phone}</span>
+                          <div className="p-2 bg-slate-50 rounded-xl shadow-sm shrink-0"><Phone size={18} className="text-teal-700" aria-hidden="true" /></div>
+                          <a
+                            href={`tel:${CLINIC.telephoneLink}`}
+                            className="focus-inset inline-flex items-center min-h-11 hover:text-teal-700 transition-colors"
+                            aria-label={`Call the clinic on ${clinic.phone}`}
+                          >
+                            {clinic.phone}
+                          </a>
                       </div>
                   </div>
 
@@ -985,7 +1032,7 @@ export default function HomePage() {
               </span>
               <h2 className="text-6xl md:text-8xl lg:text-[7rem] font-display font-medium text-white tracking-tighter leading-[0.85] drop-shadow-2xl">
                 Ready when <br/>
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500 bg-300% animate-gradient-x drop-shadow-sm">you are.</span>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-300 to-teal-500 animate-gradient-x drop-shadow-sm">you are.</span>
               </h2>
               <p className="text-2xl lg:text-3xl text-slate-300 mx-auto font-light leading-relaxed max-w-3xl drop-shadow-md">
                 Book an assessment at the clinic on Herne Bay High Street, and find out what is actually going on.
@@ -1028,30 +1075,6 @@ export default function HomePage() {
         </div>
       </motion.section>
 
-      {/* Style support for animated background and premium effects */}
-      <style dangerouslySetInnerHTML={{__html: `
-        /* gradient-x now lives in index.css so every page has it, not just
-           this one while it happens to be mounted. */
-        @keyframes shimmer {
-          100% { transform: translateX(400%); }
-        }
-        .bg-300\\% { background-size: 300% 100%; }
-        .holographic-border {
-          position: relative;
-        }
-        .holographic-border::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          padding: 1px;
-          background: linear-gradient(120deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 30%, rgba(20,184,166,0.2) 70%, rgba(20,184,166,0.6));
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-          pointer-events: none;
-        }
-      `}} />
     </div>
   );
 }

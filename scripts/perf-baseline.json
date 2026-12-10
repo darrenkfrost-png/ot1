@@ -1,0 +1,8 @@
+{
+  "_note": "Hotlink ratchet baseline. Counts may only go DOWN as images are self-hosted. Re-baseline with --write after lowering one, never to clear a rise.",
+  "_written": "2026-12-10",
+  "hotlinks": {
+    "unsplash": 7,
+    "wp-content": 17
+  }
+}

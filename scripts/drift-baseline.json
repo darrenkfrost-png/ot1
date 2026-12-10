@@ -1,0 +1,14 @@
+{
+  "_note": "Design-drift ratchet baseline. Counts may only go DOWN. Re-baseline with: node scripts/audit-drift.mjs --write — and only after a migration that lowered a count, never to clear a rise.",
+  "_written": "2026-12-10",
+  "counts": {
+    "tiny-text": 154,
+    "arbitrary-tracking": 95,
+    "arbitrary-radius": 207,
+    "arbitrary-shadow": 40,
+    "raw-hex": 21,
+    "raw-rgba": 21,
+    "arbitrary-z": 4,
+    "arbitrary-blur": 46
+  }
+}

@@ -4,7 +4,6 @@ import { BOOKING_URL, CLINIC } from '../constants';
 import {
   ChevronRight,
   CheckCircle2,
-  Clock,
   Users,
   ShieldCheck,
   HelpCircle,
@@ -15,7 +14,9 @@ import {
   Zap,
   Waves,
   RefreshCcw,
-  Activity
+  Activity,
+  Phone,
+  Calendar
 } from 'lucide-react';
 import { REVIEWS } from '../data/reviews';
 import { motion, AnimatePresence } from 'motion/react';
@@ -24,6 +25,7 @@ import { cn } from '../lib/utils';
 import { useAnalytics } from '../context/AnalyticsContext';
 import { TreatmentMotif } from '../components/AnatomyMotif';
 import { useToast } from '../components/ToastSystem';
+import { Photo } from '../components/Photo';
 
 const FAQItem = ({ question, answer }: { question: string, answer: string }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -124,11 +126,18 @@ export default function TreatmentDetailPage() {
           cards 32px in from the breadcrumb above. The banner is now taller and
           the title smaller on a phone, and the extra padding is gone at every
           width so the page lines up with the breadcrumb and /treatments. */}
-      <div className="relative rounded-[2rem] sm:rounded-[3rem] overflow-hidden aspect-[16/10] sm:aspect-[21/9] shadow-3xl holographic-border group">
+      {/* On a phone the banner grows to fit the title instead of being a fixed
+          21:9 strip, where a long heading ("Therapeutic Full-Body & Back
+          Massage") was cut off above the strip and only clipped further at
+          150% text. The title now sits in the flow on a tall minimum-height
+          box, so it always lands on the dark foot of the gradient; from sm up
+          it is the 21:9 banner again with the title overlaid. */}
+      <div className="relative rounded-[2rem] sm:rounded-[3rem] overflow-hidden min-h-[12rem] sm:min-h-0 sm:aspect-[21/9] shadow-3xl holographic-border group">
+        <Photo src={t.image} alt={t.title} label={t.title} loading="eager" fetchPriority="high" className="absolute inset-0 group-hover:scale-105 transition-transform duration-[30s]" />
         <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none z-10"></div>
-        <img src={t.image} alt={t.title} fetchPriority="high" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[30s]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex items-end p-6 sm:p-12 md:p-16 z-20">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight break-words max-w-full">{t.title}</h1>
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent z-20"></div>
+        <div className="relative z-30 flex min-h-[12rem] items-end p-6 sm:absolute sm:inset-0 sm:min-h-0 sm:p-12">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight text-balance break-words max-w-full">{t.title}</h1>
         </div>
       </div>
 
@@ -165,6 +174,28 @@ export default function TreatmentDetailPage() {
             </div>
             <div className="absolute top-0 right-0 w-64 h-64 bg-teal-50/50 rounded-full blur-3xl -mr-32 -mt-32"></div>
           </section>
+
+          {/* On a phone the booking card sits at the very foot of the page, so
+              the next step is offered here too, straight after the overview.
+              Hidden from lg up, where the sticky sidebar carries it. */}
+          <div className="lg:hidden grid grid-cols-2 gap-3">
+            <a
+              href={BOOKING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClick("Book Assessment Clicked")}
+              aria-label="Book online — opens our booking system in a new tab"
+              className="flex items-center justify-center gap-2 py-4 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold text-sm transition-all shadow-lg shadow-teal-600/20 active:scale-[0.98]"
+            >
+              <Calendar size={16} aria-hidden="true" /> Book online
+            </a>
+            <a
+              href={`tel:${CLINIC.telephoneLink}`}
+              className="flex items-center justify-center gap-2 py-4 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:text-teal-800 rounded-2xl font-bold text-sm transition-all"
+            >
+              <Phone size={16} aria-hidden="true" /> Call
+            </a>
+          </div>
 
           {t.techniques && (
             <section className="space-y-6 bg-slate-900 rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10">
@@ -251,7 +282,7 @@ export default function TreatmentDetailPage() {
                   </ul>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     Not on the list, or not sure? Ring the clinic on{' '}
-                    <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold hover:underline">
+                    <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-800">
                       {CLINIC.telephone}
                     </a>
                     .
@@ -260,7 +291,7 @@ export default function TreatmentDetailPage() {
               ) : (
                 <p className="text-slate-600 font-light leading-relaxed">
                   Not sure whether {t.title} suits you? Ring the clinic on{' '}
-                  <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold hover:underline">
+                  <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-800">
                     {CLINIC.telephone}
                   </a>
                   {' '}and talk it through before you book.
@@ -362,7 +393,7 @@ export default function TreatmentDetailPage() {
             {providers.length === 0 ? (
               <p className="p-6 bg-white rounded-[2rem] border border-slate-100 text-slate-700 leading-relaxed">
                 Ring the clinic on{' '}
-                <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold hover:underline">
+                <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-800">
                   {CLINIC.telephone}
                 </a>{' '}
                 to ask who offers this treatment.
@@ -372,7 +403,7 @@ export default function TreatmentDetailPage() {
               {providers.map((p) => (
                 <Link key={p.id} to={`/practitioners/${p.id}`} className="flex items-center gap-5 sm:gap-6 p-5 sm:p-6 bg-white rounded-[2rem] border border-slate-100 hover:shadow-premium transition-all group">
                    <div className="w-20 h-20 rounded-[1.5rem] overflow-hidden shrink-0 shadow-inner">
-                      <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                      <Photo src={p.image} alt={p.name} label={p.name} className="group-hover:scale-110 transition-transform duration-500" />
                    </div>
                    {/* Name and role at the top, "View profile" pinned to the
                        foot, so the link sits at the same height on both cards
@@ -425,28 +456,17 @@ export default function TreatmentDetailPage() {
           <section className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm shadow-slate-200/20 sticky top-32">
             <div className="space-y-8">
               <div>
-                <h3 className="text-xl font-display font-bold text-slate-900 mb-6 tracking-tight">Your first appointment</h3>
-                {/* The Â£55.00 shown here was invented, as was the 60-minute
-                    duration. Both vary by treatment and are confirmed by the
-                    clinic when you book. */}
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-slate-600 font-light">Fee</span>
-                  <a
-                    href={`tel:${CLINIC.telephoneLink}`}
-                    className="text-base font-bold text-teal-700 hover:underline focus-visible:outline-teal-500"
-                  >
-                    Ask when you book
-                  </a>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-slate-600 font-light">Length</span>
-                  <span className="text-slate-800 font-semibold flex items-center gap-2">
-                    <Clock size={16} className="text-teal-700" aria-hidden="true" /> Varies by treatment
-                  </span>
-                </div>
+                <h3 className="text-xl font-display font-bold text-slate-900 mb-3 tracking-tight">Your first appointment</h3>
+                {/* "Fee: Ask when you book" and "Length: Varies by treatment"
+                    said nothing new (the invented £55.00 and 60 minutes are long
+                    gone). One sentence now carries the same meaning, and it
+                    agrees with the FAQ answers above. */}
+                <p className="text-slate-600 font-light leading-relaxed">
+                  Fees and appointment lengths are confirmed when you book.
+                </p>
               </div>
 
-              <div className="h-px bg-slate-50" />
+              <div className="h-px bg-slate-200" />
 
               <div className="space-y-4">
                 {/* Only what every first appointment truly involves. This block
@@ -471,21 +491,30 @@ export default function TreatmentDetailPage() {
                 </ul>
               </div>
 
-              {/* A real link, like every other booking control (see App.tsx):
-                  a scripted window.open was announced as a plain button, could
-                  be stopped by pop-up blockers, and handed the booking site a
-                  handle on this tab. */}
-              <a
-                href={BOOKING_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackClick("Book Assessment Clicked")}
-                aria-label="Book Assessment — opens our booking system in a new tab"
-                className="w-full flex items-center justify-center gap-3 py-5 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold text-lg transition-all shadow-xl shadow-teal-600/20 active:scale-[0.98] group"
-              >
-                Book Assessment
-                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-              </a>
+              {/* Two equal next steps rather than one. Both are real links,
+                  like every other booking control (see App.tsx): a scripted
+                  window.open was announced as a plain button, could be stopped
+                  by pop-up blockers, and handed the booking site a handle on
+                  this tab. */}
+              <div className="grid grid-cols-2 gap-3">
+                <a
+                  href={BOOKING_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackClick("Book Assessment Clicked")}
+                  aria-label="Book online — opens our booking system in a new tab"
+                  className="flex items-center justify-center gap-2 py-4 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold text-sm transition-all shadow-lg shadow-teal-600/20 active:scale-[0.98]"
+                >
+                  <Calendar size={16} aria-hidden="true" /> Book online
+                </a>
+                <a
+                  href={`tel:${CLINIC.telephoneLink}`}
+                  onClick={() => trackClick("Call About Treatment Clicked")}
+                  className="flex items-center justify-center gap-2 py-4 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:text-teal-800 rounded-2xl font-bold text-sm transition-all"
+                >
+                  <Phone size={16} aria-hidden="true" /> Call
+                </a>
+              </div>
               {/* A cancellation policy is a contract term. Until the clinic
                   states one, this page must not invent one for it. */}
             </div>

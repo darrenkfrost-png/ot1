@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 92 92" role="img" aria-label="Osteopathy & Wellbeing @CT6 emblem">
+  <title>Osteopathy &amp; Wellbeing @CT6 emblem</title>
+  <!-- The flat emblem master. No drop shadow, no vignette, transparent
+       background so it can sit on white, navy or grey. The PWA icons and the
+       share cards are all generated from this mark. Accent: #0f766e. -->
+  <rect width="92" height="92" rx="26" fill="#0f766e"/>
+  <text x="46" y="60" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="-1">CT6</text>
+</svg>

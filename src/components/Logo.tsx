@@ -100,7 +100,7 @@ export const Logo: React.FC<LogoProps> = ({
       {...wrapperProps}
       className={cn(
         "relative flex items-center justify-center cursor-pointer group",
-        replayIntroOnClick && "focus-visible:outline-teal-400 outline-offset-4 rounded-[28%]",
+        replayIntroOnClick && "focus-visible:outline-teal-400 outline-offset-4 rounded-full",
         className
       )}
       style={{ width: size, height: size, perspective: '1000px' }}
@@ -116,8 +116,12 @@ export const Logo: React.FC<LogoProps> = ({
               stillness rule does not hear "Page movement and film". */}
           <div className={cn("absolute inset-0 bg-teal-500/20 rounded-full blur-xl scale-150", !calm && "animate-pulse")} />
 
+          {/* A true circle, not a rounded-square app-icon tile: the emblem is
+              a circular medallion that is about 88% of the frame, so the disc
+              is scaled to 1.12 to meet the circle and keep its rim, and the
+              2px teal border is now a 1px ring. */}
           <div className={cn(
-            "w-full h-full rounded-[28%] overflow-hidden flex items-center justify-center shadow-xl border-2 transition-all duration-500",
+            "w-full h-full rounded-full overflow-hidden flex items-center justify-center shadow-xl border transition-all duration-500",
             variant === 'light' ? "bg-white border-white/20" :
             variant === 'dark' ? "bg-slate-900 border-slate-800" :
             "bg-slate-950 border-teal-500/30 shadow-teal-500/10"
@@ -127,7 +131,7 @@ export const Logo: React.FC<LogoProps> = ({
                 src="/video/logo-mark.jpg"
                 alt=""
                 decoding="async"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover scale-[1.12]"
               />
             ) : (
               <video
@@ -139,7 +143,7 @@ export const Logo: React.FC<LogoProps> = ({
                 preload="auto"
                 poster="/video/logo-mark.jpg"
                 aria-hidden="true"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover scale-[1.12]"
               >
                 {/* MP4 first: the host serves .webm as text/plain, which makes
                     the browser discard that source. MP4 plays everywhere. */}

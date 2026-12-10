@@ -2,9 +2,10 @@ import { useParams, Link, Navigate } from 'react-router-dom';
 import { PRACTITIONERS } from '../data';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { reviewsForPractitioner } from '../data/reviews';
-import { Award, Stethoscope, Mail, Phone, CheckCircle2, ChevronRight, Home, Calendar, MapPin, Star, Shield, Briefcase, Users, Quote, Building2 } from 'lucide-react';
+import { Award, Stethoscope, Mail, Phone, CheckCircle2, ChevronRight, Home, Calendar, MapPin, Star, ShieldCheck, Briefcase, Users, Quote, Building2, Compass, Route } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAnalytics } from '../context/AnalyticsContext';
+import { Photo } from '../components/Photo';
 
 /*
  * Addresses the clinic's own website uses that differ from ours. Its page for
@@ -96,7 +97,7 @@ export default function PractitionerDetailPage() {
             animate={{ scale: 1, opacity: 1 }}
             className="aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-premium border border-slate-100"
           >
-            <img src={practitioner.image} alt={practitioner.name} fetchPriority="high" decoding="async" className="w-full h-full object-cover" />
+            <Photo src={practitioner.image} alt={practitioner.name} label={practitioner.name} loading="eager" fetchPriority="high" />
           </motion.div>
           
           <motion.div 
@@ -206,9 +207,9 @@ export default function PractitionerDetailPage() {
                       transition={{ delay: 0.3 }}
                       className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm"
                     >
-                    <h3 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
-                        <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl font-display font-black text-sm">P</span>
-                        Core Philosophy
+                    <h3 className="text-2xl font-display font-semibold text-slate-900 mb-6 tracking-tight flex items-center gap-3">
+                        <span aria-hidden="true" className="w-10 h-10 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><Compass size={20} /></span>
+                        Core philosophy
                     </h3>
                     <p className="text-slate-700 leading-relaxed font-light text-lg">{practitioner.philosophy}</p>
                     </motion.section>
@@ -220,8 +221,8 @@ export default function PractitionerDetailPage() {
                       transition={{ delay: 0.35 }}
                       className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm"
                     >
-                    <h3 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
-                        <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl font-display font-black text-sm">A</span>
+                    <h3 className="text-2xl font-display font-semibold text-slate-900 mb-6 tracking-tight flex items-center gap-3">
+                        <span aria-hidden="true" className="w-10 h-10 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><Route size={20} /></span>
                         Approach
                     </h3>
                     <p className="text-slate-700 leading-relaxed font-light text-lg">{practitioner.approach}</p>
@@ -250,17 +251,18 @@ export default function PractitionerDetailPage() {
               </motion.section>
             )}
 
-            {/* These two headings were 18px bold capitals that wrapped onto
-                two lines beside a tiny icon, louder than the Core Philosophy
-                and Approach headings above them. They now share those
-                headings' small-caps label with an icon tile, so the four
-                small panels read as one set. */}
+            {/* Every card on this page now uses the one heading style — the
+                Outfit 2xl sentence-case heading with a 20px icon in a 40px
+                tile, as the Credentials panel does. The two wide-tracked all-
+                caps headings that wrapped to two lines, and the "P"/"A"
+                monograms that simply repeated the first letter of the word
+                beside them, are gone. */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 md:gap-8">
               {practitioner.specialisations && practitioner.specialisations.length > 0 && (
                 <section className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
-                  <h2 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
-                    <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><Shield size={18} /></span>
-                    Core Specialisations
+                  <h2 className="text-2xl font-display font-semibold text-slate-900 mb-6 tracking-tight flex items-center gap-3">
+                    <span aria-hidden="true" className="w-10 h-10 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><ShieldCheck size={20} /></span>
+                    Core specialisations
                   </h2>
                   <div className="flex flex-wrap gap-3">
                     {practitioner.specialisations.map((spec, i) => (
@@ -274,9 +276,9 @@ export default function PractitionerDetailPage() {
 
               {practitioner.services && practitioner.services.length > 0 && (
                 <section className="bg-white p-7 sm:p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
-                  <h2 className="text-xs font-black text-slate-700 uppercase tracking-[0.18em] mb-6 flex items-center gap-3">
-                    <span aria-hidden="true" className="w-9 h-9 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><CheckCircle2 size={18} /></span>
-                    Clinical Services
+                  <h2 className="text-2xl font-display font-semibold text-slate-900 mb-6 tracking-tight flex items-center gap-3">
+                    <span aria-hidden="true" className="w-10 h-10 shrink-0 flex items-center justify-center bg-teal-50 text-teal-700 rounded-xl"><CheckCircle2 size={20} /></span>
+                    Clinical services
                   </h2>
                   <ul className="flex flex-col gap-3">
                     {practitioner.services.map((service, i) => (

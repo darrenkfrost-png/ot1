@@ -104,6 +104,13 @@ const RULES = [
     files: /\.(tsx?|html)$/,
     allowFile: /index\.html$/, // index.html is checked separately for its robots guard
   },
+  {
+    id: 'unconfirmed-fact-claim',
+    why: 'States a practical fact the clinic has not confirmed (parking, step-free access, a price, an appointment length, a cancellation fee). These belong in src/data/clinicFacts.ts with a confirmed date, or the page should ask the patient to ring — never a guess. Invented prices and durations have had to be removed from this site before.',
+    re: /\bfree parking\b|\bstep[- ]free\b|\bwheelchair[- ](?:accessible|access)\b|£\s?\d|\b\d{2,3}[- ]minute\b|\bcancellation (?:fee|policy)\b/gi,
+    files: /\.tsx?$/,
+    allowFile: /clinicFacts\.ts$/, // the register itself names these facts on purpose
+  },
 ];
 
 /* Structural rules: not lies, but defects with the same "nobody notices until a
@@ -365,6 +372,35 @@ for (const d of DRIFT) {
     console.log(`\n✗ ${d.id} — ${hits.length} copy/copies outside ${d.home}`);
     console.log('  Contact details live in one file; a copy is a lie waiting for the day it changes.');
     for (const h of hits.slice(0, 8)) console.log(`    ${h.f}:${h.n}`);
+  }
+}
+
+/*
+ * A CONFIRMED FACT MUST NAME WHEN IT WAS CONFIRMED.
+ *
+ * src/data/clinicFacts.ts holds the practical facts the clinic has not always
+ * supplied (parking, access, fees, durations). A fact with a `value` but no
+ * `confirmedOn` is a claim with no provenance — exactly how an invented price
+ * once reached the page. Each entry is parsed here; a value without a date fails.
+ */
+{
+  const factsPath = join(SRC, 'data', 'clinicFacts.ts');
+  if (existsSync(factsPath)) {
+    const src = readFileSync(factsPath, 'utf8');
+    const reg = src.match(/CLINIC_FACTS[^=]*=\s*\{([\s\S]*?)\n\};/);
+    if (reg) {
+      for (const m of reg[1].matchAll(/(\w+):\s*\{([^}]*)\}/g)) {
+        const [, key, inner] = m;
+        const value = (inner.match(/value:\s*(null|'[^']*'|"[^"]*")/) || [])[1];
+        const hasValue = value && value !== 'null' && !/^['"]['"]$/.test(value);
+        const hasDate = /confirmedOn:\s*['"]\d{4}-\d{2}-\d{2}['"]/.test(inner);
+        if (hasValue && !hasDate) {
+          hard++;
+          console.log(`\n✗ unattributed-fact — clinicFacts.ts "${key}" has a value but no confirmedOn date`);
+          console.log('  Set confirmedBy and confirmedOn (YYYY-MM-DD) when the clinic confirms a fact.');
+        }
+      }
+    }
   }
 }
 

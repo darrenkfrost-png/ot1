@@ -41,7 +41,7 @@ export const TREATMENTS: Treatment[] = [
     id: 'osteopathy',
     title: 'Osteopathy',
     desc: 'Holistic manual therapy focusing on the body\'s natural ability to heal itself. Commonly used for back pain, joint problems and headaches.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/02/4590922.jpg',
+    image: '/images/treatments/osteopathy.webp',
     content: `Osteopathy in Herne Bay is a great way to address musculoskeletal issues. With its holistic approach, osteopathy focuses on the body's natural ability to heal itself. Whether you're dealing with back pain, joint problems, or headaches, an osteopath in Herne Bay can provide personalised treatment to help you feel better. 
 
 While osteopaths are best known for their treatment of back pain, osteopathy can also help with a wide range of other musculoskeletal conditions. When you visit our clinic for the first time, not only is our aim to recognise your symptoms and relieve your pain as quickly as possible, but to also understand what has caused your pain in the first place so we can help prevent it from recurring. We understand that coming to see an osteopath for the first time can be a bit daunting, so we will do our best to make you feel relaxed and at ease by explaining what we are doing and why.`,
@@ -56,7 +56,7 @@ While osteopaths are best known for their treatment of back pain, osteopathy can
     id: 'swedish-massage',
     title: 'Swedish Massage',
     desc: 'The foundation of Western massage, focusing on relaxation, circulation, and muscular tension reduction.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/02/4590924.jpg',
+    image: '/images/treatments/swedish-massage.webp',
     content: `Swedish massage is the foundation of many Western massage practices. Developed in the nineteenth century by Swedish physiologist Per Henrik Ling, it combines long, flowing strokes, kneading, friction, rhythmic tapping and vibration to loosen tight muscles and improve circulation. 
 
 Unlike deep tissue or sports massage, Swedish massage uses moderate pressure and oils or creams to reduce friction and encourage relaxation. The primary goals are to promote blood flow toward the heart, flush metabolic waste products such as lactic acid, relieve stress and support the body’s natural healing processes.`,
@@ -180,7 +180,7 @@ It helps soften the appearance of wrinkles and puffiness, eases tension in the j
     id: 'indian-head-massage',
     title: 'Indian Head Massage',
     desc: 'An Ayurvedic massage of the scalp, face, neck and shoulders that relieves head, neck and shoulder tension, and can benefit some people with sinus and headache problems.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2023/04/Indian-Head-Mass-pic.webp',
+    image: '/images/treatments/indian-head-massage.webp',
     content: `Indian head massage, traditionally known as Champissage, is a holistic therapy that originated in India thousands of years ago as part of Ayurveda. It focuses on the upper body, where we often hold the most tension. 
 
 The treatment involves rhythmic movements and pressure point work on the scalp, face, neck, and shoulders. It relieves head, neck and shoulder tension, improves circulation, and may help some people with sinus and headache problems.`,
@@ -208,7 +208,7 @@ The treatment involves rhythmic movements and pressure point work on the scalp, 
     // wooden stick, "energy lines", sleep claims and aftercare were not the
     // clinic's, so they are gone.
     desc: 'A massage of the feet and lower legs: invigorating and deeply relaxing, using massage, stretching and acupressure on reflex points.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/02/foot.jpg',
+    image: '/images/treatments/thai-foot-massage.webp',
     content: `Thai foot massage is a massage of the feet and lower legs. It is both invigorating and deeply relaxing, and involves hands-on massage, stretching and acupressure to stimulate reflex points.`,
     benefits: [
       'Invigorating and deeply relaxing', 'Stimulates reflex points'
@@ -222,7 +222,7 @@ The treatment involves rhythmic movements and pressure point work on the scalp, 
     id: 'hot-stone-massage',
     title: 'Hot Stone Massage',
     desc: 'Luxurious deep relaxation using heated basalt stones to soften muscle tissue and relieve stress.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/02/4590924.jpg',
+    image: '/images/treatments/hot-stone-massage.webp',
     content: `Hot stone massage uses smooth, heated basalt stones placed on key points of the body to permeate deep into the muscles. The heat dilates blood vessels, increasing circulation and allowing the therapist to work deeply without needing intense pressure. 
 
 Stones are also used as extensions of the therapist’s hands to perform long, gliding strokes. The combination of heat and massage is deeply relaxing.`,
@@ -244,7 +244,7 @@ Stones are also used as extensions of the therapist’s hands to perform long, g
     id: 'sports-massage',
     title: 'Sports Massage',
     desc: 'Vigorous deep tissue work designed for injury prevention, performance optimisation, and recovery.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2019/03/57134432-sports-massage-image.jpg',
+    image: '/images/treatments/sports-massage.webp',
     content: `Sports massage is a specialised form of deep tissue therapy targeting the muscles, tendons, and ligaments involved in athletic performance. It suits anyone from professional athletes to weekend players. 
 
 Unlike relaxation massage, sports massage is more vigorous and can be tailored for pre-event (invigorating), post-event (recovery), or maintenance care. It addresses trigger points, breaks down scar tissue, and ensures muscles remain pliable for optimal function.`,
@@ -266,7 +266,7 @@ Unlike relaxation massage, sports massage is more vigorous and can be tailored f
     id: 'acupuncture',
     title: 'Acupuncture',
     desc: 'Western-style medical acupuncture stimulating sensory nerves to produce natural pain-relieving substances.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/03/needles.jpg',
+    image: '/images/treatments/acupuncture.webp',
     content: `Traditional Chinese acupuncture is based on the belief that it can restore the flow of Qi, an energy that flows through your body, while western medical acupuncture is evidence-based and is only administered after a full diagnosis. The difference between western and eastern acupuncture is clearly marked. The western model uses anatomy, physiology and current medical models, while the eastern is philosophy based – much more about yin, yang and Qi. 
 
 Acupuncture can be used as a treatment for a wide range of health problems, including back pain, headaches and migraines, it is a traditional Chinese treatment established over 2,000 years ago. However, here at Osteopathy & Wellbeing, we offer Western-style acupuncture.\n\nIf you have a bleeding disorder, such as haemophilia, or are taking anticoagulants (blood-thinning medicines), talk to your GP before you have acupuncture.`,
@@ -281,7 +281,7 @@ Acupuncture can be used as a treatment for a wide range of health problems, incl
     id: 'hypnotherapy',
     title: 'Hypnotherapy',
     desc: 'Solution-focused therapy mixing psychotherapy and hypnosis to help achieve goals.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2022/06/combined-hypno.webp',
+    image: '/images/treatments/hypnotherapy.webp',
     content: `Solution-focused hypnotherapy is a forward-looking, talking therapy which mixes psychotherapy and hypnosis to help you make progress towards your goals.
 
 Alexandra works with clients from all walks of life on reducing anxiety, stress and self-limiting beliefs, and has experience with depression, fears and phobias, problem-solving, PTSD, sleep issues, work-related stress, performance at work, exam stress and building confidence.`,
@@ -297,7 +297,7 @@ Alexandra works with clients from all walks of life on reducing anxiety, stress 
     id: 'footcare',
     title: 'Footcare',
     desc: 'Routine care including corns, hard skin, toenail cutting, and diabetic foot care.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/02/4591974.jpg',
+    image: '/images/treatments/footcare.webp',
     content: `Our feet are our foundation. We often take them for granted but a problem with the health of our feet can really affect our quality of life. It is important to take care of our feet and address any minor problems early to try and prevent them from developing into more major issues.
 
 Routine foot care is offered including: removal of corns and hard skin, toenail cutting, elderly foot care, diabetic foot care, and treatment for problems such as cracked heels, ingrown toenails, verrucae and fungal skin and nails.\n\nPlease see your GP if you think you may have an infection on your feet or in your toenails, as you may need antibiotics to treat it.`,
@@ -316,7 +316,7 @@ export const PRACTITIONERS: Practitioner[] = [
     name: 'Adrian Hatcher',
     role: 'Principal Osteopath',
     qualifications: 'BSc (Hons) Ost',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2022/03/gm-adrian600-topaz-enhance-6x-faceai-2.webp',
+    image: '/images/people/adrian-hatcher.webp',
     bio: `Adrian played semi-professional football for Tonbridge Angels and then Tunbridge Wells before a water sports accident in 2001 left him with a serious neck injury. Osteopathy helped him recover, and he began studying it the following year.
 
 He graduated from the European School of Osteopathy in 2007 and worked at clinics in Kent and Sussex before joining the Herne Bay practice as an associate. He bought the business in 2008 and now runs Osteopathy & Wellbeing @CT6, a practice of several disciplines under one roof. Outside the clinic he plays veterans' football and competitive squash.`,
@@ -330,7 +330,7 @@ He graduated from the European School of Osteopathy in 2007 and worked at clinic
     name: 'Leon Benning',
     role: 'Osteopath & Sports Specialist',
     qualifications: 'M.Ost & Pg Dip Sports & Ex Med',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2023/04/Leon-Picture.jpg',
+    image: '/images/people/leon-benning.webp',
     bio: `Leon qualified from the London School of Osteopathy in 2016 and completed a postgraduate diploma in Sports and Exercise Medicine at the University of South Wales in 2017. He joined the clinic shortly after graduating. He is also a qualified sports massage therapist and practises dry needling.
 
 He provides pitchside medical support to Canterbury Rugby Club and has worked with teams including Middlesex County Rugby Union, Medway Dragons Rugby League, London Rugby League and Herne Bay Football Club.`,
@@ -343,7 +343,7 @@ He provides pitchside medical support to Canterbury Rugby Club and has worked wi
     id: 'keri-browne',
     name: 'Keri Browne',
     role: 'Massage Therapist',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2025/04/Keri-Picture-1-scaled.jpg',
+    image: '/images/people/keri-browne.webp',
     bio: `After a long career as a professional vocalist and dancer, Keri retrained as a massage therapist in 2017, starting with Swedish full-body massage. She has since qualified in deep tissue massage, sports massage and remedial back therapy.
 
 Outside work she still sings with local bands and as a solo artist, and does Pilates.`,
@@ -357,7 +357,7 @@ Outside work she still sings with local bands and as a solo artist, and does Pil
     name: 'Clare Rogers',
     role: 'Foot Care Manager',
     qualifications: 'SMAE Institute',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2022/06/Clare-Rogers.webp',
+    image: '/images/people/clare-rogers.webp',
     bio: `Clare trained at the SMAE Institute in Maidenhead and has offered foot care at the clinic since June 2012.
 
 She treats corns and hard skin, cracked heels, ingrown toenails, verrucae and fungal conditions, cuts toenails, and provides elderly and diabetic foot care. Home visits are available for people who cannot get to the clinic.`,
@@ -371,7 +371,7 @@ She treats corns and hard skin, cracked heels, ingrown toenails, verrucae and fu
     name: 'Magdalena Lius-Youard',
     role: 'Acupuncturist',
     qualifications: 'MSc Chinese Herbal Medicine',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2025/04/Magdalena-Pic-1.jpg',
+    image: '/images/people/magdalena-lius-youard.webp',
     bio: `Magdalena graduated as an acupuncturist from the University of Westminster in 2002 and has been in full-time practice ever since. As well as her degree in acupuncture, she holds an MSc in Chinese Herbal Medicine.
 
 Originally from Sweden, she moved to London in the late 1990s and to the Kent coast in 2012.`,
@@ -385,7 +385,7 @@ Originally from Sweden, she moved to London in the late 1990s and to the Kent co
     name: 'Alexandra Gibson',
     role: 'Clinical Hypnotherapist',
     qualifications: 'HPD DSFH MNCH(Reg) AFSH CNHC',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2022/06/hypnotherapy-anxiety-insomnia-768x1024.jpg',
+    image: '/images/people/alexandra-gibson.webp',
     bio: `Alexandra is an NCH-registered clinical hypnotherapist. She holds the Hypnotherapy Practitioner Diploma (HPD) and the Diploma in Solution Focused Hypnotherapy (DSFH), and is a member of the Complementary & Natural Healthcare Council (CNHC) and the Association for Solution Focused Hypnotherapy.
 
 She works with people on reducing anxiety, stress and self-limiting beliefs, and has experience helping with insomnia, low mood, fears and phobias, IBS, work-related stress, exam stress and building confidence.`,
@@ -439,7 +439,7 @@ export const PARKED_TREATMENTS: Treatment[] = [
     id: 'physiotherapy',
     title: 'Physiotherapy',
     desc: 'Restores movement and function affected by injury, illness or disability.',
-    image: 'https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/02/foot.jpg',
+    image: '/images/treatments/physiotherapy.webp',
     content: `Physiotherapy helps to restore movement and function when someone is affected by injury, illness or disability. It can also help to reduce your risk of injury or illness in the future. Physiotherapy can be helpful for people of all ages with a wide range of health conditions.
 
 Physiotherapists consider the body as a whole, rather than just focusing on the individual aspects of an injury or illness.`,

@@ -20,13 +20,26 @@ import {
   Star,
   ExternalLink,
   ArrowRight,
-  Phone
+  Phone,
+  X
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Logo } from '../components/Logo';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { REVIEWS, REVIEWS_SOURCE } from '../data/reviews';
 import { TreatmentMotif } from '../components/AnatomyMotif';
+import { Photo } from '../components/Photo';
+import { EmptyState } from '../components/ui/EmptyState';
+
+// The treatment cards' fade-in. Each card animates itself when it scrolls into
+// view, so a card that remounts after a filter change (tap Footcare, then
+// Acupuncture) still fades in. The grid used to run one staggered animation
+// through parent variants, which only reached the cards that mounted with it,
+// so any card remounting after the first filter sat at opacity 0 and the page
+// looked empty.
+const CARD_HIDDEN = { opacity: 0, y: 30 };
+const CARD_SHOWN = { opacity: 1, y: 0 };
+const CARD_VIEWPORT = { once: true };
 
 // Acupuncture and Hypnotherapy used to hide together under "Wellness", a word
 // nobody looking for acupuncture would guess. Each now has its own tab, as on
@@ -45,6 +58,12 @@ export default function TreatmentsPage() {
   const [activeCategory, setActiveCategory] = useState('All');
   const { showToast } = useToast();
 
+  // The header photograph is the osteopathy treatment's own image, read from the
+  // data rather than repeated as a URL here — so when that photo is self-hosted
+  // (it now lives in /images/treatments) this banner follows, and the clinic's
+  // retired WordPress uploads folder cannot leave it broken.
+  const headerImage = (TREATMENTS.find((t) => t.id === 'osteopathy') ?? TREATMENTS[0]).image;
+
   const filteredTreatments = useMemo(() => {
     // The search reads each treatment's own lists from the clinic too, as the
     // header search does: "sciatica" used to find nothing here while the
@@ -58,6 +77,13 @@ export default function TreatmentsPage() {
       return matchesSearch && inCategory(t, activeCategory);
     });
   }, [searchQuery, activeCategory]);
+
+  // One place to recover a no-match search: clears both the search box and the
+  // active category chip, as the Practitioners page does.
+  const clearFilters = () => {
+    setSearchQuery('');
+    setActiveCategory('All');
+  };
 
   // 14 treatments in three columns leave the last row two cards wide and a
   // hole beside them. A final "talk it through" card takes whatever is left of
@@ -86,7 +112,7 @@ export default function TreatmentsPage() {
                the building is for the clinic to say). It sits behind a
                gradient as atmosphere, so screen readers skip it rather than
                being told what it is. */}
-           <img src="https://osteopathyandwellbeing.co.uk/wp-content/uploads/2018/02/4590922.jpg" fetchPriority="high" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[20s]" alt="" />
+           <img src={headerImage} fetchPriority="high" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[20s]" alt="" />
            <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/40 md:via-slate-950/80 md:to-transparent"></div>
         </div>
         <div className="relative z-10 max-w-3xl space-y-8">
@@ -170,32 +196,31 @@ export default function TreatmentsPage() {
             ))}
           </div>
           <div className="relative w-full sm:max-w-lg group">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-teal-700 transition-colors" size={20} aria-hidden="true" />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-teal-700 transition-colors pointer-events-none" size={20} aria-hidden="true" />
             <input
-              type="text"
+              type="search"
+              enterKeyHint="search"
               aria-label="Search treatments"
               placeholder="Search treatments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-14 pr-8 py-4 rounded-2xl bg-white focus:bg-white border-2 border-transparent focus:border-teal-100 outline-none transition-all shadow-sm text-sm focus:ring-8 focus:ring-teal-500/5"
+              className="w-full pl-14 pr-14 py-4 rounded-2xl bg-white focus:bg-white border-2 border-slate-200 focus:border-teal-600 outline-none transition-all shadow-sm text-sm text-slate-900 placeholder:text-slate-500 focus:ring-8 focus:ring-teal-500/5 [&::-webkit-search-cancel-button]:appearance-none"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-xl text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition-colors"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
-        <motion.div 
+        <motion.div
           layout
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          variants={{
-            hidden: { opacity: 0 },
-            show: {
-              opacity: 1,
-              transition: {
-                staggerChildren: 0.05
-              }
-            }
-          }}
           className="grid grid-cols-1 md:max-[1360px]:grid-cols-2 min-[1360px]:grid-cols-3 gap-8"
         >
           {filteredTreatments.map((t) => (
@@ -203,10 +228,9 @@ export default function TreatmentsPage() {
               layout
               key={t.id}
               className="h-full"
-              variants={{
-                hidden: { opacity: 0, y: 30 },
-                show: { opacity: 1, y: 0 }
-              }}
+              initial={CARD_HIDDEN}
+              whileInView={CARD_SHOWN}
+              viewport={CARD_VIEWPORT}
             >
               <Link to={`/treatments/${t.id}`} className="block group h-full">
                 <div className="relative bg-white rounded-[2.5rem] p-7 border border-slate-100 shadow-sm shadow-slate-200/50 hover:shadow-2xl hover:shadow-teal-900/10 hover:-translate-y-2 hover:border-teal-100 transition-all duration-500 h-full flex flex-col overflow-hidden">
@@ -218,7 +242,7 @@ export default function TreatmentsPage() {
                     opacity={6}
                   />
                   <div className="aspect-[16/10] rounded-[2rem] overflow-hidden mb-8 relative">
-                    <img src={t.image} alt={t.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out" />
+                    <Photo src={t.image} alt={t.title} label={t.title} className="group-hover:scale-110 transition-transform duration-1000 ease-out" />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
                        <span className="text-white text-xs font-bold uppercase tracking-widest bg-white/20 backdrop-blur-md px-4 py-2 rounded-lg border border-white/20">Learn More</span>
                     </div>
@@ -234,15 +258,23 @@ export default function TreatmentsPage() {
                          <ChevronRight size={16} />
                       </div>
                     </div>
-                    <p className="text-slate-600 leading-relaxed font-light text-base line-clamp-3">{t.desc}</p>
+                    {/* The whole description shows: each is only 73–168
+                        characters, and line-clamp-3 used to cut about eight of
+                        them mid-word ("at ease durin…"). Cards already stretch
+                        to equal height (h-full + flex-1). */}
+                    <p className="text-slate-600 leading-relaxed font-light text-base">{t.desc}</p>
                   </div>
-                  {/* The whole card is the link; this is its visible button, so
-                      it reads as something to press and answers the hover with a
-                      fill and a moving arrow. */}
+                  {/* The whole card is the link; this is its visible footer
+                      action, so it reads as something to press. A 15px label and
+                      an always-visible arrow in a 40px tile (touch users never
+                      get the hover that used to reveal it), aligned to the card's
+                      text edge. */}
                   <div className="pt-6 mt-6 border-t border-slate-100 px-2">
-                    <span className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-100 text-teal-800 text-[11px] leading-snug uppercase tracking-[0.05em] font-bold transition-all duration-300 group-hover:bg-teal-700 group-hover:border-teal-700 group-hover:text-white group-hover:shadow-lg group-hover:shadow-teal-900/20">
-                      Read about this treatment
-                      <ArrowRight size={14} aria-hidden="true" className="shrink-0 transition-transform duration-300 group-hover:translate-x-1" />
+                    <span className="flex w-full items-center justify-between gap-3">
+                      <span className="text-[15px] font-semibold text-teal-800 group-hover:text-teal-900 transition-colors">Read about this treatment</span>
+                      <span className="w-10 h-10 shrink-0 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 flex items-center justify-center transition-all duration-300 group-hover:bg-teal-700 group-hover:border-teal-700 group-hover:text-white group-hover:shadow-lg group-hover:shadow-teal-900/20">
+                        <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -254,10 +286,9 @@ export default function TreatmentsPage() {
               layout
               key="help-card"
               className={cn('h-full', helpSpanMd, helpSpanLg)}
-              variants={{
-                hidden: { opacity: 0, y: 30 },
-                show: { opacity: 1, y: 0 }
-              }}
+              initial={CARD_HIDDEN}
+              whileInView={CARD_SHOWN}
+              viewport={CARD_VIEWPORT}
             >
               <div className="@container h-full">
                 <div className="relative h-full overflow-hidden rounded-[2.5rem] bg-slate-950 border border-white/10 p-7 sm:p-8 text-white flex flex-col justify-center gap-6 @min-[720px]:flex-row @min-[720px]:items-center @min-[720px]:justify-between">
@@ -296,18 +327,12 @@ export default function TreatmentsPage() {
           {filteredTreatments.length === 1 ? '1 treatment shown' : `${filteredTreatments.length} treatments shown`}
         </p>
         {filteredTreatments.length === 0 && (
-          <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="col-span-full text-center py-24 bg-white rounded-[3rem] border border-slate-100 text-slate-600 text-lg shadow-sm"
-          >
-            <div className="max-w-xs mx-auto space-y-4">
-              <div className="w-16 h-16 rounded-full bg-slate-50 flex items-center justify-center mx-auto text-slate-500">
-                <Search size={32} aria-hidden="true" />
-              </div>
-              <p>No treatments match your search criteria. Try a different keyword.</p>
-            </div>
-          </motion.div>
+          <EmptyState
+            icon={Search}
+            message="No treatments match that search."
+            onClear={clearFilters}
+            clearLabel="Show all treatments"
+          />
         )}
       </div>
 
@@ -498,7 +523,7 @@ export default function TreatmentsPage() {
                <Activity size={18} aria-hidden="true" /> Not sure where to start?
             </div>
             <h2 className="text-4xl sm:text-5xl md:text-7xl font-display font-medium tracking-tighter leading-tight">Not sure which one <br/><span className="text-teal-100">you need? Just ask.</span></h2>
-            <p className="text-lg sm:text-xl md:text-2xl font-light text-white leading-relaxed">
+            <p className="text-lg sm:text-xl md:text-2xl font-normal text-white leading-relaxed">
                Tell us what hurts and how long it has been going on. A practitioner will tell you
                whether we can help — and say so plainly if we cannot.
             </p>
@@ -528,7 +553,7 @@ export default function TreatmentsPage() {
           <p className="text-lg text-slate-700 font-light leading-relaxed">
             Fees depend on the treatment and the length of the appointment. Ring the clinic
             on{' '}
-            <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-medium hover:underline focus-visible:outline-teal-500">
+            <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-800 focus-visible:outline-teal-500">
               {CLINIC.telephone}
             </a>{' '}
             and we will tell you exactly what your appointment will cost before you book —

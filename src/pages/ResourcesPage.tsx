@@ -17,9 +17,11 @@ import {
   MessageSquare
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState, useEffect, useRef, type RefObject } from 'react';
+import { useState, useEffect, useRef, useCallback, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '../lib/utils';
+import { useScrollLock, useBackToClose } from '../components/ui/dialogControls';
 import { useToast } from '../components/ToastSystem';
 import { FAQS as CLINIC_FAQS, type FaqItem } from '../data/faq';
 import { GALLERY_IMAGES } from '../data/images';
@@ -106,7 +108,7 @@ function FAQItem({ question, answer }: { question: string, answer: string }) {
     <div className="border border-slate-100 rounded-[1.5rem] bg-white shadow-sm overflow-hidden mb-4 transition-all duration-300 hover:border-teal-100">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="focus-inset w-full text-left px-6 py-5 flex items-center justify-between focus-visible:outline-teal-500 rounded-[1.5rem]"
+        className="focus-inset w-full text-left px-6 py-5 flex items-center justify-between rounded-[1.5rem]"
         aria-expanded={isOpen}
       >
         <span className="font-semibold text-slate-900 pr-8">{question}</span>
@@ -140,16 +142,23 @@ export default function ResourcesPage() {
   const videoDialogRef = useRef<HTMLDivElement>(null);
   useDialogFocus(activeVideo !== null, videoDialogRef);
 
+  const closeVideo = useCallback(() => setActiveVideo(null), []);
+
+  // Lock the page behind the open video, and let the phone Back gesture close
+  // it rather than leaving the site.
+  useScrollLock(activeVideo !== null);
+  useBackToClose(activeVideo !== null, closeVideo);
+
   /* Clicking the backdrop only helps a pointer user; a keyboard user needs
      Escape to leave the video. */
   useEffect(() => {
     if (!activeVideo) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveVideo(null);
+      if (e.key === 'Escape') closeVideo();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeVideo]);
+  }, [activeVideo, closeVideo]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16">
@@ -398,15 +407,16 @@ export default function ResourcesPage() {
         </div>
       </div>
 
+      {typeof document !== 'undefined' && createPortal(
       <AnimatePresence>
         {activeVideo && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             ref={videoDialogRef}
             className="fixed inset-0 z-[var(--z-modal)] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-8"
-            onClick={() => setActiveVideo(null)}
+            onClick={() => closeVideo()}
             role="dialog"
             aria-modal="true"
             aria-label={activeVideo.title}
@@ -419,7 +429,7 @@ export default function ResourcesPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                onClick={() => setActiveVideo(null)}
+                onClick={() => closeVideo()}
                 aria-label="Close video"
                 className="absolute top-6 right-6 p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition"
               >
@@ -466,7 +476,9 @@ export default function ResourcesPage() {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body
+      )}
     </div>
   );
 }

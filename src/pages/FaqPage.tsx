@@ -5,6 +5,7 @@ import { FAQS, FaqItem } from '../data/faq';
 import { SpineMotif } from '../components/AnatomyMotif';
 import { BOOKING_URL } from '../constants';
 import { useAnalytics } from '../context/AnalyticsContext';
+import PrintButton from '../components/PrintButton';
 
 const CATEGORY_ORDER: FaqItem['category'][] = [
   'Getting started',
@@ -101,7 +102,7 @@ export default function FaqPage() {
                     if ((e.currentTarget as HTMLDetailsElement).open) trackClick(`FAQ: ${item.q}`);
                   }}
                 >
-                  <summary className="focus-inset cursor-pointer list-none px-7 py-6 flex items-start justify-between gap-6 font-bold text-slate-900 focus-visible:outline-teal-500 rounded-[1.75rem]">
+                  <summary className="focus-inset cursor-pointer list-none px-7 py-6 flex items-start justify-between gap-6 font-bold text-slate-900 rounded-[1.75rem]">
                     <h3 className="text-base md:text-lg leading-snug">{item.q}</h3>
                     <ChevronRight
                       size={20}
@@ -160,6 +161,10 @@ export default function FaqPage() {
           <ExternalLink size={14} className="opacity-70" aria-hidden="true" />
         </a>
       </section>
+
+      <div className="no-print flex justify-center">
+        <PrintButton onPrint={() => trackClick('FAQ: Print page')} />
+      </div>
     </motion.div>
   );
 }

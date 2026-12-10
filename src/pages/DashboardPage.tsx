@@ -904,14 +904,14 @@ export default function DashboardPage() {
               <span className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-teal-500/10 text-teal-300 font-bold text-[11px] uppercase tracking-widest border border-teal-500/20">
                 <Printer size={12} /> Print for your visit
               </span>
-              <h3 className="text-4xl md:text-5xl font-display font-bold leading-tight text-white mb-2 tracking-tighter">
+              <h3 className="text-4xl md:text-5xl font-display font-bold leading-tight text-white mb-2 tracking-tight [word-spacing:0.08em]">
                 A summary to bring to <br/>your appointment
               </h3>
               <p className="text-slate-300 leading-relaxed text-lg">
                 Puts your slider readings, your pain score, the exercises you ticked and your notes on one sheet you can print and bring with you. It stays on this device, and nothing is sent to the clinic.
               </p>
 
-              <div className="flex flex-wrap gap-6 text-sm text-slate-300 font-mono">
+              <div className="flex flex-wrap gap-6 text-sm text-slate-300">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={16} className="text-teal-400" aria-hidden="true" /> Stays on this device
                 </div>
@@ -948,7 +948,7 @@ export default function DashboardPage() {
                       <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                         <div>
                           <h4 ref={focusOnMount} tabIndex={-1} className="text-sm font-bold text-white tracking-tight uppercase">Summary for your appointment</h4>
-                          <p className="text-xs text-teal-300 font-mono mt-0.5">Made on {triageReport.date}</p>
+                          <p className="text-xs text-teal-300 mt-0.5 tabular-nums">Made on {triageReport.date}</p>
                         </div>
                         <CheckCircle2 className="text-teal-400" size={28} aria-hidden="true" />
                       </div>
@@ -961,7 +961,7 @@ export default function DashboardPage() {
                         * it is this page's own rough formula, not a reading,
                         * and does not belong on a sheet for a practitioner.
                         */}
-                      <div className="bg-slate-950/60 p-3 sm:p-4 rounded-2xl border border-slate-900 font-mono text-[11px] text-slate-300 space-y-3">
+                      <div className="bg-slate-950/60 p-3 sm:p-4 rounded-2xl border border-slate-900 text-[11px] text-slate-300 space-y-3">
                         <div className="text-xs text-slate-300 uppercase font-black">Your own notes — not a clinical record</div>
                         <div className="border-b border-dashed border-slate-700 pb-2">
                           <div className="flex justify-between gap-3">
@@ -977,15 +977,15 @@ export default function DashboardPage() {
                         <div className="space-y-1">
                           <div className="flex justify-between gap-3">
                             <span className="text-slate-400">LOOKING DOWN:</span>
-                            <span className="text-white">{romNeckFlexion}°</span>
+                            <span className="text-white tabular-nums">{romNeckFlexion}°</span>
                           </div>
                           <div className="flex justify-between gap-3">
                             <span className="text-slate-400">TURNING YOUR HEAD:</span>
-                            <span className="text-white">{romNeckRotation}°</span>
+                            <span className="text-white tabular-nums">{romNeckRotation}°</span>
                           </div>
                           <div className="flex justify-between gap-3">
                             <span className="text-slate-400">PAIN:</span>
-                            <span className="text-white">{painLevel} out of 10</span>
+                            <span className="text-white tabular-nums">{painLevel} out of 10</span>
                           </div>
                           <div className="flex justify-between gap-3">
                             <span className="text-slate-400">EXERCISES:</span>
@@ -1065,7 +1065,7 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            <div className="lg:col-span-7 bg-slate-900/40 border border-slate-900 rounded-3xl p-6 pt-10 relative flex flex-col justify-between font-mono text-[11px] leading-relaxed text-slate-400 overflow-hidden h-full min-h-[250px]">
+            <div className="lg:col-span-7 bg-slate-900/40 border border-slate-900 rounded-3xl p-6 pt-10 relative flex flex-col justify-between text-[11px] leading-relaxed text-slate-400 overflow-hidden h-full min-h-[250px]">
               <div className="absolute top-4 right-5 text-[11px] font-black tracking-widest text-slate-400">DRAFT</div>
               
               <div className="space-y-4 overflow-y-auto max-h-[280px] pr-2 scrollbar-thin">
@@ -1075,7 +1075,7 @@ export default function DashboardPage() {
                       <span className="font-bold text-teal-500">Draft ready. Check it before you share it.</span>
                       <span className="text-[11px] font-mono text-slate-500"></span>
                     </div>
-                    <pre className="whitespace-pre-wrap font-mono text-xs leading-5 text-slate-200 bg-slate-950 p-4 rounded-xl border border-slate-900/80">{soapNoteResult}</pre>
+                    <pre className="whitespace-pre-wrap font-sans text-sm leading-6 text-slate-200 bg-slate-950 p-4 rounded-xl border border-slate-900/80">{soapNoteResult}</pre>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center text-center py-12 space-y-3">
@@ -1248,9 +1248,10 @@ export default function DashboardPage() {
                       { title: 'Read the patient guides', type: 'Guides', dur: `${GALLERY_IMAGES.length} illustrated`, href: '/gallery', color: 'bg-blue-50 text-blue-700' },
                       { title: 'Questions before your visit', type: 'Answers', dur: 'Common ones', href: '/faq', color: 'bg-purple-50 text-purple-700' },
                   ].map((act, i) => (
-                      <a
+                      <Link
                           key={i}
-                          href={act.href}
+                          to={act.href}
+                          onClick={() => trackClick(`Where to go next: ${act.title}`)}
                           className="bg-white p-5 rounded-2xl border border-slate-100 flex items-center justify-between gap-4 group cursor-pointer hover:border-teal-200 hover:shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
                       >
                           <div className="flex items-center gap-4">
@@ -1261,7 +1262,7 @@ export default function DashboardPage() {
                              <span className="text-xs text-slate-600 font-medium whitespace-nowrap">{act.dur}</span>
                              <ChevronRight size={18} className="text-slate-400 group-hover:text-teal-700 group-hover:translate-x-1 transition-all" />
                           </div>
-                      </a>
+                      </Link>
                   ))}
               </div>
           </div>
@@ -1280,8 +1281,20 @@ export default function DashboardPage() {
       {triageReport && typeof document !== 'undefined' && createPortal(
         <div id="visit-summary-print" className="hidden">
           <style>{PRINT_CSS}</style>
-          <div className="vs-title">Notes for my appointment</div>
-          <p>{CLINIC.name}, {CLINIC.addressLine}</p>
+
+          {/* Letterhead. The emblem is inline SVG in a single ink so it prints
+              on any printer whether or not "background graphics" is ticked. */}
+          <div className="vs-header">
+            <div className="vs-brand">
+              <div className="vs-brand-name">{CLINIC.name}</div>
+              <div className="vs-title">Notes for my appointment</div>
+            </div>
+            <svg className="vs-emblem" viewBox="0 0 92 92" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="88" height="88" rx="26" fill="none" stroke="#000" strokeWidth="3" />
+              <text x="46" y="60" fontFamily="Georgia, 'Times New Roman', serif" fontSize="34" fontWeight="700" fill="#000" textAnchor="middle" letterSpacing="-1">CT6</text>
+            </svg>
+          </div>
+
           <p>Made on {triageReport.date} with the Recovery Tools page on the clinic's website. These are my own notes, not a clinical record.</p>
           <p className="vs-name">Name: <span className="vs-line" /></p>
 
@@ -1309,6 +1322,12 @@ export default function DashboardPage() {
               <pre>{soapNoteResult}</pre>
             </>
           )}
+
+          {/* Letterhead footer. Fixed, so it repeats at the foot of every
+              printed sheet. Details come from CLINIC, never typed here. */}
+          <div className="vs-footer">
+            {CLINIC.name} · {CLINIC.addressLine} · {CLINIC.telephone} · {CLINIC.website.replace(/^https?:\/\//, '')}
+          </div>
         </div>,
         document.body
       )}
@@ -1331,10 +1350,14 @@ const PRINT_CSS = `
   @page { margin: 15mm; }
   html, body { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
   body > :not(#visit-summary-print) { display: none !important; }
-  #visit-summary-print { display: block !important; color: #000 !important; background: #fff !important; font: 12pt/1.5 Arial, Helvetica, sans-serif !important; }
+  #visit-summary-print { display: block !important; color: #000 !important; background: #fff !important; font: 12pt/1.5 Arial, Helvetica, sans-serif !important; padding-bottom: 28pt; }
   #visit-summary-print * { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
-  #visit-summary-print .vs-title { font-size: 18pt; font-weight: bold; margin: 0 0 6pt; }
-  #visit-summary-print .vs-head { font-size: 13pt; font-weight: bold; margin: 14pt 0 4pt; padding-bottom: 2pt; border-bottom: 1px solid #000; }
+  #visit-summary-print .vs-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16pt; border-bottom: 2pt solid #000; padding-bottom: 8pt; margin-bottom: 12pt; }
+  #visit-summary-print .vs-brand-name { font-family: 'Outfit', Arial, Helvetica, sans-serif; font-size: 12pt; font-weight: 700; letter-spacing: 0.4pt; margin: 0; }
+  #visit-summary-print .vs-emblem { width: 52pt; height: 52pt; flex: none; }
+  #visit-summary-print .vs-title { font-family: 'Outfit', Arial, Helvetica, sans-serif; font-size: 20pt; font-weight: 700; margin: 2pt 0 0; }
+  #visit-summary-print .vs-head { font-family: 'Outfit', Arial, Helvetica, sans-serif; font-size: 13pt; font-weight: bold; margin: 14pt 0 4pt; padding-bottom: 2pt; border-bottom: 1px solid #000; }
+  #visit-summary-print .vs-footer { position: fixed; left: 0; right: 0; bottom: 0; border-top: 1pt solid #000; padding-top: 4pt; font-size: 9pt; line-height: 1.3; text-align: center; }
   #visit-summary-print p { margin: 0 0 4pt; }
   #visit-summary-print ul { margin: 0; padding-left: 18pt; list-style: disc; }
   #visit-summary-print li { margin: 0 0 2pt; }

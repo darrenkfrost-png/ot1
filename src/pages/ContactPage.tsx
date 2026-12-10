@@ -1,10 +1,11 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { Fragment, useState } from 'react';
-import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2, ChevronRight, ArrowRight, Clock, ShieldCheck, AlertTriangle, Calendar, ExternalLink } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2, ArrowRight, Clock, ShieldCheck, AlertTriangle, AlertCircle, ChevronDown, Calendar, ExternalLink, Smartphone } from 'lucide-react';
 import { useAnalytics } from '../context/AnalyticsContext';
 import { useToast } from '../components/ToastSystem';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { insideDefrost, defrostWebsite } from '../utils/defrost';
+import OpeningHours from '../components/OpeningHours';
 
 /*
  * An email address that may wrap after the @ but never inside a word. <wbr>
@@ -58,9 +59,11 @@ export default function ContactPage() {
    * raise the big amber "We could not send that message … Nothing has reached
    * us" box, which reads as the website being broken, while the real reason
    * sat in a toast in the corner that vanished after ten seconds. The problem
-   * is now named under the field itself, and focus goes there to fix it.
+   * is now named under each field itself, with the browser's own disappearing
+   * bubble turned off (noValidate), and focus goes to the first one to fix.
    */
-  const [fieldError, setFieldError] = useState<{ field: 'name' | 'email' | 'message'; text: string } | null>(null);
+  type FieldName = 'name' | 'email' | 'message';
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -68,6 +71,65 @@ export default function ContactPage() {
     subject: 'General Enquiry',
     message: ''
   });
+
+  // After a failed send or a success, move the page and the keyboard focus to
+  // the message that explains what happened — it can land off-screen otherwise.
+  const failRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (sendFailed && failRef.current) {
+      failRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      failRef.current.focus();
+    }
+  }, [sendFailed]);
+  useEffect(() => {
+    if (isSuccess && successRef.current) {
+      successRef.current.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      successRef.current.focus();
+    }
+  }, [isSuccess]);
+
+  const MESSAGE_MAX = 5000;
+  const messageLength = formData.message.length;
+
+  /* Shared field styling: a white fill with a 1.5px slate-500 edge (4.8:1, so
+     the box is visible per WCAG 1.4.11), a 52px minimum height, and 17px text
+     so iOS does not zoom in on focus. */
+  const FIELD =
+    'w-full min-h-[52px] px-5 py-3 bg-white border-[1.5px] border-slate-500 rounded-2xl text-[17px] text-slate-900 placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-700 outline-none transition-all scroll-mt-32 aria-invalid:border-red-700';
+  const LABEL = 'block ml-1 mb-1 text-[15px] font-semibold text-slate-800';
+
+  /*
+   * Save our number: a vCard built from CLINIC (not retyped), downloaded so an
+   * older patient can store the clinic in their phone with its correct name,
+   * address and web address rather than copying a number by hand. Works offline
+   * once the page has loaded.
+   */
+  const saveNumber = () => {
+    const a = CLINIC.address;
+    const web = CLINIC.website.startsWith('http') ? CLINIC.website : `https://${CLINIC.website}`;
+    const vcard = [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${CLINIC.name}`,
+      `ORG:${CLINIC.name}`,
+      `TEL;TYPE=WORK,VOICE:${CLINIC.telephoneLink}`,
+      `EMAIL;TYPE=WORK:${CLINIC.email}`,
+      `ADR;TYPE=WORK:;;${a.line1};${a.town};${a.county};${a.postcode};United Kingdom`,
+      `URL:${web}`,
+      'END:VCARD',
+    ].join('\r\n');
+    const blob = new Blob([vcard], { type: 'text/vcard' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'osteopathy-wellbeing-ct6.vcf';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    trackClick('Save our number (vCard)');
+  };
 
   /*
    * This used to wait two seconds and then announce "Message sent
@@ -86,23 +148,19 @@ export default function ContactPage() {
     setSendFailed(false);
     trackClick("Contact Form Submission Started");
 
-    // Client-side validation: point at the field, never at the delivery.
-    const invalid = (field: 'name' | 'email' | 'message', text: string) => {
-      setFieldError({ field, text });
+    // Client-side validation: collect every problem at once, point at the
+    // fields, and never blame the delivery for a typo.
+    const errs: Partial<Record<FieldName, string>> = {};
+    if (!formData.name.trim()) errs.name = 'Please enter your name.';
+    if (!isValidEmail(formData.email.trim())) errs.email = 'Please check your email address. It should look like name@example.co.uk.';
+    if (!formData.message.trim()) errs.message = 'Please write your message.';
+    setFieldErrors(errs);
+    const firstError = (['name', 'email', 'message'] as FieldName[]).find((f) => errs[f]);
+    if (firstError) {
       setIsSubmitting(false);
-      document.getElementById(`contact-${field}`)?.focus();
-    };
-    setFieldError(null);
-    if (!formData.name.trim()) {
-      invalid('name', 'Please enter your name.');
-      return;
-    }
-    if (!isValidEmail(formData.email.trim())) {
-      invalid('email', 'Please check your email address. It should look like name@example.co.uk.');
-      return;
-    }
-    if (!formData.message.trim()) {
-      invalid('message', 'Please write your message.');
+      const el = document.getElementById(`contact-${firstError}`);
+      el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el?.focus();
       return;
     }
 
@@ -131,13 +189,13 @@ export default function ContactPage() {
         showToast('Message sent. We will come back to you as soon as we can.', 'success');
         trackClick('Contact Form Submission Success');
       } else {
+        // No toast: the amber panel below carries the same message, announces
+        // itself (role="alert") and takes focus, so one notice, not two.
         setSendFailed(true);
-        showToast('That message could not be sent. Please use online booking or call the clinic.', 'error');
         trackClick(`Contact Form Submission Failed: ${result.error ?? response.status}`);
       }
     } catch {
       setSendFailed(true);
-      showToast('That message could not be sent. Please use online booking or call the clinic.', 'error');
       trackClick('Contact Form Submission Failed: network');
     } finally {
       setIsSubmitting(false);
@@ -171,19 +229,28 @@ export default function ContactPage() {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
-    if (fieldError?.field === e.target.name) setFieldError(null);
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+    setFieldErrors(prev => {
+      if (!(name in prev)) return prev;
+      const next = { ...prev };
+      delete next[name as FieldName];
+      return next;
+    });
   };
 
+  const errorCount = Object.keys(fieldErrors).length;
+
   /** Wires a field to its error message, if it has one. */
-  const errorProps = (field: 'name' | 'email' | 'message') =>
-    fieldError?.field === field
+  const errorProps = (field: FieldName) =>
+    fieldErrors[field]
       ? { 'aria-invalid': true as const, 'aria-describedby': `contact-${field}-error` }
       : {};
-  const errorText = (field: 'name' | 'email' | 'message') =>
-    fieldError?.field === field ? (
-      <p id={`contact-${field}-error`} className="ml-1 text-sm font-semibold text-red-700">
-        {fieldError.text}
+  const errorText = (field: FieldName) =>
+    fieldErrors[field] ? (
+      <p id={`contact-${field}-error`} role="alert" className="flex items-center gap-1.5 ml-1 text-sm font-semibold text-red-700">
+        <AlertCircle size={16} aria-hidden="true" className="shrink-0" />
+        {fieldErrors[field]}
       </p>
     ) : null;
 
@@ -230,7 +297,16 @@ export default function ContactPage() {
               <a href={`tel:${CLINIC.telephoneLink}`} className="text-xl font-bold text-slate-900 hover:text-teal-700 transition-colors block">
                 {CLINIC.telephone}
               </a>
-              <p className="text-xs text-slate-600 font-medium"><OpeningLine /></p>
+              <OpeningHours className="text-sm pt-1" />
+              {/* Save the clinic to a phone's contacts, with its correct name
+                  and address, rather than copying the number by hand. */}
+              <button
+                type="button"
+                onClick={saveNumber}
+                className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-teal-700 px-4 py-2 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-700 hover:text-white focus-visible:outline-teal-500"
+              >
+                <Smartphone size={16} aria-hidden="true" /> Save our number
+              </button>
             </div>
           </div>
 
@@ -293,7 +369,7 @@ export default function ContactPage() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                className="bg-white rounded-[2.5rem] md:rounded-[4rem] p-6 sm:p-10 border border-slate-100 shadow-premium"
+                className="bg-white rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-8 md:p-14 border border-slate-100 shadow-premium"
               >
                 {inDefrost && (
                   <div className="mb-8 rounded-[1.5rem] border border-teal-200 bg-teal-50 p-6 space-y-3">
@@ -325,93 +401,125 @@ export default function ContactPage() {
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-8">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <label htmlFor="contact-name" className="text-xs font-black text-slate-600 uppercase tracking-widest ml-1 block">Full Name</label>
+                {/* noValidate: turn off the browser's own disappearing bubble
+                    so the clinic's own written messages (below each field) are
+                    what the visitor sees, and they stay put. */}
+                <form onSubmit={handleSubmit} noValidate className="space-y-7">
+                  {errorCount > 1 && (
+                    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">
+                      <AlertCircle size={20} aria-hidden="true" className="shrink-0 mt-0.5" />
+                      <p className="text-sm font-semibold">Please fix {errorCount} things below, then send again.</p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="min-w-0 space-y-2">
+                      <label htmlFor="contact-name" className={LABEL}>Full name <span className="font-normal text-slate-600">(required)</span></label>
                       <input
                         required
+                        aria-required="true"
                         id="contact-name"
                         autoComplete="name"
                         type="text"
                         name="name"
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder="John Doe"
+                        placeholder="e.g. Jane Smith"
                         {...errorProps('name')}
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium aria-invalid:border-red-700"
+                        className={FIELD}
                       />
                       {errorText('name')}
                     </div>
-                    <div className="space-y-3">
-                      <label htmlFor="contact-email" className="text-xs font-black text-slate-600 uppercase tracking-widest ml-1 block">Email Address</label>
+                    <div className="min-w-0 space-y-2">
+                      <label htmlFor="contact-email" className={LABEL}>Email address <span className="font-normal text-slate-600">(required)</span></label>
                       <input
                         required
+                        aria-required="true"
                         id="contact-email"
                         autoComplete="email"
                         type="email"
+                        inputMode="email"
                         name="email"
                         value={formData.email}
                         onChange={handleChange}
-                        placeholder="john@example.com"
+                        placeholder="e.g. jane@example.co.uk"
                         {...errorProps('email')}
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium aria-invalid:border-red-700"
+                        className={FIELD}
                       />
                       {errorText('email')}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-3">
-                      <label htmlFor="contact-phone" className="text-xs font-black text-slate-600 uppercase tracking-widest ml-1 block">Phone Number</label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="min-w-0 space-y-2">
+                      <label htmlFor="contact-phone" className={LABEL}>Phone number <span className="font-normal text-slate-600">(optional)</span></label>
                       <input
                         id="contact-phone"
                         autoComplete="tel"
                         type="tel"
+                        inputMode="tel"
                         name="phone"
                         value={formData.phone}
                         onChange={handleChange}
-                        placeholder="+44 7000 000000"
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium"
+                        placeholder="e.g. 07700 900000"
+                        className={FIELD}
                       />
                     </div>
-                    <div className="space-y-3">
-                      <label htmlFor="contact-subject" className="text-xs font-black text-slate-600 uppercase tracking-widest ml-1 block">Subject</label>
-                      <select
-                        id="contact-subject"
-                        name="subject"
-                        value={formData.subject}
-                        onChange={handleChange}
-                        className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium appearance-none"
-                      >
-                        <option>General Enquiry</option>
-                        <option>Booking Request</option>
-                        <option>Treatment Information</option>
-                        <option>Feedback</option>
-                      </select>
+                    <div className="min-w-0 space-y-2">
+                      <label htmlFor="contact-subject" className={LABEL}>Subject</label>
+                      {/* appearance-none hides the native arrow, so a drawn one
+                          is added back — otherwise the choice looks like typed
+                          text, not a menu. */}
+                      <div className="relative">
+                        <select
+                          id="contact-subject"
+                          name="subject"
+                          value={formData.subject}
+                          onChange={handleChange}
+                          className={`${FIELD} appearance-none pr-12 cursor-pointer`}
+                        >
+                          <option>General Enquiry</option>
+                          <option>Booking Request</option>
+                          <option>Treatment Information</option>
+                          <option>Feedback</option>
+                        </select>
+                        <ChevronDown size={20} aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-600" />
+                      </div>
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <label htmlFor="contact-message" className="text-xs font-black text-slate-600 uppercase tracking-widest ml-1 block">Message</label>
+                  <div className="min-w-0 space-y-2">
+                    <label htmlFor="contact-message" className={LABEL}>Message <span className="font-normal text-slate-600">(required)</span></label>
                     <textarea
                       required
+                      aria-required="true"
                       id="contact-message"
                       name="message"
-                      rows={6}
+                      maxLength={MESSAGE_MAX}
                       value={formData.message}
                       onChange={handleChange}
                       placeholder="How can we help you today?"
+                      aria-describedby={messageLength > 4000 ? 'contact-message-counter' : undefined}
                       {...errorProps('message')}
-                      className="w-full px-6 py-4 bg-slate-50 border border-slate-100 rounded-2xl placeholder:text-slate-500 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-medium resize-none aria-invalid:border-red-700"
+                      className={`${FIELD} min-h-[10rem] py-3 resize-y`}
                     />
+                    {/* The server keeps the first 5,000 characters; the counter
+                        appears before anyone nears that, so nothing is dropped
+                        without warning. */}
+                    {messageLength > 4000 && (
+                      <p id="contact-message-counter" className="ml-1 text-sm font-medium text-slate-600" aria-live="polite">
+                        {messageLength.toLocaleString('en-GB')} / {MESSAGE_MAX.toLocaleString('en-GB')} characters
+                      </p>
+                    )}
                     {errorText('message')}
                   </div>
 
                   {sendFailed && (
                     <div
+                      ref={failRef}
                       role="alert"
-                      className="rounded-[1.5rem] border border-amber-200 bg-amber-50 p-6 flex gap-4"
+                      tabIndex={-1}
+                      className="rounded-[1.5rem] border border-amber-200 bg-amber-50 p-6 flex gap-4 scroll-mt-32 focus:outline-none"
                     >
                       <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={20} aria-hidden="true" />
                       <div className="space-y-3">
@@ -422,11 +530,12 @@ export default function ContactPage() {
                           Nothing has reached us, so please do not wait for a reply to this. Booking
                           online works and reaches the clinic directly — or call us if it is urgent.
                         </p>
-                        {/* First, because it carries their words with it. */}
+                        {/* First, because it carries their words with it. Full
+                            width on a phone so it is an easy target. */}
                         <a
                           href={rescueMailto()}
                           onClick={() => trackClick('Contact Failure: Rescued By Email')}
-                          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors focus-visible:outline-teal-500"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors focus-visible:outline-teal-500"
                         >
                           <Mail size={16} aria-hidden="true" /> Send this by email instead
                         </a>
@@ -438,7 +547,7 @@ export default function ContactPage() {
                           href={BOOKING_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-900 text-white text-sm font-bold hover:bg-amber-800 transition-colors focus-visible:outline-amber-700"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-900 text-white text-sm font-bold hover:bg-amber-800 transition-colors focus-visible:outline-amber-700"
                           aria-label="Book online instead — opens our booking system in a new tab"
                         >
                           <Calendar size={16} /> Book online instead
@@ -451,12 +560,13 @@ export default function ContactPage() {
                   <div className="pt-4">
                     <button
                       disabled={isSubmitting}
+                      aria-busy={isSubmitting}
                       className="w-full py-6 bg-teal-700 hover:bg-teal-800 text-white rounded-3xl font-bold text-xl transition-all shadow-xl shadow-teal-600/20 active:scale-[0.98] flex items-center justify-center gap-3 disabled:opacity-50 disabled:grayscale group"
                     >
                       {isSubmitting ? (
                         <>
                           <div className="w-6 h-6 border-4 border-white/30 border-t-white rounded-full animate-spin" />
-                          Processing...
+                          Sending...
                         </>
                       ) : (
                         <>
@@ -481,11 +591,14 @@ export default function ContactPage() {
                 </form>
               </motion.div>
             ) : (
-              <motion.div 
+              <motion.div
                 key="success"
+                ref={successRef}
+                role="status"
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="h-full bg-teal-700 rounded-[2.5rem] md:rounded-[4rem] p-8 sm:p-12 md:p-16 text-center flex flex-col items-center justify-center text-white space-y-8"
+                className="h-full bg-teal-700 rounded-[2.5rem] md:rounded-[4rem] p-8 sm:p-12 md:p-16 text-center flex flex-col items-center justify-center text-white space-y-8 scroll-mt-32 focus:outline-none"
               >
                 <div className="w-32 h-32 rounded-[3rem] bg-white/20 flex items-center justify-center mb-4">
                    <CheckCircle2 size={64} className="text-white" />

@@ -23,7 +23,13 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
+  /* Shown until the first frame plays, so a slow connection sees "the film is
+     coming" instead of a silent dark screen. */
+  const [starting, setStarting] = useState(true);
   const finished = useRef(false);
+  /* Turns true the moment a frame actually plays. Before that, a film that has
+     not started gets a short six-second allowance, not the full twenty. */
+  const played = useRef(false);
 
   /* Like the door, the film puts the site behind it to sleep while it plays,
      so Tab and a screen reader stay with the film's own two buttons. The site
@@ -102,6 +108,10 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
     const tick = setInterval(() => {
       if (document.hidden) return;
       visibleMs += 500;
+      // A film that has not put up a single frame after six on-screen seconds is
+      // not coming on this connection — open the door rather than make a patient
+      // wait. The full allowance stays for a stall AFTER playback has begun.
+      if (!played.current && visibleMs >= 6000) finish();
       if (visibleMs >= 20000) finish();
     }, 500);
     return () => clearInterval(tick);
@@ -137,6 +147,18 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
       aria-label="Introduction film"
       data-keep-live=""
     >
+      {/* The still frame, asked for at high priority so it paints at once on a
+          slow phone instead of a flat dark screen while the 3.4MB film arrives.
+          It sits behind the film and is covered the moment the first frame plays. */}
+      <img
+        src="/video/intro.jpg"
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+
       <video
         ref={videoRef}
         src="/video/intro.mp4"
@@ -145,13 +167,17 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
         muted={muted}
         playsInline
         preload="auto"
+        onPlaying={() => {
+          played.current = true;
+          setStarting(false);
+        }}
         onEnded={finish}
         onError={finish}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (v.duration) setProgress((v.currentTime / v.duration) * 100);
         }}
-        className="w-full h-full object-cover"
+        className="relative w-full h-full object-cover"
       />
 
       {/* Edge vignette so the controls stay readable over bright frames */}
@@ -163,6 +189,20 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
           style={{ width: `${progress}%` }}
         />
       </div>
+
+      {/* While nothing has played yet, a quiet word that the film is on its way.
+          A solid dark panel keeps the white text well clear of 4.5:1 over any
+          frame; it clears the instant the first frame plays. */}
+      {starting && (
+        <div
+          role="status"
+          className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none px-6"
+        >
+          <span className="px-5 py-2.5 rounded-full bg-slate-950/80 border border-white/15 text-white text-[11px] font-black uppercase tracking-[0.3em] backdrop-blur-sm">
+            Starting the film
+          </span>
+        </div>
+      )}
 
       <div className="absolute bottom-8 right-6 sm:right-10 flex items-center gap-3">
         <button

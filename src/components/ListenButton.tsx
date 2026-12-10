@@ -141,7 +141,7 @@ export default function ListenButton() {
   return (
     <div
       data-listen-chip
-      className="fixed z-[9000] flex items-center gap-2"
+      className="no-print fixed z-[9000] flex items-center gap-2"
       /*
        * The RIGHT edge sits at the anchor point, not the centre: the first-run
        * hint bubble widens this container leftward, and centring it pushed the

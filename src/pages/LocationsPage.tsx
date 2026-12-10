@@ -4,6 +4,8 @@ import { Globe, Navigation, Shield, MapPin, Clock, Phone, Mail, ChevronRight } f
 import { BOOKING_URL, CLINIC } from '../constants';
 import { REVIEWS_SOURCE } from '../data/reviews';
 import { useAnalytics } from '../context/AnalyticsContext';
+import OpeningHours from '../components/OpeningHours';
+import PrintButton from '../components/PrintButton';
 
 /*
  * One clinic, because there is one clinic.
@@ -127,14 +129,7 @@ export default function LocationsPage() {
                   <div className="w-8 h-8 shrink-0 rounded-lg bg-slate-50 flex items-center justify-center text-teal-700">
                     <Clock size={16} aria-hidden="true" />
                   </div>
-                  <dl className="flex-1 max-w-xs space-y-1 pt-1">
-                    {loc.hours.map((slot) => (
-                      <div key={slot.days} className="flex justify-between gap-4">
-                        <dt className="font-medium text-slate-900">{slot.days}</dt>
-                        <dd>{slot.hours}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <OpeningHours className="flex-1 max-w-xs pt-1" />
                 </div>
                 <div className="flex items-center gap-3 text-slate-600 text-sm">
                   <div className="w-8 h-8 shrink-0 rounded-lg bg-slate-50 flex items-center justify-center text-teal-700">
@@ -260,6 +255,10 @@ export default function LocationsPage() {
            </div>
         </div>
         <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-48 -mt-48 transition-transform group-hover:scale-150 duration-1000"></div>
+      </div>
+
+      <div className="no-print flex justify-center">
+        <PrintButton onPrint={() => trackClick('Locations: Print page')} />
       </div>
     </motion.div>
   );
