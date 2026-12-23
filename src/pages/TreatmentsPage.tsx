@@ -387,7 +387,7 @@ export default function TreatmentsPage() {
           squeezed: at p-24 + gap-24 each column was ~400px, the heading broke
           into three lines and the two buttons wrapped their own labels inside
           narrow boxes. */}
-      <section className="hero-sea p-7 sm:p-12 lg:p-16 rounded-[2rem] md:rounded-[3rem] text-white relative overflow-hidden">
+      <section className="sea-quiet p-7 sm:p-12 lg:p-16 rounded-[2rem] md:rounded-[3rem] text-white relative overflow-hidden">
         <div className="relative z-10 grid grid-cols-1 min-[1360px]:grid-cols-[1.1fr_0.9fr] gap-12 min-[1360px]:gap-16 items-center">
           <div className="space-y-10">
             <div className="space-y-6">

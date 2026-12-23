@@ -2,7 +2,7 @@ import { useSettings } from '../context/SettingsContext'; // clinical settings H
 import { Settings as SettingsIcon, X, SlidersHorizontal, Image as ImageIcon, Volume2, Eye, Brain, Moon, Sun, Smartphone, Zap, Bell, Target, Palette, Layout, Ghost, ZapOff, CheckCircle2, Activity, RefreshCw, Radio, Server, ShieldCheck, Terminal, HardDrive, Cpu } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useState, useEffect, useRef } from 'react';
-import { GALLERY_IMAGES } from '../data/images';
+import { GALLERY_IMAGES, smallImage } from '../data/images';
 import { VIDEO_WALLPAPERS } from '../data/videoWallpapers';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAnalytics } from '../context/AnalyticsContext';
@@ -270,7 +270,7 @@ export default function SettingsPanel() {
                className="relative w-full max-w-5xl max-h-[90vh] glass-premium rounded-[2.5rem] shadow-2xl flex flex-col md:flex-row overflow-hidden border border-white/60 holographic-border outline-none"
             >
                {/* Sidebar Tabs */}
-               <div className="w-full md:w-72 bg-white/40 backdrop-blur-3xl border-b md:border-b-0 md:border-r border-white/40 p-8 flex flex-row md:flex-col gap-3 overflow-x-auto md:overflow-y-auto shrink-0 hide-scrollbar z-10">
+               <div className="w-full md:w-72 bg-white/40 backdrop-blur-3xl border-b md:border-b-0 md:border-r border-white/40 p-3 md:p-8 grid grid-cols-4 md:flex md:flex-col gap-1.5 md:gap-3 md:overflow-y-auto shrink-0 hide-scrollbar z-10">
                   <div className="hidden md:flex items-center gap-4 mb-8 px-2">
                      <div className="p-3 bg-slate-950 text-teal-400 rounded-2xl shadow-lg ring-4 ring-teal-500/5"><SlidersHorizontal size={20} /></div>
                      <div className="flex flex-col">
@@ -279,18 +279,18 @@ export default function SettingsPanel() {
                      </div>
                   </div>
                   
-                  <TabButton active={activeTab === 'theme'} onClick={() => setActiveTab('theme')} icon={<ImageIcon size={18} />} label="Canvas & Art" />
-                  <TabButton active={activeTab === 'visuals'} onClick={() => setActiveTab('visuals')} icon={<Eye size={18} />} label="Visual Engine" />
-                  <TabButton active={activeTab === 'accessibility'} onClick={() => setActiveTab('accessibility')} icon={<Volume2 size={18} />} label="Accessibility" />
-                  <TabButton active={activeTab === 'diagnostics'} onClick={() => setActiveTab('diagnostics')} icon={<Activity size={18} />} label="Diagnostics" />
+                  <TabButton active={activeTab === 'theme'} onClick={() => setActiveTab('theme')} icon={<ImageIcon size={18} />} label="Background" />
+                  <TabButton active={activeTab === 'visuals'} onClick={() => setActiveTab('visuals')} icon={<Eye size={18} />} label="Look" />
+                  <TabButton active={activeTab === 'accessibility'} onClick={() => setActiveTab('accessibility')} icon={<Volume2 size={18} />} label="Easier to use" />
+                  <TabButton active={activeTab === 'diagnostics'} onClick={() => setActiveTab('diagnostics')} icon={<Activity size={18} />} label="Check" />
                </div>
 
                {/* Content Area */}
-               <div className="flex-1 p-8 md:p-12 overflow-y-auto bg-white/60 backdrop-blur-2xl custom-scrollbar relative z-10">
+               <div className="flex-1 p-5 sm:p-8 md:p-12 overflow-y-auto bg-white/60 backdrop-blur-2xl custom-scrollbar relative z-10">
                   <button
                      onClick={() => setIsOpen(false)}
                      aria-label="Close settings"
-                     className="absolute top-8 right-8 p-3 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all active:scale-90"
+                     className="absolute top-3 right-3 md:top-8 md:right-8 p-3 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all active:scale-90"
                   >
                      <X size={24} />
                   </button>
@@ -299,7 +299,7 @@ export default function SettingsPanel() {
                      {activeTab === 'theme' && (
                         <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
-                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Theme & Canvas Layer</h2>
+                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Background</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Choose what sits behind the pages: a film, an animated pattern, a picture, or nothing.</p>
                            </div>
 
@@ -387,7 +387,7 @@ export default function SettingsPanel() {
                                           aria-pressed={settings.staticWallpaper === img}
                                           className={cn("w-full aspect-square rounded-[2rem] overflow-hidden border-4 transition-all shadow-lg", settings.staticWallpaper === img ? "border-teal-500 scale-95 shadow-teal-500/20" : "border-white hover:border-slate-100")}
                                        >
-                                          <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                                          <img src={smallImage(img)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                                        </button>
                                     ))}
                                  </div>
@@ -451,7 +451,7 @@ export default function SettingsPanel() {
                      {activeTab === 'visuals' && (
                         <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
-                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Visual Engine Controls</h2>
+                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Look and movement</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Choose how busy and colourful the site looks.</p>
                            </div>
 
@@ -586,7 +586,7 @@ export default function SettingsPanel() {
                      {activeTab === 'accessibility' && (
                         <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
-                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Accessibility & Inclusivity</h2>
+                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Easier to use</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Adjust text, colour and motion to suit how you see and read.</p>
                            </div>
 
@@ -730,7 +730,7 @@ export default function SettingsPanel() {
                      {activeTab === 'diagnostics' && (
                         <div className="space-y-12 pb-10 tab-enter">
                            <div className="space-y-3">
-                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Diagnostics</h2>
+                             <h2 className="text-3xl font-display font-medium text-slate-900 tracking-tight">Check this device</h2>
                              <p className="text-slate-600 font-light text-base leading-relaxed">Checks what this browser can do with the site: saving your settings, reading aloud, and whether the contact form's server answers and says sending is set up.</p>
                            </div>
                            {/* Which build is actually in front of you. The 30-second
@@ -934,14 +934,12 @@ function TabButton({ active, onClick, icon, label }: { active: boolean, onClick:
          onClick={onClick}
          aria-pressed={active}
          className={cn(
-            "flex items-center gap-4 px-5 py-4 rounded-2xl text-sm font-bold transition-all w-fit md:w-full shrink-0",
+            "flex flex-col md:flex-row items-center gap-1.5 md:gap-4 px-1 py-2.5 md:px-5 md:py-4 rounded-2xl text-[0.8125rem] md:text-base text-center md:text-left leading-tight font-bold transition-all w-full min-w-0 md:shrink-0",
             active ? "bg-white text-slate-950 shadow-premium ring-4 ring-slate-100" : "text-slate-600 hover:bg-slate-100/50 hover:text-slate-900"
          )}
       >
          <span className={cn("shrink-0 p-2 rounded-xl transition-all", active ? "bg-teal-500 text-white shadow-lg shadow-teal-500/20" : "bg-slate-200 text-slate-600")}>{icon}</span>
-         {/* On phones the words are hidden to save room, but kept for screen
-             readers - display:none left four nameless buttons. */}
-         <span className="sr-only md:not-sr-only tracking-tight">{label}</span>
+         <span className="tracking-tight">{label}</span>
       </button>
    )
 }

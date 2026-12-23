@@ -1,87 +1,17 @@
 import PageTop from '../components/PageTop';
-import { GALLERY_IMAGES } from '../data/images';
+import { GALLERY_IMAGES, smallImage } from '../data/images';
+import { GUIDE_PLACES, GUIDE_TOPICS } from '../data/guideTopics';
 import { VIDEOS } from '../data/resources';
 import { motion, AnimatePresence } from 'motion/react';
 import { useMemo, useState, useCallback, useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, Download, Home, Play, Sparkles, Maximize2, RotateCw } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useToast } from '../components/ToastSystem';
 import { useAnalytics } from '../context/AnalyticsContext';
 import { CLINIC } from '../data/clinic';
 import { useScrollLock, useBackToClose } from '../components/ui/dialogControls';
-
-/*
- * WHAT EACH GUIDE IS ABOUT, IN WORDS.
- *
- * The guides are pictures of text. A screen reader used to announce them as
- * "Open patient guide 1 of 42, Open patient guide 2 of 42…", so a blind or
- * partially sighted patient had no way to tell the sciatica guides from the
- * headache ones. Each subject below was read off the guide itself by looking
- * at it — its real subject, not its printed headline, because several print
- * production labels ("Headline:", "Hero Illustration") that must never become
- * a control's name. A guide restored later without a line here falls back to
- * its number, so nothing breaks; add its subject when it comes back.
- *
- * These name the subject only. A text version of what each guide SAYS needs
- * the clinic to approve the medical wording first.
- */
-const GUIDE_TOPICS: Record<string, string> = {
-  '/images/gallery-02.webp': 'Sciatica: three common causes',
-  '/images/gallery-03.webp': 'Understanding sciatica',
-  '/images/gallery-05.webp': 'The path of the sciatic nerve',
-  '/images/gallery-06.webp': 'The sciatic nerve through the hip and leg',
-  '/images/gallery-07.webp': 'Sciatica: its three main causes and how each is treated',
-  '/images/gallery-08.webp': 'How a compressed spine irritates the sciatic nerve',
-  '/images/gallery-09.webp': 'Sciatica: warning signs and self-help',
-  '/images/gallery-11.webp': 'Sciatica: its three main causes, in a table',
-  '/images/gallery-13.webp': 'Neck-related headaches, tennis elbow and heel pain',
-  '/images/gallery-14.webp': 'Headaches that start in the neck',
-  '/images/gallery-15.webp': 'Plantar fasciitis: heel and arch pain',
-  '/images/gallery-16.webp': "Tennis elbow and golfer's elbow",
-  '/images/gallery-17.webp': 'Headaches that start in the neck',
-  '/images/gallery-18.webp': 'Arch and heel pain',
-  '/images/gallery-19.webp': 'Headaches that start in the neck',
-  '/images/gallery-22.webp': 'Head posture and neck-related headaches',
-  '/images/gallery-24.webp': 'Knee pain: easing pressure on the joint',
-  '/images/gallery-25.webp': 'Knee pain: easing pressure on the joint',
-  '/images/gallery-26.webp': 'Knee pain: easing pressure on the joint',
-  '/images/gallery-28.webp': 'Sports massage for active people',
-  '/images/gallery-29.webp': 'Hip, pelvic and back changes in pregnancy',
-  '/images/gallery-31.webp': 'Jaw pain (TMJ)',
-  '/images/gallery-33.webp': 'Rib pain and breathing',
-  '/images/gallery-35.webp': 'Ankle sprains and balance',
-  '/images/gallery-37.webp': 'Knee pain in growing young athletes',
-  '/images/gallery-38.webp': 'Long-lasting pain and a sensitive nervous system',
-  '/images/gallery-40.webp': 'Long-lasting pain and a sensitive nervous system',
-  '/images/gallery-41.webp': 'Wear and tear in the hip (osteoarthritis)',
-  '/images/gallery-42.webp': 'How your treatment is chosen with you',
-  '/images/gallery-44.webp': 'Neck strain from screens and desk work',
-  '/images/gallery-45.webp': 'Sitting well: the pelvis at a desk',
-  '/images/gallery-46.webp': 'Neck strain from screens and desk work',
-  '/images/gallery-47.webp': 'Massage for muscle tension from stress',
-  '/images/gallery-49.webp': 'Sleeping positions and a pillow between the knees',
-  '/images/gallery-50.webp': "The clinic's approach to recovery",
-  '/images/gallery-51.webp': 'Spinal stenosis: a narrowed spinal canal',
-  '/images/gallery-52.webp': 'Piriformis syndrome: a hip muscle and the sciatic nerve',
-  '/images/gallery-53.webp': 'A slipped (herniated) disc',
-  '/images/gallery-54.webp': 'Sciatica: how lying, sitting and standing change it',
-  '/images/gallery-55.webp': 'Sciatica: the different kinds of symptoms',
-  '/images/gallery-56.webp': 'The sciatic nerve, the largest nerve in the body',
-  '/images/gallery-57.webp': 'Sciatica: similar symptoms, different causes',
-};
-
-const GUIDE_PLACES = [
-  { label: 'Back and sciatica', words: /sciati|spine|spinal|disc\b|\bback\b/i },
-  { label: 'Neck and headaches', words: /neck|headache/i },
-  { label: 'Hip and knee', words: /\bhip\b|knee|pelvi/i },
-  { label: 'Foot and ankle', words: /heel|arch|ankle|plantar/i },
-  { label: 'Arm, jaw and ribs', words: /elbow|jaw|\brib\b/i },
-  { label: 'Long-lasting pain', words: /long-lasting/i },
-  { label: 'Everyday life', words: /desk|sleep|sitting|pregnancy|stress|active people|athletes/i },
-  { label: 'Your treatment', words: /treatment is chosen|approach|massage/i },
-].filter(({ words }) => GALLERY_IMAGES.some((src) => words.test(GUIDE_TOPICS[src] ?? '')));
 
 const guideTopic = (src: string, index: number) =>
   GUIDE_TOPICS[src] ?? `Patient guide ${index + 1}`;
@@ -277,7 +207,13 @@ export default function GalleryPage() {
    * words above, read off the guides themselves), a guide can sit under two of
    * them, and a button is only offered when a guide stands behind it.
    */
+  const [params] = useSearchParams();
+  const asked = params.get('part');
   const [place, setPlace] = useState('All guides');
+  // The search box can send someone straight to one part of the body.
+  useEffect(() => {
+    if (asked && GUIDE_PLACES.some((g) => g.label === asked)) setPlace(asked);
+  }, [asked]);
   const filteredImages = useMemo(() => {
     const words = GUIDE_PLACES.find((g) => g.label === place)?.words;
     return words ? GALLERY_IMAGES.filter((src) => words.test(GUIDE_TOPICS[src] ?? '')) : GALLERY_IMAGES;
@@ -430,7 +366,7 @@ export default function GalleryPage() {
                 }
               }}
             >
-              <img src={src} alt="" loading="lazy" decoding="async" width={788} height={1400} className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-700" />
+              <img src={smallImage(src)} srcSet={`${smallImage(src)} 480w, ${src} 788w`} sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 45vw" alt="" loading="lazy" decoding="async" width={788} height={1400} className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-700" />
               <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/30 transition-all duration-500 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all transform scale-50 group-hover:scale-100 flex items-center justify-center text-white">
                   <Maximize2 size={20} />

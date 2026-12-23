@@ -1,7 +1,7 @@
 import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'motion/react';
 import { useState, useEffect, useRef, type RefObject } from 'react';
 import { Sparkles, ArrowRight } from 'lucide-react';
-import { GALLERY_IMAGES } from '../data/images';
+import { GALLERY_IMAGES, smallImage } from '../data/images';
 import { CLINIC } from '../data/clinic';
 import { useSettings } from '../context/SettingsContext';
 import Logo from './Logo';
@@ -246,7 +246,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
   // 'wall' shows far more of the library at once, so it draws on more of it —
   // but with smaller tiles it needs fewer repeats to fill a column, and every
   // repeat is another element for a phone to lay out.
-  const cascadingImages = GALLERY_IMAGES.slice(0, mode === 'wall' ? 18 : 12);
+  const cascadingImages = GALLERY_IMAGES.slice(0, mode === 'wall' ? 18 : 12).map(smallImage);
   const loopCopies = mode === 'wall' ? 2 : 3;
   const tiles = Array.from({ length: loopCopies }, () => cascadingImages).flat();
   // Only the first screenful needs to be present immediately; the rest of the

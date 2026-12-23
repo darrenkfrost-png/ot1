@@ -72,7 +72,7 @@ export class ErrorBoundary extends Component<Props, State> {
             */}
             <div className="flex items-center gap-3 mb-5 relative">
               <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" className="shrink-0">
-                <circle cx="22" cy="22" r="21" fill="#0f172a" stroke="#14b8a6" strokeWidth="1.5" />
+                <circle cx="22" cy="22" r="21" fill="#06303a" stroke="#14b8a6" strokeWidth="1.5" />
                 <circle cx="22" cy="22" r="15" fill="none" stroke="#2dd4bf" strokeWidth="1" opacity="0.5" />
                 {/* A small vertical "spine" of beads, echoing the site's motif. */}
                 <g fill="#2dd4bf">
@@ -91,14 +91,14 @@ export class ErrorBoundary extends Component<Props, State> {
                 This page didn&apos;t load
               </h1>
             </div>
-            <p className="text-slate-300 text-sm mb-6 leading-relaxed">
+            <p className="text-slate-100 text-base mb-6 leading-relaxed">
               Something went wrong at our end, not yours. Reloading usually fixes it.
               If it keeps happening, please call the clinic and we will book you in
               over the phone.
             </p>
 
             {/* Address and opening hours, read from the one clinic record. */}
-            <div className="space-y-3 mb-6 text-sm text-slate-300">
+            <div className="space-y-3 mb-6 text-base text-slate-100">
               <div className="flex gap-3">
                 <MapPin size={18} className="shrink-0 mt-0.5 text-teal-400" />
                 <address className="not-italic leading-relaxed">
@@ -111,7 +111,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <dl className="leading-relaxed space-y-0.5">
                   {CLINIC.openingHours.map((slot) => (
                     <div key={slot.days} className="flex gap-3 justify-between">
-                      <dt className="text-slate-400">{slot.days}</dt>
+                      <dt className="text-slate-200">{slot.days}</dt>
                       <dd>{slot.hours}</dd>
                     </div>
                   ))}
@@ -140,14 +140,14 @@ export class ErrorBoundary extends Component<Props, State> {
               */}
               <a
                 href="/"
-                className="w-full flex items-center justify-center gap-2 py-3 border border-slate-700 text-slate-300 hover:bg-slate-800 rounded-xl font-medium tracking-wide transition-colors"
+                className="w-full flex items-center justify-center gap-2 py-3 border border-white/30 text-white hover:bg-slate-800 rounded-xl font-medium tracking-wide transition-colors"
               >
                 <Home size={18} /> Back to the home page
               </a>
             </div>
 
-            <details className="text-xs text-slate-600">
-              <summary className="cursor-pointer hover:text-slate-400 transition-colors">
+            <details className="text-sm text-slate-300">
+              <summary className="cursor-pointer hover:text-white transition-colors">
                 Technical details
               </summary>
               <div className="mt-2 p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono overflow-auto max-h-32 text-slate-500">

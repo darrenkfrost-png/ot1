@@ -141,3 +141,6 @@ export const GALLERY_IMAGES = ALL_GUIDE_IMAGES.filter((src) => !(src in WITHHELD
 
 /** What is being held back and why - for the clinic's own reference. */
 export const WITHHELD_GUIDES = WITHHELD;
+
+/** The same picture at 480px wide, for tiles and walls. The full one opens in the viewer. */
+export const smallImage = (src: string) => src.replace('/images/', '/images/small/');

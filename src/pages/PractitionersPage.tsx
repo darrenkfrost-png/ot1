@@ -297,7 +297,7 @@ export default function PractitionersPage() {
           2.6:1 and the grey paragraphs 4.1:1. It is now a deep-teal panel,
           like the dark panels on the home page, so every line has a ground
           that does not change. */}
-      <section className="relative overflow-hidden hero-sea text-white rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center shadow-2xl">
+      <section className="relative overflow-hidden sea-quiet text-white rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center shadow-2xl">
         <div className="order-2 lg:order-1 relative lg:self-stretch">
            <div className="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[24rem] rounded-[2rem] overflow-hidden shadow-2xl relative group">
               {/* The clinic's own treatment photograph, shown as decoration, so
@@ -472,7 +472,7 @@ export default function PractitionersPage() {
               <item.icon size={24} aria-hidden="true" />
             </div>
             <h3 className="font-bold text-slate-900 text-lg tracking-tight">{item.title}</h3>
-            <p className="text-sm text-slate-600 font-light leading-relaxed">{item.desc}</p>
+            <p className="text-base text-slate-700 leading-relaxed">{item.desc}</p>
           </div>
         ))}
       </section>

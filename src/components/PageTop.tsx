@@ -26,7 +26,7 @@ interface PageTopProps {
 }
 
 const PageTop: React.FC<PageTopProps> = ({ icon: Icon, eyebrow, title, lead, image, children }) => (
-  <header className="hero-sea relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] text-white px-6 py-9 sm:p-12 lg:px-16 lg:py-16">
+  <header className="hero-sea sea-top relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] text-white px-6 py-9 sm:p-12 lg:px-16 lg:py-16">
     <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none">
       {image && (
         <div className="absolute inset-y-0 right-0 w-full md:w-3/5">

@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, Suspense, useMemo, useCallback } from 'react';
+import { GALLERY_IMAGES } from './data/images';
+import { GUIDE_PLACES, GUIDE_TOPICS } from './data/guideTopics';
 import { BOOKING_URL, SOCIAL_LINKS, GOVERNANCE_DOCS, CLINIC } from './constants';
 import { BrowserRouter, Routes, Route, Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { 
@@ -488,7 +490,15 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
         hits.push({ label: person.name, hint: person.role || 'Practitioner', path: '/practitioners/' + person.id });
       }
     }
-    return hits.slice(0, 6);
+    // Guides open on the part of the body the word belongs to.
+    const guides = GUIDE_PLACES
+      .filter((g) => GALLERY_IMAGES.some((src) => {
+        const topic = GUIDE_TOPICS[src] ?? '';
+        return g.words.test(topic) && topic.toLowerCase().includes(q);
+      }))
+      .slice(0, 2)
+      .map((g) => ({ label: `Guides: ${g.label}`, hint: 'Read', path: '/gallery?part=' + encodeURIComponent(g.label) }));
+    return [...hits.slice(0, 6 - guides.length), ...guides];
   }, [searchQuery]);
 
   /*
@@ -780,6 +790,24 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
   );
 };
 
+/*
+ * What stands in a page's place while its code arrives on a slow connection:
+ * the shape of a page top, breathing gently, instead of an empty sea. It waits
+ * a moment before it appears, so a quick page never flashes it.
+ */
+const PagePlaceholder = () => (
+  <div role="status" className="page-placeholder max-w-7xl mx-auto space-y-8">
+    <div className="hero-sea rounded-[2rem] md:rounded-[3rem] p-7 sm:p-12 min-h-64 flex flex-col justify-center gap-4">
+      <span className="h-10 w-3/5 max-w-sm rounded-xl bg-white/20" />
+      <span className="h-5 w-4/5 max-w-lg rounded-lg bg-white/15" />
+      <span className="mt-2 text-lg text-white">Opening the page…</span>
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6" aria-hidden="true">
+      {[0, 1, 2].map((i) => <div key={i} className="h-44 rounded-[2rem] bg-white/10" />)}
+    </div>
+  </div>
+);
+
 const PageWrapper = ({ children }: { children: React.ReactNode }) => {
   // Either switch in Settings, or the device, turns the slide into a short fade.
   const reduceMotion = useStillMotion();
@@ -791,6 +819,7 @@ const PageWrapper = ({ children }: { children: React.ReactNode }) => {
   // rather than inside the animate/exit objects - the plainer form of the API,
   // and one less thing to go wrong in a transition that gates navigation.
   return (
+    <Suspense fallback={<PagePlaceholder />}>
     <motion.div
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -800,6 +829,7 @@ const PageWrapper = ({ children }: { children: React.ReactNode }) => {
     >
       {children}
     </motion.div>
+    </Suspense>
   );
 };
 

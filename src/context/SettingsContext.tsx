@@ -271,7 +271,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
      document.documentElement.setAttribute('data-app-theme', settings.appTheme);
 
      /*
-      * "Card glow" and "Grid pattern" in Settings > Visual Engine. Both are
+      * "Card glow" and "Grid pattern" in Settings > Look. Both are
       * decoration only - the glow round the glass cards and the fine grid
       * behind some panels - so no colour under any text changes and the
       * measured contrast cannot move. The rules that read these attributes

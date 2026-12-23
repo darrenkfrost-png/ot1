@@ -17,6 +17,9 @@ import { REVIEWS, REVIEWS_SOURCE } from '../data/reviews';
 import { VIDEOS } from '../data/resources';
 import { GALLERY_IMAGES } from '../data/images';
 
+/* One picture, asked for at two sizes. */
+const HANDS_ON = 'https://images.unsplash.com/photo-1706353399656-210cca727a33';
+
 /* The days the clinic is open, read from its own hours: "Monday to Saturday". */
 const OPEN_DAYS = CLINIC.openingHours.filter((s) => s.hours !== 'Closed');
 const FIRST_OPEN_DAY = OPEN_DAYS[0]?.days.split(' – ')[0] ?? '';
@@ -214,8 +217,8 @@ export default function HomePage() {
             what the picture shows, but not that these are our rooms or patients. */}
         <div className="relative z-10 mt-10 xl:mt-14 overflow-hidden rounded-[1.75rem] xl:rounded-[2.5rem] aspect-[16/10] sm:aspect-[21/9] bg-slate-900">
           <img
-            src="https://images.unsplash.com/photo-1706353399656-210cca727a33?auto=format&fit=crop&q=80&w=1600"
-            srcSet="https://images.unsplash.com/photo-1706353399656-210cca727a33?auto=format&fit=crop&q=75&w=800 800w, https://images.unsplash.com/photo-1706353399656-210cca727a33?auto=format&fit=crop&q=80&w=1600 1600w"
+            src={`${HANDS_ON}?auto=format&fit=crop&q=80&w=1600`}
+            srcSet={`${HANDS_ON}?auto=format&fit=crop&q=75&w=800 800w, ${HANDS_ON}?auto=format&fit=crop&q=80&w=1600 1600w`}
             sizes="(min-width: 1024px) 70vw, 100vw"
             alt="Osteopath giving hands-on treatment in a clinic room"
             loading="lazy"
@@ -849,7 +852,7 @@ export default function HomePage() {
             </div>
 
             <div className="relative z-10 space-y-6 sm:space-y-10 xl:col-span-7">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-300 font-semibold text-[0.8125rem] shadow-[0_0_15px_rgba(20,184,166,0.1)]">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-950/70 border border-teal-300/40 rounded-full text-teal-300 font-semibold text-[0.8125rem]">
                    <MessageSquare size={14} aria-hidden="true" /> Not Sure Yet?
                 </div>
                 <h3 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white leading-[1.05] tracking-tight">Talk to us first.</h3>

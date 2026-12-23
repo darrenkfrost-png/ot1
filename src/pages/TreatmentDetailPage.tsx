@@ -444,7 +444,7 @@ export default function TreatmentDetailPage() {
                 href={REVIEWS_SOURCE.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hero-sea focus-inset rounded-[2rem] p-8 flex flex-col items-start justify-center min-h-56 text-white"
+                className="sea-quiet border border-white/15 focus-inset rounded-[2rem] p-8 flex flex-col items-start justify-center min-h-56 text-white"
               >
                 <span className="font-display font-medium text-7xl leading-none tracking-tight">{REVIEWS_SOURCE.rating}</span>
                 <span className="mt-3 text-lg text-teal-100">{REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</span>

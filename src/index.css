@@ -497,6 +497,16 @@
    * declared, and any explicit bg- utility on the element now wins, as the
    * author writing it expects.
    */
+  /* Appears only if a page is slow to arrive; see PagePlaceholder in App.tsx. */
+  .page-placeholder {
+    animation: placeholder-in 0.4s ease-out 0.35s both, placeholder-breathe 2.4s ease-in-out 0.8s infinite;
+  }
+  @keyframes placeholder-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes placeholder-breathe { 50% { opacity: 0.72; } }
+  @media (prefers-reduced-motion: reduce) {
+    .page-placeholder { animation: placeholder-in 0.01s linear 0.35s both; }
+  }
+
   .crystal-glass {
     @apply bg-white/10 backdrop-blur-2xl border border-white/20 shadow-premium;
   }
@@ -562,6 +572,23 @@
         radial-gradient(75% 34% at 42% 72%, rgba(120, 236, 236, 0.42), rgba(60, 190, 200, 0.18) 50%, transparent 80%),
         linear-gradient(180deg, #06343f 0%, #07424e 40%, #0d6d7c 72%, #0a5866 100%);
     }
+  }
+  /* On a phone a page top's words fill the panel, so its light sits in the top
+     corner instead of behind them. */
+  @media (max-width: 1023px) {
+    .sea-top {
+      background-image:
+        radial-gradient(70% 46% at 100% 0%, rgba(120, 236, 236, 0.42), rgba(60, 190, 200, 0.14) 55%, transparent 85%),
+        linear-gradient(180deg, #084b58 0%, #07424e 45%, #06343f 100%);
+    }
+  }
+  /* The same sea after the light has gone in: for panels that carry small
+     writing, where the bright patch of .hero-sea fell under the words. */
+  .sea-quiet {
+    background-color: #06343f;
+    background-image:
+      radial-gradient(60% 80% at 88% 10%, rgba(60, 190, 200, 0.16), transparent 75%),
+      linear-gradient(120deg, #052c35 0%, #07424e 60%, #084b58 100%);
   }
 
   /*

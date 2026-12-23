@@ -880,7 +880,7 @@ export default function DashboardPage() {
 
           <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
             <div className="space-y-6 max-w-2xl">
-              <span className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-teal-500/10 text-teal-300 font-bold text-[0.8125rem] border border-teal-500/20">
+              <span className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-slate-950/70 text-teal-300 font-bold text-[0.8125rem] border border-teal-300/40">
                 <Printer size={12} /> Print for your visit
               </span>
               <h3 className="text-4xl md:text-5xl font-display font-bold leading-tight text-white mb-2 tracking-tight [word-spacing:0.08em]">
