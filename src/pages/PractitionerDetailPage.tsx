@@ -72,7 +72,7 @@ export default function PractitionerDetailPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={false}
       animate={{ opacity: 1 }}
       className="max-w-7xl mx-auto space-y-10"
     >
@@ -93,7 +93,7 @@ export default function PractitionerDetailPage() {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
         <div className="md:col-span-4 space-y-8">
           <motion.div 
-            initial={{ scale: 0.95, opacity: 0 }}
+            initial={false}
             animate={{ scale: 1, opacity: 1 }}
             className="aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-premium border border-slate-100"
           >
@@ -102,7 +102,7 @@ export default function PractitionerDetailPage() {
           
           <div className="md:sticky md:top-28">
           <motion.div 
-            initial={{ y: 20, opacity: 0 }}
+            initial={{ y: 20 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1 }}
             className="bg-white/95 backdrop-blur-3xl crystal-glass p-7 md:p-6 xl:p-8 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] space-y-6 holographic-border"

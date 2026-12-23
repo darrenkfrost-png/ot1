@@ -1425,3 +1425,50 @@ html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
     content: none;
   }
 }
+
+/*
+ * CHANGE OF PAGE (src/hooks/usePageChange.ts). The next page comes in like a
+ * tide, left to right; the menu, header and phone bar do not move; and a photo
+ * that is on both pages travels from its card to its place on the new one.
+ * Unlayered, because the browser draws these outside the page.
+ */
+.page-changing [data-frame='header'] { view-transition-name: frame-header; }
+.page-changing #main-sidebar { view-transition-name: frame-menu; }
+.page-changing [data-frame='dock'] { view-transition-name: frame-dock; }
+
+@property --tide {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes tide-in {
+  from { --tide: 0%; }
+  to { --tide: 130%; }
+}
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: tide-in 0.52s cubic-bezier(0.33, 0.8, 0.4, 1) both;
+  mask-image: linear-gradient(100deg, #000 calc(var(--tide) - 30%), transparent var(--tide));
+}
+::view-transition-group(travelling-picture) {
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: clip;
+  border-radius: 2rem;
+}
+::view-transition-old(travelling-picture),
+::view-transition-new(travelling-picture) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(frame-header), ::view-transition-old(frame-menu), ::view-transition-old(frame-dock) { display: none; }
+::view-transition-new(frame-header), ::view-transition-new(frame-menu), ::view-transition-new(frame-dock) { animation: none; }
+/* A browser without the tide still gets a soft arrival. The page is never held back for it. */
+@keyframes page-arrive { from { opacity: 0.35; } }
+@supports not (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.still-pages) .page-arrive { animation: page-arrive 0.25s ease-out; }
+  }
+}

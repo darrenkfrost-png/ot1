@@ -97,6 +97,18 @@ console.log(`\nPatient journey — ${BASE}  (${MOBILE ? 'phone, 375px' : 'deskto
 
 // 1. The front door renders, and says who this is.
 await enter('/');
+{
+  /* Can a person SEE the site once they are in? The film used to come back over
+     everything while clicks went straight through it, so every check that only
+     clicked said all was well. */
+  const cover = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => {
+    const s = getComputedStyle(e);
+    if (s.position !== 'fixed' || !(+s.zIndex > 50)) return false;
+    const r = e.getBoundingClientRect();
+    return r.width >= innerWidth * 0.95 && r.height >= innerHeight * 0.9 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  }).map((e) => e.getAttribute('aria-label') || String(e.className).slice(0, 50)));
+  check('nothing covers the site after the entrance', cover.length === 0, cover.join(' | ') || 'clear');
+}
 await revealAll();
 check('home page renders the clinic name',
   (await page.locator('text=/Osteopathy/i').count()) > 0);
@@ -161,6 +173,41 @@ check('contact form present',
   (await page.locator('form, input[name="name"], input[name="email"]').count()) > 0);
 check('contact page shows the phone as an alternative',
   (await page.locator('a[href^="tel:"]').count()) > 0);
+
+// 6b. The links MOVE people. Every check above opens an address directly, which
+//     is how a fault that left the front page on screen after every click went
+//     unseen until 2026-12-23 (address changed, page did not).
+{
+  await enter('/');
+  const go = async (what, press, path) => {
+    await page.evaluate(() => document.querySelectorAll('#main-content h1').forEach((h) => { h.dataset.old = '1'; }));
+    await press();
+    const moved = await page.waitForFunction((want) => location.pathname.startsWith(want)
+      && !document.documentElement.classList.contains('page-changing')
+      && [...document.querySelectorAll('#main-content h1')].some((h) => !h.dataset.old && h.checkVisibility({ opacityProperty: true })),
+    path, { timeout: 12000, polling: 100 }).then(() => true, () => false);
+    check(`${what} opens the next page`, moved, moved ? await page.evaluate(() => location.pathname) : 'the old page stayed on screen');
+  };
+  const link = (href) => page.locator(MOBILE ? `[data-frame="dock"] a[href="${href}"]` : `#main-navigation a[href="${href}"]`);
+  await go('front page, then Treatments,', () => link('/treatments').click(), '/treatments');
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await page.waitForTimeout(700);
+  const place = await page.evaluate(() => {
+    const el = [...document.querySelectorAll('#main-content a[href^="/treatments/"]')]
+      .find((e) => { const r = e.getBoundingClientRect(); return r.top > 80 && r.top < innerHeight - 220; });
+    if (el) el.dataset.pick = '1';
+    return el ? window.scrollY : -1;
+  });
+  await go('a treatment card', () => (place < 0 ? page.locator('#main-content a[href^="/treatments/"]').first() : page.locator('[data-pick]')).click({ position: { x: 40, y: 40 } }), '/treatments/');
+  const from = await page.evaluate(() => window.scrollY);
+  check('a new page starts at its top', from < 5, `${Math.round(from)}px down`);
+  await go('the Back button', () => page.goBack(), '/treatments');
+  await page.waitForTimeout(500);
+  const back = await page.evaluate(() => window.scrollY);
+  check('Back returns to the same place in the list', place < 0 || Math.abs(back - place) < 160, `was ${Math.round(place)}px, now ${Math.round(back)}px`);
+  await go('Our Team', () => link('/practitioners').click(), '/practitioners');
+  await go('Home', () => link('/').click(), '/');
+}
 
 // 7. A wrong address must not strand anyone.
 {

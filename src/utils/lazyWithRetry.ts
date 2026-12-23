@@ -1,4 +1,4 @@
-import { lazy, type ComponentType } from 'react';
+import { createElement, lazy, useState, type ComponentProps, type ComponentType } from 'react';
 import { reloadForFreshDeploy } from './chunkGuard';
 
 /**
@@ -19,11 +19,13 @@ import { reloadForFreshDeploy } from './chunkGuard';
  * reload is enough to pick up the new file names. Reloads are rationed by the
  * shared budget so a genuinely broken server cannot spin the tab.
  */
-export function lazyWithRetry<T extends ComponentType<unknown>>(
+export function lazyWithRetry<T extends ComponentType<any>>(
   factory: () => Promise<{ default: T }>
 ) {
-  return lazy(() =>
-    factory().catch((error: unknown) => {
+  let arriving: Promise<{ default: T }> | undefined;
+  // One request, shared by the early fetch (pointing at a link) and the page itself.
+  const load = () =>
+    (arriving ??= factory().catch((error: unknown) => {
       /*
        * Any failure to load a page is treated as recoverable, rather than
        * matching on the browser's wording for it. That wording is not stable:
@@ -48,7 +50,22 @@ export function lazyWithRetry<T extends ComponentType<unknown>>(
 
       // Budget spent: let the error boundary show the visitor something they
       // can act on, rather than leaving them on a spinner forever.
+      arriving = undefined;
       throw error;
-    })
-  );
+    }));
+
+  /*
+   * Once the code is here the page is drawn in the same breath. React.lazy
+   * alone shows its fallback first even then (and holds it for up to 300ms),
+   * which would put "Opening the page…" into the middle of every page change.
+   */
+  const Lazy = lazy(load);
+  let Ready: T | undefined;
+  const preload = () => load().then((page) => { Ready = page.default; });
+  const Page = (props: ComponentProps<T>) => {
+    // Settled once per visit to the page: swapping mid-visit would rebuild it.
+    const [Now] = useState<ComponentType<any>>(() => Ready ?? Lazy);
+    return createElement(Now, props);
+  };
+  return Object.assign(Page, { preload });
 }

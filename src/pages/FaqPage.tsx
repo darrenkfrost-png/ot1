@@ -36,7 +36,7 @@ export default function FaqPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={false}
       animate={{ opacity: 1 }}
       className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6 [&>*:not(header)]:max-w-4xl [&>*:not(header)]:mx-auto"
     >

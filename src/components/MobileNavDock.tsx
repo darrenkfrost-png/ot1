@@ -98,7 +98,7 @@ export default function MobileNavDock() {
   );
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-[51] lg:hidden">
+    <div data-frame="dock" className="fixed bottom-0 inset-x-0 z-[51] lg:hidden">
       {/* Fixed to the foot of the screen, solid, and edge to edge. It used to be
           a see-through pill floating over the page, with words showing round it. */}
       <div className="bg-slate-950 border-t border-white/15 rounded-t-3xl pt-2 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] shadow-[0_-6px_18px_-8px_rgba(2,24,30,0.45)] relative">

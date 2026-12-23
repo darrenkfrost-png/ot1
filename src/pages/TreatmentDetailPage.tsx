@@ -115,7 +115,7 @@ export default function TreatmentDetailPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={false}
       animate={{ opacity: 1 }}
       className="max-w-7xl mx-auto space-y-10"
     >

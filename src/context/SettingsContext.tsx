@@ -292,6 +292,8 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
       */
      document.documentElement.style.fontSize = `${Math.round((settings.fontSizeMultiplier || 1) * 100)}%`;
      document.documentElement.classList.toggle('reduce-motion', !!settings.reduceMotion);
+     // Either switch: usePageChange reads this and swaps pages with no movement.
+     document.documentElement.classList.toggle('still-pages', !settings.animationsEnabled || !!settings.reduceMotion);
 
      /* Roomier text: the stylesheet opens up #main-content when this is set. */
      document.documentElement.toggleAttribute('data-roomy', !!settings.roomyText);

@@ -57,8 +57,25 @@ const LocationsPage = lazyWithRetry(() => import('./pages/LocationsPage'));
 const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 const FaqPage = lazyWithRetry(() => import('./pages/FaqPage'));
 
+/** The code behind an address, so it can be fetched while a visitor is still pointing at the link. */
+const preloaderFor = (path: string) => {
+  const [, section, id] = path.split('/');
+  switch (section) {
+    case '': return HomePage.preload;
+    case 'treatments': return id ? TreatmentDetailPage.preload : TreatmentsPage.preload;
+    case 'practitioners': return id ? PractitionerDetailPage.preload : PractitionersPage.preload;
+    case 'gallery': return GalleryPage.preload;
+    case 'resources': return ResourcesPage.preload;
+    case 'dashboard': return DashboardPage.preload;
+    case 'locations': return LocationsPage.preload;
+    case 'contact': return ContactPage.preload;
+    case 'faq': return FaqPage.preload;
+    default: return undefined;
+  }
+};
+
 import Screensaver from './components/Screensaver';
-import ScrollToTop from './components/ScrollToTop';
+import { usePageChange } from './hooks/usePageChange';
 import WallpaperCanvas from './components/WallpaperCanvas';
 import StaticBackground from './components/StaticBackground';
 import VideoBackground from './components/VideoBackground';
@@ -290,8 +307,9 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile,
             not again every time a page change rebuilds the menu. */}
         <AnimatePresence mode="popLayout" initial={!shellHasAppeared}>
           {NAV_ITEMS.map((item, index) => (
+            // No `layout` here: the menu stays between pages, and motion read the
+            // page scrolling under it as the entries themselves having moved.
             <motion.div
-              layout
               key={item.id}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
@@ -312,11 +330,7 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile,
                 {({ isActive }) => (
                   <>
                     {isActive && (
-                      <motion.div 
-                        layoutId="sidebar-active"
-                        className="absolute left-0 w-1 h-6 bg-teal-600 rounded-full"
-                        transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                      />
+                      <div className="absolute left-0 w-1 h-6 bg-teal-600 rounded-full" />
                     )}
                     <div className={cn(
                       "p-1.5 rounded-xl transition-all shrink-0",
@@ -517,6 +531,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
 
   return (
     <header 
+      data-frame="header"
       className={cn(
         "fixed top-0 right-0 flex items-center border-b",
         "h-[var(--layout-header-height)] backdrop-blur-3xl shadow-sm",
@@ -809,26 +824,12 @@ const PagePlaceholder = () => (
 );
 
 const PageWrapper = ({ children }: { children: React.ReactNode }) => {
-  // Either switch in Settings, or the device, turns the slide into a short fade.
-  const reduceMotion = useStillMotion();
-
-  // Routes animate with mode="wait": the outgoing page must finish exiting
-  // before the incoming one mounts, so both durations are paid in sequence on
-  // every navigation. Half a second each way made that a visible dead pause;
-  // this is deliberately shorter. Timing lives in a single `transition` prop
-  // rather than inside the animate/exit objects - the plainer form of the API,
-  // and one less thing to go wrong in a transition that gates navigation.
+  // Nothing here may hold a page back: see usePageChange. `key` gives every
+  // address a fresh page, while the menu, header and footer around it stay put.
+  const { pathname } = useLocation();
   return (
-    <Suspense fallback={<PagePlaceholder />}>
-    <motion.div
-      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }}
-      transition={{ duration: reduceMotion ? 0.1 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full"
-    >
-      {children}
-    </motion.div>
+    <Suspense key={pathname} fallback={<PagePlaceholder />}>
+      <div className="w-full page-arrive">{children}</div>
     </Suspense>
   );
 };
@@ -893,6 +894,8 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
       document.getElementById('main-content')?.focus({ preventScroll: true });
     }
     lastFocusedPath = path;
+    // The frame stays between pages now, so an open menu has to be put away.
+    setIsOpenMobile(false);
   }, [location.pathname]);
 
   // Escape is the reflex for "give me the normal screen back", and it is the
@@ -1008,7 +1011,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
         {/* Lights up the passage under a finger on touch screens; pointer
             devices are handled by :hover in index.css. Renders nothing. */}
         <ReadingHighlight />
-        <ListenButton />
+        <ListenButton key={location.pathname} />
 
         {/* Mobile bottom navigation dock */}
         {!isImmersive && <MobileNavDock />}
@@ -1241,6 +1244,20 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
     </div>
   );
 };
+/** True once `showing` has been false for `ms`: long enough to fade, and then gone whatever happens. */
+function useGoneAfter(showing: boolean, ms: number): boolean {
+  const [gone, setGone] = useState(!showing);
+  useEffect(() => {
+    if (showing) {
+      setGone(false);
+      return;
+    }
+    const timer = setTimeout(() => setGone(true), ms);
+    return () => clearTimeout(timer);
+  }, [showing, ms]);
+  return gone && !showing;
+}
+
 function AppContent() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   // The brand film opens the app, then hands over to the entry door.
@@ -1275,7 +1292,15 @@ function AppContent() {
     } catch { /* private mode - just carry on */ }
     setShowIntro(false);
   };
-  const location = useLocation();
+  const location = usePageChange(preloaderFor);
+  const filmGone = useGoneAfter(showIntroVideo, 1200);
+  const doorGone = useGoneAfter(showIntro, 1800);
+
+  // The door is fetched while the film plays, so it is there the moment the film ends.
+  useEffect(() => {
+    if (showIntroVideo && showIntro) IntroPage.preload().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /*
    * True only while the film is showing because the visitor pressed the
@@ -1313,14 +1338,27 @@ function AppContent() {
             <PageContextBridgeProvider>
             {/* fallback null: both are full-screen overlays shown only on a
                 first visit, so there is nothing to show while their code loads
-                beyond the page already behind them. */}
+                beyond the page already behind them.
+
+                ONE BOUNDARY EACH, never shared. When the door's code was still
+                arriving, the boundary they shared reset everything inside it:
+                the film, half faded, forgot it was leaving and came back to
+                full strength over the whole site, for good (2026-12-23, live).
+                The timers are the backstop: whatever an animation does,
+                neither can outstay its welcome. */}
             <Suspense fallback={null}>
-              <AnimatePresence>
-                {showIntroVideo && <IntroVideo key="intro-film" requested={introRequested} onComplete={completeIntroVideo} />}
-              </AnimatePresence>
-              <AnimatePresence>
-                {!showIntroVideo && showIntro && <IntroPage onComplete={completeEntrance} />}
-              </AnimatePresence>
+              {!filmGone && (
+                <AnimatePresence>
+                  {showIntroVideo && <IntroVideo key="intro-film" requested={introRequested} onComplete={completeIntroVideo} />}
+                </AnimatePresence>
+              )}
+            </Suspense>
+            <Suspense fallback={null}>
+              {!doorGone && (
+                <AnimatePresence>
+                  {!showIntroVideo && showIntro && <IntroPage onComplete={completeEntrance} />}
+                </AnimatePresence>
+              )}
             </Suspense>
             <PageMeta />
             <StaticBackground />
@@ -1344,8 +1382,7 @@ function AppContent() {
                 <div className="route-progress h-full w-1/3 bg-gradient-to-r from-transparent via-teal-400 to-transparent shadow-[0_0_12px_rgba(45,212,191,0.9)]" />
               </div>
             }>
-            <AnimatePresence mode="wait">
-              <Routes key={location.pathname} location={location}>
+              <Routes location={location}>
               <Route element={<Layout isCollapsed={isSidebarCollapsed} onToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)} />}>
                 <Route path="/" element={<PageWrapper><HomePage /></PageWrapper>} />
                 <Route path="/treatments" element={<PageWrapper><TreatmentsPage /></PageWrapper>} />
@@ -1371,7 +1408,6 @@ function AppContent() {
                 } />
               </Route>
             </Routes>
-          </AnimatePresence>
           </Suspense>
           <Screensaver onDismiss={() => {}} />
           </PageContextBridgeProvider>
@@ -1405,7 +1441,6 @@ function markSeenThisVisit(key: string) {
 export default function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
       <AppContent />
     </BrowserRouter>
   );
