@@ -46,9 +46,7 @@ import { PRACTITIONERS } from '../data';
 import { BOOKING_URL } from '../constants';
 import { GALLERY_IMAGES } from '../data/images';
 import { VIDEOS } from '../data/resources';
-
-/** The four example stages - the card titles and the dialog titles. */
-const MILESTONE_TITLES = ['Settling down', 'Moving more easily', 'Getting stronger', 'Finishing treatment'];
+import StageDialog, { STAGE_TITLES } from '../components/StageDialog';
 
 interface AuditData {
   overallHealth: number;
@@ -106,36 +104,8 @@ export default function DashboardPage() {
 
   // UPGRADE 1: Interactive Milestone States
   const [selectedMilestone, setSelectedMilestone] = useState<number | null>(null);
-  const milestoneDialogRef = React.useRef<HTMLDivElement | null>(null);
-  // The card that opened the dialog, so focus can go back to it on close.
-  const milestoneOpenerRef = React.useRef<HTMLButtonElement | null>(null);
-
-  // Keyboard and screen-reader users must land inside the dialog when it
-  // opens; Escape closes it, and focus returns to the card that opened it.
-  // Tab stays inside it too: its Close button is its only control, so Tab
-  // goes there rather than to the page hidden behind the dimmed backdrop.
-  useEffect(() => {
-    if (selectedMilestone === null) return;
-    milestoneDialogRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setSelectedMilestone(null);
-      } else if (e.key === 'Tab') {
-        const close = milestoneDialogRef.current?.querySelector<HTMLButtonElement>('button');
-        if (close) {
-          e.preventDefault();
-          close.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      const opener = milestoneOpenerRef.current;
-      if (opener && document.contains(opener)) opener.focus();
-    };
-  }, [selectedMilestone]);
+  // One steady function: the pop-up's Back button hangs on it.
+  const closeMilestone = useCallback(() => setSelectedMilestone(null), []);
 
   // UPGRADE 5: Sound Synthesizer function
   const playAcousticPing = useCallback((freq: number, duration: number, type: 'sine' | 'square' | 'triangle' | 'sawtooth' = 'sine') => {
@@ -456,11 +426,12 @@ export default function DashboardPage() {
                   * real buttons, so a keyboard can open them too.
                   */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                   {MILESTONE_TITLES.map((m, i) => (
+                   {STAGE_TITLES.map((m, i) => (
                          <button
                            type="button"
                            key={i}
-                           onClick={(e) => { milestoneOpenerRef.current = e.currentTarget; setSelectedMilestone(i); playAcousticPing(440, 0.08, 'triangle'); }}
+                           aria-haspopup="dialog"
+                           onClick={() => { setSelectedMilestone(i); playAcousticPing(440, 0.08, 'triangle'); }}
                            className="w-full text-left flex flex-col gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-teal-50/30 border border-transparent hover:border-teal-100 hover:shadow-md cursor-pointer transition-all duration-300 relative group"
                          >
                             <span className="flex items-center gap-3 w-full">
@@ -479,121 +450,13 @@ export default function DashboardPage() {
                    ))}
                 </div>
 
-                {/* MIL_DETAIL OVERLAY (Upgrade 1 Modal dialog) */}
-                <AnimatePresence>
-                  {selectedMilestone !== null && (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
-                      onClick={() => setSelectedMilestone(null)}
-                    >
-                      <motion.div
-                        ref={milestoneDialogRef}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="milestone-title"
-                        tabIndex={-1}
-                        initial={{ scale: 0.95, y: 15 }}
-                        animate={{ scale: 1, y: 0 }}
-                        exit={{ scale: 0.95, y: 15 }}
-                        className="bg-white rounded-[2.5rem] p-5 sm:p-8 max-w-md w-full border border-slate-100 shadow-2xl relative space-y-6"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {/* Brackets */}
-                        <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-slate-200"></div>
-                        <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-slate-200"></div>
-
-                        <div className="space-y-2">
-                          <span className="text-[0.8125rem] font-semibold text-teal-800 ">Example stage {selectedMilestone + 1}</span>
-                          <h3 id="milestone-title" className="text-2xl font-bold font-display text-slate-900 tracking-tight">
-                            {MILESTONE_TITLES[selectedMilestone]}
-                          </h3>
-                        </div>
-
-                        {/*
-                          * Every verdict that stood here is gone: "Physiological
-                          * discharge approved", "(Discharge Ready)", named therapies
-                          * "required", and a request to push the neck past 85° and
-                          * 75° "to approve this milestone". The visitor's own
-                          * readings are shown as they are, never graded.
-                          */}
-                        <div className="space-y-4 text-xs leading-relaxed text-slate-600">
-                          {selectedMilestone === 0 && (
-                            <>
-                              <p>Sample: the first sore, tender stage has settled. Your practitioner decides when you are ready to move on.</p>
-                              <div className="p-3.5 bg-emerald-50 rounded-xl border border-emerald-100 text-emerald-800 font-medium">
-                                {/* This line named a clinician who does not work here,
-                                    and dated a verification that never happened. */}
-                                Status: <span className="font-bold">Sample milestone</span> — your practitioner sets real targets with you in clinic.
-                              </div>
-                            </>
-                          )}
-                          {selectedMilestone === 1 && (
-                            <>
-                              <p>Being able to look down and turn your head both ways without your shoulders joining in.</p>
-                              <div className="space-y-2.5 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                <div className="flex justify-between items-center">
-                                  <span>Looking down (your slider):</span>
-                                  <span className="font-mono font-bold text-slate-800">{romNeckFlexion}°</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                  <span>Turning your head (your slider):</span>
-                                  <span className="font-mono font-bold text-slate-800">{romNeckRotation}°</span>
-                                </div>
-                              </div>
-                              <div className="p-3.5 bg-slate-50 text-slate-700 rounded-xl border border-slate-100 font-medium leading-relaxed space-y-2">
-                                <p>Your practitioner decides when you have reached this stage.</p>
-                                <p>There is no number to reach here. Do not push your neck further to change these readings. Your practitioner will set targets that suit you.</p>
-                              </div>
-                            </>
-                          )}
-                          {selectedMilestone === 2 && (
-                            <>
-                              <p>Gentle strengthening, when your practitioner says you are ready.</p>
-                              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                                <div className="flex justify-between">
-                                  <span>Ticked on the practice list:</span>
-                                  <span className="font-bold text-slate-800">{completedCount} of {exercises.length}</span>
-                                </div>
-                                <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden" aria-hidden="true">
-                                  <div className="bg-teal-600 h-full" style={{ width: `${Math.round((completedCount / exercises.length) * 100)}%` }}></div>
-                                </div>
-                              </div>
-                              <div className="p-3.5 bg-slate-50 text-slate-700 rounded-xl border border-slate-100 leading-relaxed">
-                                This stage is an example. Your practitioner will tell you when to start strengthening work.
-                              </div>
-                            </>
-                          )}
-                          {selectedMilestone === 3 && (
-                            <>
-                              <p>Getting ready to finish treatment is a decision you and your practitioner make together.</p>
-                              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-center">
-                                <span>Your pain score (your slider):</span>
-                                <span className="font-mono font-bold text-slate-800">
-                                  {painLevel} out of 10
-                                </span>
-                              </div>
-                              <div className="p-3.5 bg-slate-50 text-slate-700 rounded-xl border border-slate-100 leading-relaxed space-y-2">
-                                <p>Only your practitioner can say when treatment can finish.</p>
-                                <p>If your pain is not settling, tell your practitioner. If it is severe or getting worse, call the clinic or NHS 111.</p>
-                              </div>
-                            </>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMilestone(null)}
-                          className="w-full py-4 bg-slate-950 hover:bg-slate-800 text-white rounded-2xl text-[0.8125rem] font-semibold transition-colors cursor-pointer"
-                        >
-                          Close
-                        </button>
-                      </motion.div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <StageDialog
+                  stage={selectedMilestone}
+                  onClose={closeMilestone}
+                  readings={{ down: romNeckFlexion, turn: romNeckRotation, pain: painLevel }}
+                  ticked={completedCount}
+                  exercises={exercises.length}
+                />
              </div>
         </div>
       </section>
