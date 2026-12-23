@@ -6,6 +6,10 @@
  * the originals totalled 113.9MB of PNG. They are now served from this
  * project as WebP capped at a 1400px long edge - 5.1MB for all 58.
  */
+// A "b" on the end is a mended copy: a wrong bone number, a misspelling or a
+// leftover design note put right on 23 December 2026, and two guides turned the
+// right way up. The untouched original keeps its old name in the same folder.
+// How each was mended is written down in scripts/guides/repair_guides.py.
 const ALL_GUIDE_IMAGES = [
   "/images/gallery-01.webp",
   "/images/gallery-02.webp",
@@ -20,40 +24,40 @@ const ALL_GUIDE_IMAGES = [
   "/images/gallery-11.webp",
   "/images/gallery-12.webp",
   "/images/gallery-13.webp",
-  "/images/gallery-14.webp",
-  "/images/gallery-15.webp",
+  "/images/gallery-14b.webp",
+  "/images/gallery-15b.webp",
   "/images/gallery-16.webp",
   "/images/gallery-17.webp",
   "/images/gallery-18.webp",
   "/images/gallery-19.webp",
   "/images/gallery-20.webp",
   "/images/gallery-21.webp",
-  "/images/gallery-22.webp",
+  "/images/gallery-22b.webp",
   "/images/gallery-23.webp",
-  "/images/gallery-24.webp",
+  "/images/gallery-24b.webp",
   "/images/gallery-25.webp",
-  "/images/gallery-26.webp",
+  "/images/gallery-26b.webp",
   "/images/gallery-27.webp",
   "/images/gallery-28.webp",
   "/images/gallery-29.webp",
   "/images/gallery-30.webp",
-  "/images/gallery-31.webp",
+  "/images/gallery-31b.webp",
   "/images/gallery-32.webp",
-  "/images/gallery-33.webp",
+  "/images/gallery-33b.webp",
   "/images/gallery-34.webp",
   "/images/gallery-35.webp",
   "/images/gallery-36.webp",
   "/images/gallery-37.webp",
   "/images/gallery-38.webp",
   "/images/gallery-39.webp",
-  "/images/gallery-40.webp",
-  "/images/gallery-41.webp",
+  "/images/gallery-40b.webp",
+  "/images/gallery-41b.webp",
   "/images/gallery-42.webp",
   "/images/gallery-43.webp",
   "/images/gallery-44.webp",
-  "/images/gallery-45.webp",
-  "/images/gallery-46.webp",
-  "/images/gallery-47.webp",
+  "/images/gallery-45b.webp",
+  "/images/gallery-46b.webp",
+  "/images/gallery-47b.webp",
   "/images/gallery-48.webp",
   "/images/gallery-49.webp",
   "/images/gallery-50.webp",
@@ -63,7 +67,7 @@ const ALL_GUIDE_IMAGES = [
   "/images/gallery-54.webp",
   "/images/gallery-55.webp",
   "/images/gallery-56.webp",
-  "/images/gallery-57.webp",
+  "/images/gallery-57b.webp",
   "/images/gallery-58.webp",
 ];
 
@@ -138,6 +142,16 @@ const WITHHELD: Record<string, string> = {
 
 /** The guides actually shown to patients. */
 export const GALLERY_IMAGES = ALL_GUIDE_IMAGES.filter((src) => !(src in WITHHELD));
+
+/** Two guides were drawn landscape. Everything else is a tall page. */
+const WIDE = new Set(['/images/gallery-22b.webp', '/images/gallery-24b.webp']);
+export const isWideGuide = (src: string) => WIDE.has(src);
+
+/** A picture someone chose before it was mended is still their choice. */
+export const currentGuide = (src: string) => {
+  const mended = src.replace(/(gallery-\d\d)\.webp$/, '$1b.webp');
+  return GALLERY_IMAGES.includes(mended) ? mended : src;
+};
 
 /** What is being held back and why - for the clinic's own reference. */
 export const WITHHELD_GUIDES = WITHHELD;

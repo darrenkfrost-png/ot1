@@ -18,7 +18,7 @@ import { CLINIC } from './clinic';
  * What remains is the one real guide, under the title printed on the artwork.
  */
 export const PDFs = [
-  { title: 'Sciatica: similar symptoms, different causes', url: '/images/gallery-57.webp' },
+  { title: 'Sciatica: similar symptoms, different causes', url: '/images/gallery-57b.webp' },
 ];
 
 /**

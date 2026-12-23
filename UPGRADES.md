@@ -24,6 +24,11 @@ Anyone who asks for less movement gets a plain, instant change.
 11. **Readable labels.** Over 200 tiny capital-letter labels are now ordinary words
    at a readable size.
 
+**Thirteen patient guides put right.** Wrong or repeated bone numbers (headaches,
+   sciatica), misspellings (heel pain, long-lasting pain, neck strain) and the
+   designer's own notes ("Headline:", "Goal:", "Hero Illustration") are gone. Two
+   guides that were lying on their side are the right way up. The originals are kept.
+
 ## Doing (built and looked at; the full test run is still to come)
 3. **A living spine of light** on the front page, with Book in view.
 4. **"Where does it hurt?"** Touch the spine and see what helps.
@@ -50,3 +55,6 @@ Anyone who asks for less movement gets a plain, instant change.
 - Fees, parking and step-free access details
 - The privacy, complaints and other policy documents
 - Where contact-form messages should be delivered
+- A yes or no on two sentences in the heel pain guide that made no sense and were
+  mended by reading for the meaning: "Soft tissue work on the calf muscle
+  (gastrocnemius)." and "A tight calf muscle strains the fascia."

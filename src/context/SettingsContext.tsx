@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
-import { GALLERY_IMAGES } from '../data/images';
+import { GALLERY_IMAGES, currentGuide } from '../data/images';
 import { VIDEO_WALLPAPERS } from '../data/videoWallpapers';
 
 type WallpaperType = 'sea' | 'none' | 'fluid' | 'hyperspace' | 'network' | 'waves' | 'grid' | 'matrix' | 'rain' | 'circuit' | 'aurora' | 'particles' | 'constellation' | 'orbs' | 'ripple' | 'polyrhythm' | 'dna' | 'polymetric' | 'static-image' | 'video';
@@ -205,8 +205,8 @@ function sanitiseSettings(raw: unknown): Partial<Settings> {
   }
 
   // The two wallpaper ids: keep only if the picture still exists.
-  if (typeof input.staticWallpaper === 'string' && GALLERY_IMAGES.includes(input.staticWallpaper)) {
-    out.staticWallpaper = input.staticWallpaper;
+  if (typeof input.staticWallpaper === 'string' && GALLERY_IMAGES.includes(currentGuide(input.staticWallpaper))) {
+    out.staticWallpaper = currentGuide(input.staticWallpaper);
   }
   if (typeof input.videoWallpaper === 'string' && VIDEO_WALLPAPERS.some((c) => c.id === input.videoWallpaper)) {
     out.videoWallpaper = input.videoWallpaper;

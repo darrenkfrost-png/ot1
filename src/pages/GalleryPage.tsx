@@ -1,5 +1,5 @@
 import PageTop from '../components/PageTop';
-import { GALLERY_IMAGES, smallImage } from '../data/images';
+import { GALLERY_IMAGES, isWideGuide, smallImage } from '../data/images';
 import { GUIDE_PLACES, GUIDE_TOPICS } from '../data/guideTopics';
 import { VIDEOS } from '../data/resources';
 import { motion, AnimatePresence } from 'motion/react';
@@ -366,7 +366,25 @@ export default function GalleryPage() {
                 }
               }}
             >
-              <img src={smallImage(src)} srcSet={`${smallImage(src)} 480w, ${src} 788w`} sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 45vw" alt="" loading="lazy" decoding="async" width={788} height={1400} className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-transform duration-700" />
+              {/* A wide guide would lose both its sides in a tall tile, so it
+                  is shown whole, over a soft copy of itself. */}
+              {isWideGuide(src) && (
+                <img src={smallImage(src)} alt="" loading="lazy" decoding="async" width={1400} height={788} className="absolute inset-0 w-full h-full object-cover blur-xl scale-125 opacity-60" />
+              )}
+              <img
+                src={smallImage(src)}
+                srcSet={`${smallImage(src)} 480w, ${src} ${isWideGuide(src) ? 1400 : 788}w`}
+                sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, 45vw"
+                alt=""
+                loading="lazy"
+                decoding="async"
+                width={isWideGuide(src) ? 1400 : 788}
+                height={isWideGuide(src) ? 788 : 1400}
+                className={cn(
+                  'relative w-full h-full transition-transform duration-700',
+                  isWideGuide(src) ? 'object-contain group-hover:scale-105' : 'object-cover opacity-90 group-hover:opacity-100 group-hover:scale-110',
+                )}
+              />
               <div className="absolute inset-0 bg-slate-950/0 group-hover:bg-slate-950/30 transition-all duration-500 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md opacity-0 group-hover:opacity-100 transition-all transform scale-50 group-hover:scale-100 flex items-center justify-center text-white">
                   <Maximize2 size={20} />
@@ -450,13 +468,13 @@ export default function GalleryPage() {
             {/* One top bar: the page counter on the left, the controls on the
                 right, clear of a phone's notch via the safe-area inset. */}
             <div
-              className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between gap-2 px-4 pb-4"
+              className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between gap-2 px-4 pb-4 [@media(max-height:480px)]:items-start"
               style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
             >
-              <div className="text-white font-mono text-sm tracking-widest bg-slate-900/60 px-3 py-1 rounded-full">
+              <div className="text-white font-mono text-sm tracking-widest bg-slate-950/75 px-3 py-1 rounded-full">
                 {selectedIndex + 1} / {GALLERY_IMAGES.length}
               </div>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 rounded-full bg-slate-950/75 px-1 [@media(max-height:480px)]:flex-col [@media(max-height:480px)]:gap-0">
                 <button
                   aria-label={`Rotate this guide (currently ${rotation} degrees)`}
                   title="Rotate — or press R"
@@ -470,8 +488,8 @@ export default function GalleryPage() {
               </div>
             </div>
 
-            <button aria-label="Previous guide" className="absolute left-4 text-white hover:text-teal-400 p-2 md:p-6 transition-transform hover:scale-110" onClick={prev}><ChevronLeft size={48} /></button>
-            <button aria-label="Next guide" className="absolute right-4 text-white hover:text-teal-400 p-2 md:p-6 transition-transform hover:scale-110" onClick={next}><ChevronRight size={48} /></button>
+            <button aria-label="Previous guide" className="absolute z-10 left-3 md:left-6 [@media(max-height:480px)]:left-3 [@media(max-height:480px)]:bottom-4 rounded-full bg-slate-950/75 text-white hover:text-teal-300 p-1 md:p-2 transition-transform hover:scale-110" onClick={prev}><ChevronLeft size={48} /></button>
+            <button aria-label="Next guide" className="absolute z-10 right-3 md:right-6 [@media(max-height:480px)]:right-3 [@media(max-height:480px)]:bottom-4 rounded-full bg-slate-950/75 text-white hover:text-teal-300 p-1 md:p-2 transition-transform hover:scale-110" onClick={next}><ChevronRight size={48} /></button>
 
             <motion.img
               key={selectedIndex}
@@ -482,8 +500,8 @@ export default function GalleryPage() {
               transition={{ rotate: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
               src={GALLERY_IMAGES[selectedIndex]}
               alt={`${CLINIC.name} patient guide: ${guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
-              width={788}
-              height={1400}
+              width={isWideGuide(GALLERY_IMAGES[selectedIndex]) ? 1400 : 788}
+              height={isWideGuide(GALLERY_IMAGES[selectedIndex]) ? 788 : 1400}
               /*
                * A rotated element keeps its original layout box, so at 90 or
                * 270 degrees the picture would spill off the screen unless the
@@ -496,6 +514,12 @@ export default function GalleryPage() {
               )}
               onClick={(e) => e.stopPropagation()}
             />
+            {/* A wide guide on an upright phone is only as wide as the phone. */}
+            {isWideGuide(GALLERY_IMAGES[selectedIndex]) && rotation % 180 === 0 && (
+              <p className="absolute inset-x-6 bottom-10 text-center text-base text-white md:hidden landscape:hidden">
+                This guide is a wide one. Turn your phone on its side to read it larger.
+              </p>
+            )}
           </motion.div>
         )}
 
