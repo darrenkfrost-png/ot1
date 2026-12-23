@@ -274,6 +274,52 @@ const firstVisit = async ({ still = false, slow = false, hang = null, until }) =
   check('a download that hangs never traps anyone', stuck.reached && stuck.took < 12000, stuck.reached ? `the site opened after ${(stuck.took / 1000).toFixed(1)}s` : 'still covered after 25s');
 }
 
+// 6d. (Fix 2) The header search answers in a patient's own words. "Nothing
+//     matches" was the reply to every word here until December 2026.
+const searchBox = page.getByRole('textbox', { name: /^Search/ });
+const lookFor = async (words) => {
+  const opener = page.locator('header button[aria-label^="Search"]');
+  if (MOBILE && (await opener.count())) await opener.click();
+  await searchBox.fill(words);
+  await page.waitForFunction(() => document.querySelector('[data-result]') || /Nothing here mentions/.test(document.querySelector('header')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(150);
+  return page.locator('[data-result]').evaluateAll((els) => els.map((e) => ({ to: e.getAttribute('href') ?? '', says: e.innerText.replace(/\s+/g, ' ') })));
+};
+{
+  await enter('/');
+  for (const [words, to, says] of [
+    ['bad back', '/treatments/osteopathy', /Lower back pain/],
+    ['shoulder pain', '/treatments/osteopathy', /Shoulder/],
+    ['siatica', '/treatments/osteopathy', /Sciatica/],
+    ['opening hours', '/locations', /8am/],
+    ['parking', '/contact', /Not on the website yet: ring/],
+    ['pregnant', '/faq#', /while pregnant/],
+    ['rugby', '/practitioners/leon-benning', /Leon/],
+  ]) {
+    const rows = await lookFor(words);
+    const hit = rows.some((r) => r.to.startsWith(to) && says.test(r.says));
+    check(`search "${words}" finds an answer`, hit, hit ? `${rows.length} results` : rows.map((r) => r.says.slice(0, 40)).join(' | ') || 'nothing');
+  }
+  for (const words of ['bladder', 'numbness']) {
+    const rows = await lookFor(words);
+    check(`search "${words}" leads with urgent help`, /999/.test(rows[0]?.says ?? ''), rows[0]?.says.slice(0, 60) ?? 'nothing');
+  }
+  // These are only in the pages' safety warnings. A treatment under them would read as a claim.
+  for (const words of ['infection', 'swelling']) {
+    const rows = await lookFor(words);
+    const claims = rows.filter((r) => r.to.startsWith('/treatments/'));
+    check(`search "${words}" names no treatment`, claims.length === 0, claims.map((r) => r.says).join(' | ') || 'none');
+  }
+  await lookFor('numbness');
+  await searchBox.press('Enter');
+  const there = await page.waitForFunction(() => {
+    const d = document.querySelector('#main-content details[open]');
+    const top = d?.getBoundingClientRect().top ?? -1;
+    return top > 0 && top < innerHeight / 2 && /999/.test(d.innerText);
+  }, null, { timeout: 10000, polling: 100 }).then(() => true, () => false);
+  check('Enter opens that very question, in view', there, there ? await page.evaluate(() => location.hash) : 'not opened, or off screen');
+}
+
 // 7. A wrong address must not strand anyone.
 {
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });

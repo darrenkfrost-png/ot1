@@ -103,7 +103,11 @@ export function usePageChange(preloaderFor: (path: string) => Preloader | undefi
       flushSync(() => setShown(location));
       // A page whose code is already here still takes a moment to appear.
       for (let i = 0; i < 12 && !document.querySelector('#main-content h1'); i++) await wait(16);
-      if (isLatest()) window.scrollTo({ top: backTo, left: 0, behavior: 'instant' });
+      if (!isLatest()) return;
+      // An address that names a place on the page (/faq#will-treatment-hurt) goes to it, not to the top.
+      const target = !backTo && location.hash ? document.getElementById(location.hash.slice(1)) : null;
+      if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else window.scrollTo({ top: backTo, left: 0, behavior: 'instant' });
     };
 
     void (async () => {

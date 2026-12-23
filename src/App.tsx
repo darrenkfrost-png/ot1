@@ -1,6 +1,4 @@
 import { useState, useEffect, useRef, Suspense, useMemo, useCallback } from 'react';
-import { GALLERY_IMAGES } from './data/images';
-import { GUIDE_PLACES, GUIDE_TOPICS } from './data/guideTopics';
 import { BOOKING_URL, SOCIAL_LINKS, GOVERNANCE_DOCS, CLINIC } from './constants';
 import { BrowserRouter, Routes, Route, Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { 
@@ -34,6 +32,7 @@ import {
   Eye,
   EyeOff,
   X,
+  AlertTriangle,
   Settings as SettingsIcon
 } from 'lucide-react';
 import { cn } from './lib/utils';
@@ -119,7 +118,7 @@ import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { AnalyticsProvider } from './context/AnalyticsContext';
 import { CommandProvider, useCommand } from './context/CommandContext';
 import { PageContextBridgeProvider } from './context/PageContextContext';
-import { TREATMENTS, PRACTITIONERS } from './data';
+import type { SearchRow } from './data/searchIndex';
 import { NAV_PAGES } from './data/navigation';
 
 // --- Components ---
@@ -438,6 +437,19 @@ function todaysHoursNotice(): string {
     : `The clinic is usually closed on ${day}s. You can still book online.`;
 }
 
+type SearchSite = typeof import('./data/searchIndex').searchSite;
+
+/* One picture per kind of answer, so the list can be read at a glance. */
+const RESULT_ICON: Record<SearchRow['kind'], typeof HelpCircle> = {
+  urgent: AlertTriangle,
+  answer: Clock,
+  treatment: HeartPulse,
+  person: Users,
+  question: HelpCircle,
+  guide: BookOpen,
+  page: ArrowRight,
+};
+
 const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImmersive }: { isCollapsed: boolean; isMobile: boolean; onOpenMobile: () => void; isOpenMobile: boolean; onEnterImmersive: () => void }) => {
   const { isFullscreen, toggleFullscreen } = useFullscreen();
   const { settings } = useSettings();
@@ -469,54 +481,27 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
   /*
    * REAL SEARCH, not an announcement of one.
    *
-   * Pressing Enter used to say "Matching across our diagnostic database" and,
-   * a second and a half later, "Search complete... Displaying closest relative
-   * content" - while displaying nothing at all. There was no database and no
-   * search, and the dropdown openly invited it: "Press Enter to perform a
-   * clinical search". This searches what the site actually holds: the
-   * treatments, the lists each one carries from the clinic's own service page
-   * (conditions, and "who is this for"), and the practitioners.
-   *
-   * The "who is this for" lists are searched too, as the Treatments page
-   * already does: only Osteopathy carries a conditions list, so "insomnia"
-   * found nothing here although Hypnotherapy lists "Sleep Issues and
-   * Insomnia", and "corns" missed Footcare's "Removal of corns and hard skin".
+   * Pressing Enter used to say "Matching across our diagnostic database" and
+   * display nothing. Then it searched, but for one exact run of letters, so
+   * "parking", "opening hours", "bad back" and "shoulder pain" found nothing.
+   * The words, the ranking and the honest labels live in src/data/searchIndex.ts
+   * and src/utils/careSearch.ts; they are fetched when somebody first reaches
+   * for the box, so nobody pays for a search they do not use.
    */
-  const contentMatches = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (q.length < 2) return [] as { label: string; hint: string; path: string }[];
-    const hits: { label: string; hint: string; path: string }[] = [];
-    for (const t of TREATMENTS) {
-      const byCondition = t.conditions?.some((c) => c.toLowerCase().includes(q)) ?? false;
-      const byWhoFor = t.whoFor?.some((c) => c.toLowerCase().includes(q)) ?? false;
-      const byName = t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
-      if (byName || byCondition || byWhoFor) {
-        hits.push({
-          label: t.title,
-          // Say why it matched when the word is not in the title, or a result
-          // for "sciatica" sitting under "Osteopathy" reads as a mistake. A
-          // "who is this for" match says so in the words its page uses, not
-          // as a claim that the treatment treats it.
-          hint: byName ? 'Treatment' : byCondition ? 'Treats this' : 'Who it is for',
-          path: '/treatments/' + t.id,
-        });
-      }
-    }
-    for (const person of PRACTITIONERS) {
-      if (person.name.toLowerCase().includes(q) || (person.role || '').toLowerCase().includes(q)) {
-        hits.push({ label: person.name, hint: person.role || 'Practitioner', path: '/practitioners/' + person.id });
-      }
-    }
-    // Guides open on the part of the body the word belongs to.
-    const guides = GUIDE_PLACES
-      .filter((g) => GALLERY_IMAGES.some((src) => {
-        const topic = GUIDE_TOPICS[src] ?? '';
-        return g.words.test(topic) && topic.toLowerCase().includes(q);
-      }))
-      .slice(0, 2)
-      .map((g) => ({ label: `Guides: ${g.label}`, hint: 'Read', path: '/gallery?part=' + encodeURIComponent(g.label) }));
-    return [...hits.slice(0, 6 - guides.length), ...guides];
-  }, [searchQuery]);
+  const [searchSite, setSearchSite] = useState<SearchSite | null>(null);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const fetchSearch = useCallback(() => {
+    if (searchSite) return;
+    import('./data/searchIndex').then(
+      (index) => { setSearchFailed(false); setSearchSite(() => index.searchSite); },
+      () => setSearchFailed(true)
+    );
+  }, [searchSite]);
+  const asked = searchQuery.trim();
+  const { rows: contentMatches, say } = useMemo(
+    () => (searchSite && asked.length > 1 ? searchSite(asked) : { rows: [], say: undefined }),
+    [searchSite, asked]
+  );
 
   /*
    * Commands match on their LABEL only, and only from two characters up.
@@ -610,7 +595,8 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
           */}
           <div
             className={cn("relative group min-w-0 md:w-[200px] xl:w-[400px] flex-1 z-50", isSearchOpen ? "max-sm:absolute max-sm:inset-x-0 max-sm:top-1/2 max-sm:-translate-y-1/2 max-sm:bg-[var(--panel-bg)] max-sm:pr-12" : "max-sm:hidden")}
-            onFocus={() => setIsSearchFocused(true)}
+            onFocus={() => { setIsSearchFocused(true); fetchSearch(); }}
+            onPointerEnter={fetchSearch}
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
                 setIsSearchFocused(false);
@@ -630,15 +616,10 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
                   setIsSearchOpen(false);
                   searchToggleRef.current?.focus();
                 } else if (e.key === 'Enter') {
-                  // Enter takes the first row the dropdown is SHOWING, and the
-                  // dropdown lists treatments and people before commands.
-                  // Reversing that made the key contradict the screen.
-                  if (contentMatches.length > 0) {
-                    openResult(contentMatches[0].path);
-                    (e.target as HTMLInputElement).blur();
-                  } else if (filteredCommands.length > 0) {
-                    executeCommand(filteredCommands[0].id);
-                    setSearchQuery('');
+                  // Enter takes the first row the dropdown is SHOWING, whatever it is.
+                  const first = resultsRef.current?.querySelector<HTMLElement>('[data-result]');
+                  if (first) {
+                    first.click();
                     (e.target as HTMLInputElement).blur();
                   }
                 } else if (e.key === 'ArrowDown') {
@@ -655,14 +636,20 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               // themes meant near-white typing on a near-white box.
               className="w-full bg-slate-100 hover:bg-slate-200 focus:bg-white text-slate-900 placeholder:text-slate-600 border-2 border-transparent focus:border-teal-100 rounded-2xl py-2.5 sm:py-3 pl-10 pr-3 sm:pl-12 sm:pr-6 text-sm focus:ring-8 focus:ring-teal-500/5 transition-all outline-none"
             />
+            {/* Said aloud, so the list is not a surprise found only by arrowing down. */}
+            <span role="status" className="sr-only">
+              {isSearchFocused && searchSite && asked.length > 1
+                ? `${contentMatches.length + filteredCommands.length || 'No'} ${contentMatches.length + filteredCommands.length === 1 ? 'result' : 'results'}. ${say ?? ''}`
+                : ''}
+            </span>
             <AnimatePresence>
-              {isSearchFocused && searchQuery.trim() && (
+              {isSearchFocused && asked && (
                 <motion.div
                   ref={resultsRef}
                   initial={{ opacity: 0, y: 10, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 5, scale: 0.98 }}
-                  className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-50 py-2 max-h-[300px] overflow-y-auto"
+                  className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 py-2 max-h-[min(60dvh,30rem)] overflow-y-auto overscroll-contain"
                   onKeyDown={(e) => {
                     // Arrow keys walk the list; Up from the first row hands
                     // the keyboard back to the box.
@@ -685,28 +672,54 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
                     mousedown guard keeps focus in the search so the list is
                     still mounted when the click arrives.
                   */}
-                  {contentMatches.map((m) => (
-                    <a
-                      key={m.path}
-                      href={m.path}
-                      onMouseDown={(e) => { if (e.button === 0) e.preventDefault(); }}
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                        e.preventDefault();
-                        openResult(m.path);
-                      }}
-                      className="block w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0 focus:bg-slate-50 focus:outline-none"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-bold text-slate-800">{m.label}</span>
-                        <span className="text-[0.8125rem] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md shrink-0">{m.hint}</span>
-                      </div>
-                    </a>
-                  ))}
+                  {say && contentMatches.length > 0 && (
+                    <p className="px-4 pt-2 pb-3 text-sm text-slate-700 border-b border-slate-100">{say}</p>
+                  )}
+                  {contentMatches.map((m) => {
+                    const Icon = RESULT_ICON[m.kind];
+                    const urgent = m.kind === 'urgent';
+                    return (
+                      <a
+                        key={m.label + m.href}
+                        data-result=""
+                        href={m.href}
+                        {...(m.outside === 'tab' && { target: '_blank', rel: 'noopener noreferrer' })}
+                        onMouseDown={(e) => { if (e.button === 0) e.preventDefault(); }}
+                        onClick={(e) => {
+                          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                          if (m.outside) {
+                            // Booking and the telephone are the browser's to open.
+                            setSearchQuery('');
+                            setIsSearchFocused(false);
+                            setIsSearchOpen(false);
+                            return;
+                          }
+                          e.preventDefault();
+                          openResult(m.href);
+                        }}
+                        className={cn(
+                          'flex gap-3 w-full text-left px-4 py-3 transition-colors border-b border-slate-100 last:border-0 focus-inset',
+                          urgent ? 'bg-amber-50 hover:bg-amber-100' : 'hover:bg-slate-50 focus:bg-slate-50'
+                        )}
+                      >
+                        <Icon size={18} aria-hidden="true" className={cn('mt-0.5 shrink-0', urgent ? 'text-amber-800' : 'text-teal-700')} />
+                        <span className="min-w-0 flex-1 space-y-1">
+                          <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <span className={cn('text-[0.9375rem] font-bold leading-snug', urgent ? 'text-amber-950' : 'text-slate-900')}>{m.label}</span>
+                            <span className={cn('text-[0.8125rem] font-bold px-2 py-0.5 rounded-md', urgent ? 'text-amber-950 bg-amber-200' : 'text-teal-800 bg-teal-50')}>{m.hint}</span>
+                          </span>
+                          {m.note && (
+                            <span className={cn('block text-sm leading-snug', urgent ? 'text-amber-950' : 'text-slate-600 line-clamp-2')}>{m.note}</span>
+                          )}
+                        </span>
+                      </a>
+                    );
+                  })}
                   {(filteredCommands.length > 0 || contentMatches.length > 0) ? (
                     filteredCommands.map((cmd) => (
                       <button
                         key={cmd.id}
+                        data-result=""
                         onMouseDown={(e) => { if (e.button === 0) e.preventDefault(); }}
                         onClick={() => {
                           // click, not mousedown: the Enter key on a focused
@@ -727,10 +740,21 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
                   ) : (
                     // Both lists wait for two letters, so after one letter
                     // "Nothing matches" was said before a word was finished.
-                    <div className="px-4 py-6 text-center text-sm text-slate-600">
-                      {searchQuery.trim().length < 2
-                        ? 'Keep typing: a treatment, a condition or a name.'
-                        : `Nothing matches "${searchQuery.trim()}". Try a treatment, a condition we treat, or a practitioner’s name.`}
+                    <div className="px-4 py-6 text-center text-sm text-slate-700 leading-relaxed">
+                      {asked.length < 2 ? (
+                        'Keep typing: a treatment, a problem, a name or a question.'
+                      ) : !searchSite && !searchFailed ? (
+                        'Looking…'
+                      ) : (
+                        <>
+                          {searchFailed ? 'The search did not open. ' : `Nothing here mentions “${asked}”. `}
+                          Ring{' '}
+                          <a href={`tel:${CLINIC.telephoneLink}`} className="inline-flex min-h-11 items-center whitespace-nowrap font-bold text-teal-800 underline underline-offset-4">
+                            {CLINIC.telephone}
+                          </a>{' '}
+                          and ask us.
+                        </>
+                      )}
                     </div>
                   )}
                 </motion.div>
