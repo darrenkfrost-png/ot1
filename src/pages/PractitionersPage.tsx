@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import { cn } from '../lib/utils';
+import { inAddress, useAddressFilters } from '../hooks/useAddressFilters';
 import { BOOKING_URL } from '../constants';
 import { Photo } from '../components/Photo';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -37,8 +38,8 @@ const CARD_VIEWPORT = { once: true, margin: '0px 0px 20% 0px' };
 const CARD_TRANSITIONS = [0, 0.1, 0.2].map((delay) => ({ delay, layout: { duration: 0.3 } }));
 
 export default function PractitionersPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeSpecialty, setActiveSpecialty] = useState('All');
+  // Kept in the address, so Back from a person brings back the same list.
+  const { params, text: searchQuery, type: setSearchQuery, settle, change } = useAddressFilters();
   const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(null);
 
   const FAQS = [
@@ -100,6 +101,8 @@ export default function PractitionersPage() {
     () => ['All', ...SPECIALTY_STEMS.filter(s => PRACTITIONERS.some(p => describes(p, s.stem))).map(s => s.label)],
     []
   );
+  const activeSpecialty = specialties.find((s) => inAddress(s) === params.get('show')) ?? 'All';
+  const setActiveSpecialty = (spec: string) => change({ show: spec === 'All' ? null : inAddress(spec) });
 
   // The search box says "name or speciality", but it used to read only the
   // name and role, so typing "dry needling" or "deep tissue" found nobody.
@@ -131,8 +134,7 @@ export default function PractitionersPage() {
   ].filter(Boolean).join(' ');
 
   const clearFilters = () => {
-    setSearchQuery('');
-    setActiveSpecialty('All');
+    change({ show: null, q: null });
   };
 
   return (
@@ -184,6 +186,7 @@ export default function PractitionersPage() {
               placeholder="Name or speciality"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onBlur={settle}
               className="w-full pl-14 pr-14 py-4 rounded-2xl bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-500 border-2 border-slate-200 focus:border-teal-600 outline-none transition-all shadow-sm text-sm focus:ring-8 focus:ring-teal-500/5 [&::-webkit-search-cancel-button]:appearance-none"
             />
             {searchQuery && (
@@ -206,6 +209,7 @@ export default function PractitionersPage() {
             count said six. */}
         <motion.div
           layout
+          onPointerDownCapture={settle}
           className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8"
         >
           {filteredPractitioners.map((p, i) => (
