@@ -1,7 +1,8 @@
+import PageTop from '../components/PageTop';
 import { GALLERY_IMAGES } from '../data/images';
 import { VIDEOS } from '../data/resources';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, useCallback, useEffect, useRef, type RefObject } from 'react';
+import { useMemo, useState, useCallback, useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, Download, Home, Play, Sparkles, Maximize2, RotateCw } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -70,6 +71,17 @@ const GUIDE_TOPICS: Record<string, string> = {
   '/images/gallery-56.webp': 'The sciatic nerve, the largest nerve in the body',
   '/images/gallery-57.webp': 'Sciatica: similar symptoms, different causes',
 };
+
+const GUIDE_PLACES = [
+  { label: 'Back and sciatica', words: /sciati|spine|spinal|disc\b|\bback\b/i },
+  { label: 'Neck and headaches', words: /neck|headache/i },
+  { label: 'Hip and knee', words: /\bhip\b|knee|pelvi/i },
+  { label: 'Foot and ankle', words: /heel|arch|ankle|plantar/i },
+  { label: 'Arm, jaw and ribs', words: /elbow|jaw|\brib\b/i },
+  { label: 'Long-lasting pain', words: /long-lasting/i },
+  { label: 'Everyday life', words: /desk|sleep|sitting|pregnancy|stress|active people|athletes/i },
+  { label: 'Your treatment', words: /treatment is chosen|approach|massage/i },
+].filter(({ words }) => GALLERY_IMAGES.some((src) => words.test(GUIDE_TOPICS[src] ?? '')));
 
 const guideTopic = (src: string, index: number) =>
   GUIDE_TOPICS[src] ?? `Patient guide ${index + 1}`;
@@ -261,15 +273,15 @@ export default function GalleryPage() {
   const { trackClick } = useAnalytics();
 
   /*
-   * The filters that used to sit here - All / Interior / Clinical / Equipment -
-   * did not filter anything. They cut the list by position, as the comment on
-   * them admitted ("simulated categorization based on index"), so "Interior"
-   * showed the first four guides, which are sciatica infographics, and
-   * "Equipment" showed everything from the ninth onward. A control that
-   * promises to sort by subject and instead returns an arbitrary slice is
-   * worse than no control, so it is gone until the guides carry real subjects.
+   * Choose by where it hurts. Each button matches the guide's real subject (the
+   * words above, read off the guides themselves), a guide can sit under two of
+   * them, and a button is only offered when a guide stands behind it.
    */
-  const filteredImages = GALLERY_IMAGES;
+  const [place, setPlace] = useState('All guides');
+  const filteredImages = useMemo(() => {
+    const words = GUIDE_PLACES.find((g) => g.label === place)?.words;
+    return words ? GALLERY_IMAGES.filter((src) => words.test(GUIDE_TOPICS[src] ?? '')) : GALLERY_IMAGES;
+  }, [place]);
 
   const [isFilmOpen, setIsFilmOpen] = useState(false);
 
@@ -341,7 +353,7 @@ export default function GalleryPage() {
   }, [selectedIndex, isFilmOpen, close, next, prev, rotate]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16">
+    <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6">
 
       {/*
         * THE PAGE HERO - one pattern on Gallery, Resources, Locations, Contact
@@ -352,49 +364,48 @@ export default function GalleryPage() {
         * panel makes the ground the same everywhere, so every colour on it
         * can be chosen once and trusted.
         */}
-      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
-            <Sparkles size={16} aria-hidden="true" /> Guides & film
-          </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Patient <span className="text-teal-300">guides</span></h1>
-          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">Illustrated guides to the problems we treat, and a short film from the clinic.</p>
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
-      </header>
+      <PageTop
+        icon={Sparkles}
+        eyebrow="Guides & film"
+        title={<>Patient <span className="text-teal-300">guides</span></>}
+        lead="Illustrated guides to the problems we treat, and a short film from the clinic."
+      />
 
-      <div className="space-y-10">
+      <div className="space-y-8">
+        <div className="rounded-[2rem] bg-[#fbfdfc] p-5 sm:p-7 shadow-lg">
+          <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-slate-950">Which part of you is it about?</h2>
+          <div role="group" aria-label="Show guides by part of the body" className="mt-4 flex flex-wrap gap-2.5">
+            {['All guides', ...GUIDE_PLACES.map((g) => g.label)].map((label) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={place === label}
+                onClick={() => { setPlace(label); trackClick(`Guides: ${label}`); }}
+                className={`min-h-11 px-4 rounded-xl text-base font-semibold transition-colors ${place === label ? 'bg-teal-700 text-white' : 'bg-white text-slate-800 border border-slate-300 hover:border-teal-600 hover:text-teal-800'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <p role="status" className="mt-4 text-base text-slate-700">
+            {filteredImages.length === 1 ? '1 guide' : `${filteredImages.length} guides`}{place === 'All guides' ? '' : ` about: ${place.toLowerCase()}`}
+          </p>
+        </div>
 
         <motion.div 
           layout
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          variants={{
-            hidden: { opacity: 0 },
-            show: {
-              opacity: 1,
-              transition: {
-                staggerChildren: 0.1
-              }
-            }
-          }}
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
         >
           {/* One card, not a tile with a caption floating below it: the
               picture sits on top and the subject on a solid dark footer inside
               the same rounded shape, so each guide reads as a single object.
               The footer is opaque, so it stays readable whatever the moving
               wallpaper behind it is doing. */}
-          {filteredImages.map((src, index) => (
+          {filteredImages.map((src) => (
             <motion.figure
               layout
               key={src}
               whileHover={{ scale: 1.03, zIndex: 10 }}
-              variants={{
-                hidden: { opacity: 0, scale: 0.9, y: 10 },
-                show: { opacity: 1, scale: 1, y: 0 }
-              }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               className="flex flex-col rounded-[2rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium transition-shadow border border-white/60 crystal-glass"
             >
@@ -404,14 +415,14 @@ export default function GalleryPage() {
                * tile cropped away the top and bottom of every one - which is
                * where their headings and conclusions live.
                */
-              className="aspect-[788/1400] overflow-hidden cursor-pointer relative group rounded-[2rem]"
+              className="aspect-[788/1400] overflow-hidden cursor-pointer relative group rounded-t-[2rem]"
               onClick={() => setSelectedIndex(GALLERY_IMAGES.indexOf(src))}
               /* A tile that only answers the mouse shuts out everyone on a
                  keyboard; role="button" + tabIndex puts it in the tab order,
                  and Enter/Space have to be wired by hand on a div. */
               role="button"
               tabIndex={0}
-              aria-label={`Open guide: ${guideLabel(src, index)}`}
+              aria-label={`Open guide: ${guideLabel(src, GALLERY_IMAGES.indexOf(src))}`}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
@@ -430,8 +441,8 @@ export default function GalleryPage() {
                 only by squinting at a thumbnail. Hidden from screen readers
                 because the tile above already says it. Repeated subjects are
                 numbered so the duplicates can be told apart. */}
-            <figcaption aria-hidden="true" className="bg-slate-950/90 px-3 py-2.5 text-sm font-medium leading-snug text-white">
-              {guideLabel(src, index)}
+            <figcaption aria-hidden="true" className="grow rounded-b-[2rem] bg-slate-950 px-4 pt-3 pb-4 text-sm font-medium leading-snug text-white">
+              {guideLabel(src, GALLERY_IMAGES.indexOf(src))}
             </figcaption>
             </motion.figure>
           ))}
@@ -439,9 +450,9 @@ export default function GalleryPage() {
       </div>
 
       <motion.section 
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
+        viewport={{ once: true, margin: '0px 0px 20% 0px' }}
         className="bg-slate-900 rounded-[2.5rem] md:rounded-[3rem] p-7 sm:p-12 md:p-16 lg:p-20 text-white relative overflow-hidden flex flex-col md:flex-row items-center gap-8 md:gap-16 holographic-border shadow-glow-teal"
       >
         <div className="relative z-10 flex-1 space-y-6 md:space-y-8">

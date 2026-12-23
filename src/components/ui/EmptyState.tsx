@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'motion/react';
+import { CLINIC } from '../../constants';
 
 /**
  * The shared "nothing matched" panel for the Treatments and Practitioners
@@ -21,7 +22,7 @@ export function EmptyState({ icon: Icon, message, onClear, clearLabel }: EmptySt
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="col-span-full text-center py-24 bg-white rounded-[3rem] border border-slate-100 shadow-sm"
+      className="col-span-full text-center py-14 px-6 bg-[#fbfdfc] rounded-[2rem] shadow-lg"
     >
       <div className="max-w-xs mx-auto space-y-5">
         <div
@@ -34,10 +35,14 @@ export function EmptyState({ icon: Icon, message, onClear, clearLabel }: EmptySt
         <button
           type="button"
           onClick={onClear}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition-colors"
+          className="inline-flex items-center gap-2 px-6 min-h-12 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-base font-bold transition-colors"
         >
           {clearLabel}
         </button>
+        <p className="text-base text-slate-700">
+          Not sure what you need?{' '}
+          <a href={`tel:${CLINIC.telephoneLink}`} className="font-semibold text-teal-800 underline underline-offset-4 whitespace-nowrap">Ring {CLINIC.telephone}</a>
+        </p>
       </div>
     </motion.div>
   );

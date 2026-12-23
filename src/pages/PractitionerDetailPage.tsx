@@ -74,7 +74,7 @@ export default function PractitionerDetailPage() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-5xl mx-auto space-y-10"
+      className="max-w-7xl mx-auto space-y-10"
     >
 
       {/* On a phone the photo and contact card stack first, so the name came
@@ -100,6 +100,7 @@ export default function PractitionerDetailPage() {
             <Photo src={practitioner.image} alt={practitioner.name} label={practitioner.name} loading="eager" fetchPriority="high" />
           </motion.div>
           
+          <div className="md:sticky md:top-28">
           <motion.div 
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -160,6 +161,7 @@ export default function PractitionerDetailPage() {
               </a>
             </div>
           </motion.div>
+          </div>
         </div>
 
         <div className="md:col-span-8 space-y-12">

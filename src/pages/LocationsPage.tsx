@@ -1,3 +1,4 @@
+import PageTop from '../components/PageTop';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Globe, Navigation, Shield, MapPin, Clock, Phone, Mail, ChevronRight } from 'lucide-react';
@@ -71,24 +72,18 @@ export default function LocationsPage() {
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16"
+      className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6"
     >
       {/* THE PAGE HERO - the same panel, eyebrow, headline and lead as Gallery,
           Resources, Contact and Questions. Straight on the wallpaper the teal
           eyebrow measured 3.3:1 and the lead 4.1:1; on a solid dark ground
           both clear 9:1 wherever the page is scrolled to. */}
-      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
-            <MapPin size={16} aria-hidden="true" /> Herne Bay, Kent
-          </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Find the Clinic</h1>
-          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">
-            One clinic, on Herne Bay High Street. Here is how to find us, and when we are open.
-          </p>
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
-      </header>
+      <PageTop
+        icon={MapPin}
+        eyebrow="Herne Bay, Kent"
+        title="Find the Clinic"
+        lead="One clinic, on Herne Bay High Street. Here is how to find us, and when we are open."
+      />
 
       {/* One clinic, so one wide card: picture beside the details on a big
           screen. In a three-column grid it filled the left third and left
@@ -100,13 +95,18 @@ export default function LocationsPage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.1 }}
-            className="group bg-white rounded-[2.5rem] md:rounded-[3rem] border border-slate-100 shadow-premium hover:shadow-2xl transition-all overflow-hidden flex flex-col xl:flex-row"
+            className="group bg-white rounded-[2rem] md:rounded-[3rem] shadow-premium hover:shadow-2xl transition-all overflow-hidden flex flex-col xl:flex-row"
           >
-            <div className="relative aspect-video xl:aspect-auto xl:w-5/12 xl:min-h-[26rem] shrink-0 overflow-hidden">
-              <img src={loc.image} alt={`${loc.name} emblem`} loading="lazy" decoding="async" width={1280} height={720} className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
-              {/* Solid dark chips: the emblem behind them is mid-grey, and white
-                  text on a see-through white chip over it would be hard to read. */}
-              <div className="absolute top-6 left-6 right-6 flex flex-wrap gap-2">
+            <div className="hero-sea relative flex flex-col justify-between gap-8 p-7 sm:p-10 xl:w-5/12 xl:min-h-[26rem] shrink-0 overflow-hidden">
+              {/* The address, large enough to read from a car. The logo stood here
+                  as a picture; there is no photograph of the front door yet, and
+                  a stock one would send people looking for the wrong building. */}
+              <p className="text-white">
+                <span className="block font-display font-medium text-[5.5rem] sm:text-[8rem] leading-[0.85] tracking-tight">{CLINIC.address.line1.split(' ')[0]}</span>
+                <span className="block mt-3 font-display font-medium text-3xl sm:text-4xl tracking-tight">{CLINIC.address.line1.replace(/^\d+\s/, '')}</span>
+                <span className="block mt-1 text-xl text-teal-100">{CLINIC.address.town}, {CLINIC.address.postcode}</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
                 {loc.tags.map(tag => (
                   <span key={tag} className="px-3 py-1 bg-slate-950/85 text-white text-[0.8125rem] font-semibold rounded-lg border border-white/20">
                     {tag}
@@ -118,7 +118,7 @@ export default function LocationsPage() {
             <div className="p-7 sm:p-10 md:p-12 flex-1 flex flex-col space-y-6">
               <div>
                 <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-900 group-hover:text-teal-700 transition-colors mb-2">{loc.name}</h2>
-                <div className="flex gap-2 text-slate-600 font-medium text-sm">
+                <div className="flex gap-2 text-slate-700 font-medium text-base">
                   <MapPin size={16} className="shrink-0 text-teal-700" aria-hidden="true" />
                   <span>{loc.address}</span>
                 </div>
@@ -166,7 +166,7 @@ export default function LocationsPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackClick(`Get Directions: ${loc.name}`)}
-                  className="w-full xl:w-fit xl:px-10 flex items-center justify-center gap-3 py-4 bg-slate-950 text-white rounded-2xl font-bold transition-all hover:bg-teal-700 group/btn"
+                  className="w-full sm:w-fit sm:px-10 min-h-14 flex items-center justify-center gap-3 py-4 bg-teal-700 text-white text-lg rounded-2xl font-bold transition-all hover:bg-teal-800 group/btn"
                 >
                   <Navigation size={18} className="group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
                   Get Directions
@@ -235,10 +235,10 @@ export default function LocationsPage() {
            </div>
            <div className="relative">
               {/* Decoration only. This was a stock photograph of an empty
-                  operating theatre, and the clinic does no surgery. The dark
-                  field of the practice's own emblem takes its place. */}
+                  operating theatre, and the clinic does no surgery. A quiet
+                  sea panel carries the rating. */}
               <div className="aspect-[4/3] rounded-[3rem] overflow-hidden border border-white/10">
-                 <img src="/video/emblem-field.jpg" loading="lazy" decoding="async" width={1280} height={720} className="w-full h-full object-cover opacity-50" alt="" />
+                 <div className="hero-sea w-full h-full" />
                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
               </div>
               <a

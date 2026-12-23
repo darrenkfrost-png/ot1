@@ -1,3 +1,4 @@
+import PageTop from '../components/PageTop';
 import { motion, AnimatePresence } from 'motion/react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2, ArrowRight, Clock, ShieldCheck, AlertTriangle, AlertCircle, ChevronDown, Calendar, ExternalLink, Smartphone } from 'lucide-react';
@@ -258,7 +259,7 @@ export default function ContactPage() {
     <motion.div 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16"
+      className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6"
     >
       {/* THE PAGE HERO - the same panel, eyebrow, headline and lead as Gallery,
           Resources, Locations and Questions. It used to be the top of the left
@@ -266,20 +267,12 @@ export default function ContactPage() {
           squeezed into a third of the page, the headline broke into four
           lines. Full width on a solid dark ground it reads the same wherever
           the page is scrolled to. */}
-      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
-            <MessageSquare size={16} aria-hidden="true" /> Get in Touch
-          </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">
-            Let's start your <span className="text-teal-300">recovery.</span>
-          </h1>
-          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">
-            Questions about a treatment, times or prices? Send a message, or ring the clinic.
-          </p>
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
-      </header>
+      <PageTop
+        icon={MessageSquare}
+        eyebrow="Get in touch"
+        title={<>Let's start your <span className="text-teal-300">recovery.</span></>}
+        lead="Questions about a treatment, times or prices? Send a message, or ring the clinic."
+      />
 
       {/* Side by side only from 1280px up. With the sidebar taking 280px, a
           1024px screen left the form column 254px wide and the details column
@@ -292,7 +285,7 @@ export default function ContactPage() {
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Phone size={24} aria-hidden="true" />
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <p className="text-[0.8125rem] font-semibold text-slate-600  ">Telephone</p>
               <a href={`tel:${CLINIC.telephoneLink}`} className="text-xl font-bold text-slate-900 hover:text-teal-700 transition-colors block">
                 {CLINIC.telephone}
@@ -321,7 +314,7 @@ export default function ContactPage() {
               <a href={`mailto:${CLINIC.email}`} className="text-sm sm:text-base font-bold text-slate-900 hover:text-teal-700 transition-colors block break-words">
                 <EmailText email={CLINIC.email} />
               </a>
-              <p className="text-xs text-slate-600 font-medium">We answer as soon as we can</p>
+              <p className="text-sm text-slate-600 font-medium">We answer as soon as we can</p>
             </div>
           </div>
 
@@ -329,34 +322,11 @@ export default function ContactPage() {
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <MapPin size={24} aria-hidden="true" />
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <p className="text-[0.8125rem] font-semibold text-slate-600  ">The Clinic</p>
               <p className="text-xl font-bold text-slate-900">{CLINIC.address.town}, {CLINIC.address.county}</p>
-              <p className="text-xs text-slate-600 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
+              <p className="text-sm text-slate-600 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
             </div>
-          </div>
-
-          <div className="p-6 sm:p-8 bg-slate-950 rounded-[2rem] sm:rounded-[3rem] text-white relative overflow-hidden group md:col-span-2 xl:col-span-1">
-             <div className="relative z-10 flex items-center gap-4 sm:gap-6">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 flex items-center justify-center text-teal-400 shrink-0">
-                  <ShieldCheck size={32} aria-hidden="true" />
-                </div>
-                <div>
-                   <h2 className="text-lg font-bold">What happens to your message</h2>
-                   {/*
-                     * This said "kept in line with GDPR": a legal claim made on
-                     * the clinic's behalf, with nothing to point to. It should
-                     * link the clinic's privacy statement instead — but that
-                     * page (CLINIC.policies.privacy) shows only its heading;
-                     * checked in a real browser, its document area is empty.
-                     * A link to a blank page would be a second false comfort,
-                     * so the claim is gone and the link waits for a real
-                     * privacy notice from the clinic.
-                     */}
-                   <p className="mt-1 text-slate-300 text-sm font-light">What you send here goes to the clinic and is used only to answer your message. It travels over an encrypted connection. If you would like to know how the clinic keeps your details, please ask.</p>
-                </div>
-             </div>
-             <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-1000"></div>
           </div>
         </div>
 
@@ -626,6 +596,28 @@ export default function ContactPage() {
               </motion.div>
             )}
           </AnimatePresence>
+          <div className="p-6 sm:p-8 bg-slate-950 rounded-[2rem] sm:rounded-[3rem] text-white relative overflow-hidden group mt-6">
+             <div className="relative z-10 flex items-center gap-4 sm:gap-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white/10 flex items-center justify-center text-teal-400 shrink-0">
+                  <ShieldCheck size={32} aria-hidden="true" />
+                </div>
+                <div>
+                   <h2 className="text-lg font-bold">What happens to your message</h2>
+                   {/*
+                     * This said "kept in line with GDPR": a legal claim made on
+                     * the clinic's behalf, with nothing to point to. It should
+                     * link the clinic's privacy statement instead — but that
+                     * page (CLINIC.policies.privacy) shows only its heading;
+                     * checked in a real browser, its document area is empty.
+                     * A link to a blank page would be a second false comfort,
+                     * so the claim is gone and the link waits for a real
+                     * privacy notice from the clinic.
+                     */}
+                   <p className="mt-1 text-slate-200 text-base">What you send here goes to the clinic and is used only to answer your message. It travels over an encrypted connection. If you would like to know how the clinic keeps your details, please ask.</p>
+                </div>
+             </div>
+             <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-1000"></div>
+          </div>
         </div>
       </div>
     </motion.div>

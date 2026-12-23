@@ -393,15 +393,15 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
         */}
       <div
         aria-hidden="true"
-        className="absolute top-8 left-8 z-10 hidden xl:block text-left font-mono text-[0.8125rem] space-y-1 text-teal-400 select-none whitespace-nowrap pointer-events-none"
+        className="absolute top-8 left-8 z-10 hidden xl:block text-left text-sm font-medium space-y-1.5 text-teal-100 select-none whitespace-nowrap pointer-events-none"
       >
-        <div>{'>'} {CLINIC.name}</div>
-        <div>{'>'} {CLINIC.address.line1}, {CLINIC.address.town}</div>
+        <div>{CLINIC.name}</div>
+        <div>{CLINIC.address.line1}, {CLINIC.address.town}</div>
         {CLINIC.openingHours.map((slot) => (
-          <div key={slot.days}>{'>'} {slot.days}: {slot.hours}</div>
+          <div key={slot.days}>{slot.days}: {slot.hours}</div>
         ))}
-        <div>{'>'} {CLINIC.regulator.abbreviation} registered osteopaths</div>
-        <div>{'>'} Tel {CLINIC.telephone}</div>
+        <div>{CLINIC.regulator.abbreviation} registered osteopaths</div>
+        <div>Tel {CLINIC.telephone}</div>
       </div>
 
       {/*
@@ -419,8 +419,8 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
         <motion.div
            initial={{ opacity: 0, y: calm ? 0 : 30 }}
            animate={{ opacity: 1, y: 0 }}
-           transition={{ delay: 0.5, duration: 1 }}
-           className="mb-16 short-screen:mb-8 flex flex-col items-center"
+           transition={{ delay: 0.1, duration: 0.8 }}
+           className="mb-9 short-screen:mb-6 flex flex-col items-center"
         >
           <div className="relative mb-8 short-screen:mb-4 group">
              <div className="absolute inset-x-0 bottom-0 h-1/2 bg-teal-500/20 blur-3xl rounded-full opacity-50"></div>
@@ -450,6 +450,24 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
           </h1>
         </motion.div>
 
+        <motion.button
+          ref={enterRef}
+          initial={{ opacity: 0, scale: calm ? 1 : 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+          onClick={onComplete}
+          /* A held Enter key repeats. Without this, the press that skipped the
+             film could carry straight on through the door as well. */
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && e.repeat) e.preventDefault();
+          }}
+          className="group relative px-10 py-5 bg-teal-300 hover:bg-white text-slate-950 rounded-2xl font-semibold text-lg overflow-hidden transition-all shadow-glow-teal active:scale-[0.98] flex items-center gap-4 focus-visible:outline-teal-400 outline-offset-4 cinematic-glow"
+        >
+          <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
+          <span className="relative z-10">Enter to begin</span>
+          <ArrowRight className="relative z-10 group-hover:translate-x-2 transition-transform" />
+        </motion.button>
+
         {/*
           * Three tiers following the patient, not the process: the worry that
           * brings someone here, the attention it gets, and the work done
@@ -465,9 +483,9 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
           animate="visible"
           variants={{
             hidden: {},
-            visible: { transition: { staggerChildren: 0.18, delayChildren: 1 } },
+            visible: { transition: { staggerChildren: 0.12, delayChildren: 0.5 } },
           }}
-          className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-14 short-screen:mb-8 text-left"
+          className="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mt-14 short-screen:mt-9 mb-12 short-screen:mb-8 text-left"
         >
           {[
             {
@@ -494,13 +512,13 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
               }}
               className="relative rounded-[1.75rem] border border-white/10 bg-slate-950/55 backdrop-blur-md p-6 short-screen:p-5 shadow-2xl"
             >
-              <span className="block text-[0.8125rem] font-black tracking-[0.35em] text-teal-400 mb-3">
+              <span className="block text-[0.8125rem] font-black text-teal-300 mb-3">
                 {tier.step}
               </span>
               <h2 className="text-xl md:text-2xl font-display font-medium text-white mb-2 tracking-tight">
                 {tier.title}
               </h2>
-              <p className="text-sm text-slate-300/85 font-light leading-relaxed">{tier.body}</p>
+              <p className="text-[0.9375rem] text-slate-100 leading-relaxed">{tier.body}</p>
             </motion.li>
           ))}
         </motion.ol>
@@ -547,24 +565,6 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
             </li>
           ))}
         </ul>
-
-        <motion.button
-          ref={enterRef}
-          initial={{ opacity: 0, scale: calm ? 1 : 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 1.5, duration: 0.8 }}
-          onClick={onComplete}
-          /* A held Enter key repeats. Without this, the press that skipped the
-             film could carry straight on through the door as well. */
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && e.repeat) e.preventDefault();
-          }}
-          className="group relative px-10 py-5 bg-teal-600 hover:bg-teal-500 text-slate-950 rounded-2xl font-semibold text-lg overflow-hidden transition-all shadow-glow-teal active:scale-[0.98] flex items-center gap-4 focus-visible:outline-teal-400 outline-offset-4 cinematic-glow"
-        >
-          <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
-          <span className="relative z-10">Enter to begin</span>
-          <ArrowRight className="relative z-10 group-hover:translate-x-2 transition-transform" />
-        </motion.button>
 
         {/* Pick how the artwork moves. The choice is remembered. */}
         <motion.div

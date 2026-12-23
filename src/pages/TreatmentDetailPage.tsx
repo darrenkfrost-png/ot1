@@ -18,7 +18,7 @@ import {
   Phone,
   Calendar
 } from 'lucide-react';
-import { REVIEWS } from '../data/reviews';
+import { REVIEWS, REVIEWS_SOURCE } from '../data/reviews';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useId } from 'react';
 import { cn } from '../lib/utils';
@@ -213,7 +213,7 @@ export default function TreatmentDetailPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {t.techniques.map((tech, idx) => (
                   <motion.div 
-                    initial={{ opacity: 0, x: -10 }}
+                    initial={{ x: -10 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.1 }}
                     key={idx} 
@@ -440,13 +440,17 @@ export default function TreatmentDetailPage() {
                    </div>
                  ))}
               </div>
-              <div className="relative aspect-video rounded-[2rem] overflow-hidden border border-white/10 group-hover:border-teal-500/30 transition-colors">
-                {/* The clinic's own emblem. This was a stock photo of a crowd
-                    at an outdoor party, described to screen readers as "Patient
-                    training during an active rehabilitation session", sitting
-                    beside real reviewers' names. Decorative, so alt is empty. */}
-                <img src="/video/emblem-close.jpg" width={1280} height={720} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000" />
-              </div>
+              <a
+                href={REVIEWS_SOURCE.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hero-sea focus-inset rounded-[2rem] p-8 flex flex-col items-start justify-center min-h-56 text-white"
+              >
+                <span className="font-display font-medium text-7xl leading-none tracking-tight">{REVIEWS_SOURCE.rating}</span>
+                <span className="mt-3 text-lg text-teal-100">{REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</span>
+                <span className="mt-4 text-base font-semibold underline underline-offset-4">Read them on Google</span>
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </div>
             <div className="absolute top-0 right-0 w-64 h-64 bg-teal-500/10 rounded-full blur-[100px] -mr-32 -mt-32"></div>
           </section>

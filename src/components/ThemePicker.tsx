@@ -5,7 +5,7 @@ import { useSettings } from '../context/SettingsContext';
 import { cn } from '../lib/utils';
 import { THEMES } from '../lib/themes';
 
-export default function ThemePicker() {
+export default function ThemePicker({ inMenu = false }: { inMenu?: boolean }) {
   const { settings, updateSetting } = useSettings();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,9 +37,12 @@ export default function ThemePicker() {
         aria-expanded={isOpen}
         aria-label={`Appearance — currently ${current.name}`}
         title="Appearance"
-        className="p-3 rounded-full hover:bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] relative transition-all cursor-pointer focus-visible:outline-teal-500 group"
+        className={inMenu
+          ? 'w-full min-h-12 flex items-center gap-4 px-4 rounded-2xl text-[0.9375rem] font-semibold text-[var(--panel-text)] hover:bg-[var(--panel-hover)] transition-colors text-left focus-inset group'
+          : 'p-3 rounded-full hover:bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] relative transition-all cursor-pointer focus-visible:outline-teal-500 group'}
       >
-        <Palette size={21} className="group-hover:rotate-12 transition-transform" />
+        <Palette size={inMenu ? 20 : 21} aria-hidden="true" className={cn('group-hover:rotate-12 transition-transform', inMenu && 'ml-1.5')} />
+        {inMenu && 'Colours'}
       </button>
 
       <AnimatePresence>
@@ -53,9 +56,11 @@ export default function ThemePicker() {
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             /* Nine of them, so the list scrolls rather than running off the
                bottom of a laptop screen. */
-            className="absolute right-0 mt-3 w-72 max-h-[70vh] overflow-y-auto rounded-[1.5rem] border border-[var(--panel-border)] bg-[var(--panel-bg)] backdrop-blur-3xl shadow-premium-lg p-2 z-50"
+            className={inMenu
+              ? 'my-1 rounded-[1.25rem] border border-[var(--panel-border)] p-1'
+              : 'absolute right-0 mt-3 w-72 max-h-[70vh] overflow-y-auto rounded-[1.5rem] border border-[var(--panel-border)] bg-[var(--panel-bg)] backdrop-blur-3xl shadow-premium-lg p-2 z-50'}
           >
-            <p className="sticky top-0 bg-[var(--panel-bg)] px-3 pt-2 pb-3 text-[0.8125rem] font-semibold text-[var(--panel-text-muted)]">
+            <p className={inMenu ? 'sr-only' : "sticky top-0 bg-[var(--panel-bg)] px-3 pt-2 pb-3 text-[0.8125rem] font-semibold text-[var(--panel-text-muted)]"}>
               Appearance
             </p>
 

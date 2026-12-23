@@ -48,13 +48,13 @@ export default function MobileNavDock() {
       <Link
         to={item.path}
         className={cn(
-          'flex flex-col items-center justify-center min-w-0 min-h-14 py-1.5 px-1 rounded-2xl transition-all relative',
-          isActive ? 'text-teal-400 font-semibold' : 'text-slate-200 hover:text-white'
+          'flex flex-col items-center justify-center shrink-0 min-w-14 min-h-14 py-1.5 px-1 rounded-2xl transition-all relative',
+          isActive ? 'text-teal-300 font-semibold' : 'text-slate-100 hover:text-white'
         )}
         onClick={() => trackClick(`Mobile Dock Nav: ${item.label}`)}
       >
-        <Icon size={19} className={cn('transition-transform duration-300 shrink-0', isActive ? 'scale-110 text-teal-400' : '')} />
-        <span className="text-xs font-semibold tracking-tight mt-1 text-center leading-tight truncate max-w-full">{item.label}</span>
+        <Icon size={19} className={cn('transition-transform duration-300 shrink-0', isActive ? 'scale-110 text-teal-300' : '')} />
+        <span className="text-xs font-semibold tracking-tight mt-1 text-center leading-tight whitespace-nowrap">{item.label}</span>
         {isActive && (
           <motion.div
             layoutId="dock-active-indicator"
@@ -90,18 +90,19 @@ export default function MobileNavDock() {
       rel="noopener noreferrer"
       onClick={() => trackClick('Mobile Dock Book Now')}
       aria-label="Book an appointment — opens our booking system in a new tab"
-      className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-slate-950 px-3 min-h-14 rounded-2xl font-bold text-xs tracking-tight shadow-lg shadow-teal-500/20 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer border border-teal-400/20 whitespace-nowrap"
+      className="bg-teal-300 hover:bg-white text-slate-950 px-3.5 min-h-14 rounded-2xl font-bold text-xs tracking-tight transition-colors flex flex-col items-center justify-center gap-1"
     >
-      <Calendar size={15} className="animate-pulse shrink-0" />
+      <Calendar size={19} className="shrink-0" aria-hidden="true" />
       <span>Book</span>
     </a>
   );
 
   return (
-    <div className="fixed bottom-4 left-3 right-3 sm:left-4 sm:right-4 z-[51] lg:hidden">
-      <div className="bg-slate-950/90 backdrop-blur-3xl crystal-glass border border-white/10 rounded-[2rem] py-2.5 px-2.5 shadow-premium-lg max-w-lg mx-auto relative overflow-hidden holographic-border">
-        {/* Fine gold/teal holographic line sweep */}
-        <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-teal-500/55 to-transparent" />
+    <div className="fixed bottom-0 inset-x-0 z-[51] lg:hidden">
+      {/* Fixed to the foot of the screen, solid, and edge to edge. It used to be
+          a see-through pill floating over the page, with words showing round it. */}
+      <div className="bg-slate-950 border-t border-white/15 rounded-t-3xl pt-2 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] shadow-[0_-18px_40px_-20px_rgba(2,24,30,0.8)] relative">
+        <div className="max-w-lg mx-auto">
 
         {twoRow ? (
           <div className="flex flex-col gap-2">
@@ -115,17 +116,18 @@ export default function MobileNavDock() {
           </div>
         ) : (
           <div className="flex items-stretch gap-1">
-            <div className="grid grid-cols-3 flex-1 min-w-0 gap-0.5">
+            <div className="flex flex-1 min-w-0 justify-between sm:justify-around">
               {navItems.map((item) => <NavCell key={item.path} item={item} />)}
             </div>
             {/* The divider that sets the pages apart from the actions. */}
-            <div className="w-px self-stretch bg-white/15 shrink-0 mx-1" />
+            <div className="w-px self-stretch bg-white/15 shrink-0 mx-1.5" />
             <div className="flex items-stretch gap-1.5 shrink-0">
               {callButton}
               {bookButton}
             </div>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

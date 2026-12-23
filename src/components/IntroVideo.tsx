@@ -204,10 +204,10 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
         animate={showName ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         aria-hidden={!showName}
-        className="absolute inset-x-0 bottom-28 sm:bottom-[13%] px-6 text-center text-white pointer-events-none font-display"
+        className="absolute inset-x-0 bottom-28 px-6 text-center sm:right-auto sm:bottom-7 sm:left-3 lg:left-8 sm:text-left text-white pointer-events-none font-display"
       >
-        <span className="block font-medium tracking-tight leading-tight text-[clamp(1.75rem,4.6vw,4.25rem)]">{NAME_MAIN}</span>
-        <span className="block font-medium leading-tight text-[clamp(1.25rem,2.4vw,2.25rem)] text-teal-100">{NAME_PLACE}</span>
+        <span className="block font-medium tracking-tight leading-tight text-[clamp(1.75rem,3.4vw,3.25rem)]">{NAME_MAIN}</span>
+        <span className="block font-medium leading-tight text-[clamp(1.15rem,1.8vw,1.75rem)] text-teal-100">{NAME_PLACE}</span>
       </motion.p>
 
       <div className="absolute bottom-0 inset-x-0 h-1 bg-white/10">

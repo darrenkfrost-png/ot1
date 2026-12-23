@@ -1,3 +1,4 @@
+import PageTop, { TopFact } from '../components/PageTop';
 import { useState, useMemo } from 'react';
 import { TREATMENTS, PRACTITIONERS, type Treatment } from '../data';
 import { Link } from 'react-router-dom';
@@ -37,9 +38,9 @@ import { EmptyState } from '../components/ui/EmptyState';
 // through parent variants, which only reached the cards that mounted with it,
 // so any card remounting after the first filter sat at opacity 0 and the page
 // looked empty.
-const CARD_HIDDEN = { opacity: 0, y: 30 };
+const CARD_HIDDEN = { y: 30 };
 const CARD_SHOWN = { opacity: 1, y: 0 };
-const CARD_VIEWPORT = { once: true };
+const CARD_VIEWPORT = { once: true, margin: '0px 0px 20% 0px' };
 
 // Acupuncture and Hypnotherapy used to hide together under "Wellness", a word
 // nobody looking for acupuncture would guess. Each now has its own tab, as on
@@ -100,75 +101,23 @@ export default function TreatmentsPage() {
   const helpSpanMd = filteredTreatments.length % 2 === 0 ? 'md:max-[1360px]:col-span-2' : 'md:max-[1360px]:col-span-1';
 
   return (
-    <div className="max-w-7xl mx-auto space-y-16 pb-24">
+    <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6">
 
       {/* Padding, corner radius and the lead paragraph step down on a phone:
           at p-12 the text column was about 247px wide and the lead ran to ten
           lines of 24px type. */}
-      <header className="relative bg-slate-950 rounded-[2.5rem] md:rounded-[4rem] p-7 sm:p-12 md:p-24 text-white shadow-3xl overflow-hidden group holographic-border">
-        <div className="absolute inset-0 z-0 opacity-40">
-           <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none"></div>
-           {/* A photograph from the clinic's own website (whether it shows
-               the building is for the clinic to say). It sits behind a
-               gradient as atmosphere, so screen readers skip it rather than
-               being told what it is. */}
-           <img src={headerImage} fetchPriority="high" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[20s]" alt="" />
-           <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/40 md:via-slate-950/80 md:to-transparent"></div>
-        </div>
-        <div className="relative z-10 max-w-3xl space-y-8">
-          <span className="inline-flex items-center gap-3 px-5 py-2 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-400/20 text-teal-400 font-bold text-sm mb-4">
-            <Sparkles size={16} className="animate-pulse" /> What we offer
-          </span>
-          <h1 className="text-5xl sm:text-6xl md:text-8xl font-display font-medium text-white mb-6 tracking-tighter leading-[0.9] break-words">Our <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">treatments</span></h1>
-          <p className="text-lg sm:text-2xl text-slate-300 font-light leading-relaxed max-w-2xl border-l-4 border-teal-500 pl-5 sm:pl-8">Osteopathy, massage, acupuncture, foot care and hypnotherapy, under one roof on Herne Bay High Street.</p>
-
-          <div className="flex flex-wrap gap-4 sm:gap-6 pt-4">
-            <div className="flex items-center gap-3 px-5 sm:px-6 py-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">
-              <ShieldCheck size={20} className="text-teal-400" />
-              {/* Only the osteopaths are GOsC-registered; this header sits over
-                  massage, foot care and hypnotherapy too, so it says whose. */}
-              <span className="text-sm font-bold text-slate-200">GOsC-registered osteopaths</span>
-            </div>
-            <div className="flex items-center gap-3 px-5 sm:px-6 py-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">
-              <Zap size={20} className="text-amber-400" />
-              <span className="text-sm font-bold text-slate-200">Book Online Any Time</span>
-            </div>
-          </div>
-        </div>
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-teal-500/10 rounded-full blur-[160px] -mr-48 -mt-48"></div>
-      </header>
-
-      {/* Expanded Quick Stats for Treatments */}
-      {/* On a phone each figure is a short row (icon, then the figure and its
-          label) instead of a 250px tile, so the four of them take about 440px
-          rather than over 1000px before the first treatment appears. */}
-      <section className="grid grid-cols-1 sm:max-[1200px]:grid-cols-2 min-[1200px]:grid-cols-4 gap-4 sm:gap-8">
-        {/*
-          Every figure here can be checked. It previously read 99% patient
-          retention, a 94.2% success rate and 12+ specialists — none of which
-          came from anywhere, and the last of which contradicted the practice's
-          own team page. The counts are counted and the rating comes from the
-          one place it lives, so no page can drift out of step with another.
-        */}
-        {[
-          { label: "Google rating", val: REVIEWS_SOURCE.rating, sub: `from ${REVIEWS_SOURCE.count} reviews`, icon: Heart },
-          { label: "Practising since", val: `${CLINIC.establishedYear}`, sub: "in Herne Bay", icon: Clock },
-          { label: "Treatments", val: `${TREATMENTS.length}`, sub: "from osteopathy to footcare", icon: Activity },
-          { label: "Practitioners", val: `${PRACTITIONERS.length}`, sub: "at one clinic", icon: Users }
-        ].map((stat, i) => (
-          <div key={i} className="relative bg-white p-5 sm:max-[1200px]:p-6 min-[1200px]:p-8 rounded-[2rem] min-[1200px]:rounded-[2.5rem] border border-slate-100 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] crystal-glass holographic-border flex flex-row min-[1200px]:flex-col items-center gap-4 min-[1200px]:gap-0 text-left min-[1200px]:text-center group hover:-translate-y-2 transition-all overflow-hidden">
-             <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
-             <div className="relative z-10 shrink-0 w-12 h-12 min-[1200px]:w-14 min-[1200px]:h-14 bg-teal-50 rounded-2xl flex items-center justify-center text-teal-700 min-[1200px]:mb-6 group-hover:bg-teal-700 group-hover:text-white transition-all duration-500 shadow-sm border border-teal-100/50">
-               <stat.icon size={24} />
-             </div>
-             <div className="relative z-10 min-w-0 min-[1200px]:contents">
-             <div className="relative z-10 text-3xl font-display font-bold text-slate-900 mb-1">{stat.val}</div>
-             <div className="relative z-10 text-[0.8125rem] font-semibold text-teal-700 mb-1">{stat.label}</div>
-             <div className="relative z-10 text-xs text-slate-600 font-light">{stat.sub}</div>
-             </div>
-          </div>
-        ))}
-      </section>
+      <PageTop
+        icon={Sparkles}
+        eyebrow="What we offer"
+        title={<>Our <span className="text-teal-300">treatments</span></>}
+        lead="Osteopathy, massage, acupuncture, foot care and hypnotherapy, under one roof on Herne Bay High Street."
+        image={headerImage}
+      >
+        {/* Only the osteopaths are GOsC-registered; this also sits over massage,
+            foot care and hypnotherapy, so it says whose. */}
+        <TopFact icon={ShieldCheck}>GOsC-registered osteopaths</TopFact>
+        <TopFact icon={Zap}>Book online any time</TopFact>
+      </PageTop>
 
       <div className="space-y-12">
         {/* The tabs and the search box are stacked, tabs first. Side by side
@@ -176,7 +125,7 @@ export default function TreatmentsPage() {
             another 430, and the content column (beside the sidebar) is never
             wider than ~1280px, so the last tab or two always dropped onto a
             second line of their own. Stacked, the tabs have the whole row. */}
-        <div className="flex flex-col gap-5 bg-slate-50/50 backdrop-blur-xl p-5 sm:p-6 rounded-[2rem] sm:rounded-[3rem] border border-slate-100 shadow-inner">
+        <div className="flex flex-col gap-5 bg-[#fbfdfc] p-5 sm:p-6 rounded-[2rem] sm:rounded-[3rem] shadow-lg">
           <div className="flex items-center flex-wrap gap-2.5 sm:gap-3">
             {CATEGORIES.map((cat) => (
               <button
@@ -185,10 +134,10 @@ export default function TreatmentsPage() {
                 onClick={() => setActiveCategory(cat)}
                 aria-pressed={activeCategory === cat}
                 className={cn(
-                  "px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-[0.8125rem] font-semibold transition-all",
+                  "px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-base font-semibold transition-all",
                   activeCategory === cat
                     ? "bg-teal-700 text-white shadow-2xl shadow-teal-500/30 ring-4 ring-teal-500/10"
-                    : "bg-white text-slate-700 border border-slate-100 hover:border-teal-200 hover:text-teal-700 shadow-sm"
+                    : "bg-white text-slate-800 border border-slate-300 hover:border-teal-600 hover:text-teal-700 shadow-sm"
                 )}
               >
                 {cat}
@@ -336,6 +285,38 @@ export default function TreatmentsPage() {
         )}
       </div>
 
+      {/* Expanded Quick Stats for Treatments */}
+      {/* On a phone each figure is a short row (icon, then the figure and its
+          label) instead of a 250px tile, so the four of them take about 440px
+          rather than over 1000px before the first treatment appears. */}
+      <section className="grid grid-cols-1 sm:max-[1200px]:grid-cols-2 min-[1200px]:grid-cols-4 gap-4 sm:gap-8">
+        {/*
+          Every figure here can be checked. It previously read 99% patient
+          retention, a 94.2% success rate and 12+ specialists — none of which
+          came from anywhere, and the last of which contradicted the practice's
+          own team page. The counts are counted and the rating comes from the
+          one place it lives, so no page can drift out of step with another.
+        */}
+        {[
+          { label: "Google rating", val: REVIEWS_SOURCE.rating, sub: `from ${REVIEWS_SOURCE.count} reviews`, icon: Heart },
+          { label: "Practising since", val: `${CLINIC.establishedYear}`, sub: "in Herne Bay", icon: Clock },
+          { label: "Treatments", val: `${TREATMENTS.length}`, sub: "from osteopathy to footcare", icon: Activity },
+          { label: "Practitioners", val: `${PRACTITIONERS.length}`, sub: "at one clinic", icon: Users }
+        ].map((stat, i) => (
+          <div key={i} className="relative bg-white p-5 sm:max-[1200px]:p-6 min-[1200px]:p-8 rounded-[2rem] min-[1200px]:rounded-[2.5rem] border border-slate-100 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] crystal-glass holographic-border flex flex-row min-[1200px]:flex-col items-center gap-4 min-[1200px]:gap-0 text-left min-[1200px]:text-center group hover:-translate-y-2 transition-all overflow-hidden">
+             <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
+             <div className="relative z-10 shrink-0 w-12 h-12 min-[1200px]:w-14 min-[1200px]:h-14 bg-teal-50 rounded-2xl flex items-center justify-center text-teal-700 min-[1200px]:mb-6 group-hover:bg-teal-700 group-hover:text-white transition-all duration-500 shadow-sm border border-teal-100/50">
+               <stat.icon size={24} />
+             </div>
+             <div className="relative z-10 min-w-0 min-[1200px]:contents">
+             <div className="relative z-10 text-3xl font-display font-bold text-slate-900 mb-1">{stat.val}</div>
+             <div className="relative z-10 text-[0.8125rem] font-semibold text-teal-700 mb-1">{stat.label}</div>
+             <div className="relative z-10 text-xs text-slate-600 font-light">{stat.sub}</div>
+             </div>
+          </div>
+        ))}
+      </section>
+
       {/* This heading, its lead and the "leave a review" note used to sit
           straight on the wallpaper, whose ground runs from near-black to light
           grey behind them, so teal-600 and slate-300/400 text read at under 2:1
@@ -406,13 +387,7 @@ export default function TreatmentsPage() {
           squeezed: at p-24 + gap-24 each column was ~400px, the heading broke
           into three lines and the two buttons wrapped their own labels inside
           narrow boxes. */}
-      <section className="bg-slate-950 p-7 sm:p-12 lg:p-16 rounded-[2.5rem] md:rounded-[4rem] text-white relative overflow-hidden">
-        <div className="absolute inset-0 z-0 opacity-10">
-           {/* The clinic's own emblem, repeated, as a faint texture. This was a
-               stock photo of an empty operating theatre, which an osteopathy
-               and massage clinic is not. Decorative, so screen readers skip it. */}
-           <img src="/video/emblem-field.jpg" width={1280} height={720} loading="lazy" decoding="async" className="w-full h-full object-cover" alt="" />
-        </div>
+      <section className="hero-sea p-7 sm:p-12 lg:p-16 rounded-[2rem] md:rounded-[3rem] text-white relative overflow-hidden">
         <div className="relative z-10 grid grid-cols-1 min-[1360px]:grid-cols-[1.1fr_0.9fr] gap-12 min-[1360px]:gap-16 items-center">
           <div className="space-y-10">
             <div className="space-y-6">
@@ -475,18 +450,7 @@ export default function TreatmentsPage() {
               </Link>
             </div>
           </div>
-          {/* The box is as tall as the quote needs (the quote card sits in the
-              flow at its foot, the picture fills the rest). It was a fixed
-              4:5 box with the quote pinned inside it, which cut the top of the
-              quote off wherever the column was narrow, and with a min-height
-              the 4:5 box also widened itself out of its column on a phone. */}
-          <div className="relative w-full min-h-[34rem] sm:max-[1360px]:min-h-[26rem] min-[1360px]:min-h-[32rem] flex flex-col justify-end p-5 sm:max-[1360px]:p-8 min-[1360px]:p-10 rounded-[2.5rem] md:rounded-[3.5rem] overflow-hidden shadow-[0_0_100px_rgba(20,184,166,0.15)] group">
-            {/* The clinic's own emblem artwork, as on the home page's review
-                card. This was a stock photo of a stranger doing yoga, which the
-                clinic does not offer, with a real reviewer's name printed over
-                it as if it were them. Decorative, so alt is empty. */}
-            <img src="/video/emblem-grid.jpg" width={1280} height={720} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-[10s]" alt="" />
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
+          <div className="relative w-full">
             {/* A solid-ish slate ground (it was white at 5% over a photograph,
                 so the quote sat on whatever the picture happened to be). */}
             <div className="relative p-6 sm:p-8 bg-slate-950/85 backdrop-blur-3xl border border-white/10 rounded-[2rem] sm:rounded-[2.5rem]">
@@ -519,7 +483,7 @@ export default function TreatmentsPage() {
                 suggest the most efficient treatment protocol". There was no algorithm —
                 the button pointed at the AI page, which no longer exists. Replaced with
                 the thing that actually happens: you ask, a practitioner answers. */}
-            <div className="inline-flex items-center gap-3 px-5 sm:px-6 py-2 bg-teal-950/50 backdrop-blur-md rounded-full border border-white/30 text-white text-[0.8125rem] font-semibold sm:tracking-[0.4em]">
+            <div className="inline-flex items-center gap-3 px-5 sm:px-6 py-2 bg-teal-950/50 backdrop-blur-md rounded-full border border-white/30 text-white text-[0.8125rem] font-semibold">
                <Activity size={18} aria-hidden="true" /> Not sure where to start?
             </div>
             <h2 className="text-4xl sm:text-5xl md:text-7xl font-display font-medium tracking-tighter leading-tight">Not sure which one <br/><span className="text-teal-100">you need? Just ask.</span></h2>
@@ -528,7 +492,7 @@ export default function TreatmentsPage() {
                whether we can help — and say so plainly if we cannot.
             </p>
             <div className="pt-4 sm:pt-8">
-               <Link to="/contact" className="inline-flex items-center justify-center gap-3 h-16 sm:h-20 px-8 sm:px-16 bg-white text-teal-900 rounded-[2rem] sm:rounded-[2.5rem] font-semibold sm:tracking-[0.3em] text-sm hover:-translate-y-2 transition-all shadow-3xl hover:bg-teal-50 group">
+               <Link to="/contact" className="inline-flex items-center justify-center gap-3 h-16 sm:h-20 px-8 sm:px-16 bg-white text-teal-900 rounded-[2rem] sm:rounded-[2.5rem] font-semibold text-lg hover:-translate-y-2 transition-all shadow-3xl hover:bg-teal-50 group">
                   Ask a practitioner <ChevronRight size={22} aria-hidden="true" className="group-hover:translate-x-2 transition-transform" />
                </Link>
             </div>

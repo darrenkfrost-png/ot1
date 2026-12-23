@@ -1,3 +1,4 @@
+import PageTop from '../components/PageTop';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -247,8 +248,8 @@ export default function DashboardPage() {
    * written out whole (never built from a variable) so Tailwind keeps them.
    */
   const readingDials = [
-    { key: 'down', label: 'Looking down', shown: `${romNeckFlexion}°`, scale: 'of 80°', pct: (romNeckFlexion / 80) * 100, ring: 'stroke-indigo-600', text: 'text-indigo-700' },
-    { key: 'turn', label: 'Turning your head', shown: `${romNeckRotation}°`, scale: 'of 90°', pct: (romNeckRotation / 90) * 100, ring: 'stroke-indigo-600', text: 'text-indigo-700' },
+    { key: 'down', label: 'Looking down', shown: `${romNeckFlexion}°`, scale: 'of 80°', pct: (romNeckFlexion / 80) * 100, ring: 'stroke-teal-700', text: 'text-teal-800' },
+    { key: 'turn', label: 'Turning your head', shown: `${romNeckRotation}°`, scale: 'of 90°', pct: (romNeckRotation / 90) * 100, ring: 'stroke-teal-700', text: 'text-teal-800' },
     { key: 'pain', label: 'How much it hurts', shown: `${painLevel}`, scale: 'of 10', pct: (painLevel / 10) * 100, ring: 'stroke-red-600', text: 'text-red-700' },
   ];
 
@@ -341,54 +342,32 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-16 pb-32 animate-in fade-in slide-in-from-bottom-8 duration-700">
+    <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6 animate-in fade-in slide-in-from-bottom-8 duration-700">
       
       {/* Header Section */}
-      <section className="relative p-12 bg-slate-950 rounded-[4rem] text-white shadow-3xl overflow-hidden group holographic-border">
-        {/* The site's own grain tile (.noise-tile in index.css). This texture
-            used to be hotlinked from transparenttextures.com, an unrelated
-            third-party site, which saw every visitor's address. */}
-        <div className="absolute inset-0 z-0 noise-tile opacity-10 pointer-events-none"></div>
-        <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none"></div>
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-teal-500/20 rounded-full blur-[100px] opacity-50 group-hover:opacity-80 transition-opacity duration-700 pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-        
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <div className="space-y-4">
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500/20 text-teal-300 font-bold text-[0.8125rem] border border-teal-500/20">
-                    <Activity size={14} className="animate-pulse" /> Patient Tools — Preview
-                </span>
-                <h1 className="text-5xl lg:text-7xl font-display font-bold tracking-tighter leading-none text-white">
-                    Recovery <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">Tools.</span>
-                </h1>
-                <p className="text-slate-400 max-w-xl text-lg font-light leading-relaxed">
-                    Try the self-help tools we're building: log daily exercises, track movement and discomfort, and put together a summary sheet to bring to your appointment.
-                </p>
-            </div>
-            
-            <div className="flex gap-4" role="group" aria-label="Sample data — not a personal record">
-                <div className="text-center bg-white/5 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10">
-                    <div className="text-[0.8125rem] font-semibold text-teal-400 mb-1">Current Phase</div>
-                    <div className="text-2xl font-bold text-white">Active Rehab</div>
-                    <div className="text-[0.8125rem] font-semibold text-slate-400 mt-1.5">Sample data</div>
-                </div>
-                <div className="text-center bg-white/5 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10">
-                    <div className="text-[0.8125rem] font-semibold text-emerald-400 mb-1">Goal Completion</div>
-                    <div className="text-2xl font-bold text-white">78%</div>
-                    <div className="text-[0.8125rem] font-semibold text-slate-400 mt-1.5">Sample data</div>
-                </div>
-            </div>
-        </div>
-      </section>
+      <PageTop
+        icon={Activity}
+        eyebrow="Patient tools — a preview"
+        title={<>Recovery <span className="text-teal-300">tools</span></>}
+        lead="Try the self-help tools we're building: log daily exercises, track movement and discomfort, and put together a summary sheet to bring to your appointment."
+      />
 
       {/* Honesty notice — this page has no login, so nothing on it can be anyone's personal record */}
       <section aria-label="Sample data notice" className="!mt-8">
-        <div className="flex items-start sm:items-center gap-4 p-6 rounded-[2rem] bg-teal-50 border border-teal-200 shadow-sm">
+        <div className="flex flex-wrap lg:flex-nowrap items-start sm:items-center gap-4 p-6 rounded-[2rem] bg-teal-50 border border-teal-200 shadow-sm">
           <Info size={22} className="text-teal-700 shrink-0" aria-hidden="true" />
-          <p className="text-sm text-slate-700 font-medium leading-relaxed">
+          <p className="flex-1 min-w-[14rem] text-base text-slate-700 font-medium leading-relaxed">
             A preview of the tools we're building — the numbers below are <span className="font-bold">sample data, not your record</span>.
             Nothing you try here is saved or sent anywhere, so play with the sliders and checklists freely, then print the summary to bring to your visit.
           </p>
+          <dl className="flex gap-3 shrink-0 max-sm:w-full">
+            {[['Example phase', 'Active rehab'], ['Example goal', '78% done']].map(([name, value]) => (
+              <div key={name} className="flex-1 rounded-2xl bg-white border border-teal-200 px-4 py-3">
+                <dt className="text-[0.8125rem] font-semibold text-slate-600 whitespace-nowrap">{name}</dt>
+                <dd className="text-base font-bold text-slate-900 whitespace-nowrap">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -400,7 +379,7 @@ export default function DashboardPage() {
             <span className="text-[0.8125rem] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full">Sample data</span>
         </div>
         
-        <div className="bg-white/95 backdrop-blur-3xl p-8 lg:p-12 rounded-[3.5rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] border border-white/60 relative overflow-hidden group crystal-glass holographic-border">
+        <div className="bg-white/95 backdrop-blur-3xl p-5 sm:p-8 lg:p-12 rounded-[2rem] sm:rounded-[3rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] border border-white/60 relative overflow-hidden group crystal-glass holographic-border">
             <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
             <div className="absolute top-0 right-0 w-64 h-64 bg-teal-50/50 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none group-hover:bg-teal-100/50 transition-colors z-0"></div>
             
@@ -519,7 +498,7 @@ export default function DashboardPage() {
                         initial={{ scale: 0.95, y: 15 }}
                         animate={{ scale: 1, y: 0 }}
                         exit={{ scale: 0.95, y: 15 }}
-                        className="bg-white rounded-[2.5rem] p-8 max-w-md w-full border border-slate-100 shadow-2xl relative space-y-6"
+                        className="bg-white rounded-[2.5rem] p-5 sm:p-8 max-w-md w-full border border-slate-100 shadow-2xl relative space-y-6"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {/* Brackets */}
@@ -623,7 +602,7 @@ export default function DashboardPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
         {/* Daily Exercise & Log Tracker */}
-        <div className="lg:col-span-5 bg-white/95 backdrop-blur-3xl crystal-glass rounded-[3rem] border border-slate-100 p-8 shadow-premium flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2rem] sm:rounded-[3rem] border border-slate-100 p-5 sm:p-8 shadow-premium flex flex-col justify-between">
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -684,7 +663,7 @@ export default function DashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                  <Sparkles size={13} className="text-indigo-500" /> Your own exercises
+                  <Sparkles size={13} className="text-teal-700" /> Your own exercises
                 </h4>
                 <p className="text-[0.8125rem] text-slate-600 font-light mt-0.5">
                   The routine above is an example. Your practitioner will give you exercises that suit you.
@@ -703,7 +682,7 @@ export default function DashboardPage() {
             <Link
               to="/contact"
               onClick={() => trackClick("Ask for own exercises")}
-              className="w-full min-h-12 py-2 px-3 text-center rounded-xl text-[0.8125rem] font-semibold cursor-pointer flex items-center justify-center gap-2 border transition-all bg-indigo-600 text-white hover:bg-indigo-500 border-transparent shadow-lg shadow-indigo-500/10 focus-inset"
+              className="w-full min-h-12 py-2 px-3 text-center rounded-xl text-[0.8125rem] font-semibold cursor-pointer flex items-center justify-center gap-2 border transition-all bg-teal-700 text-white hover:bg-teal-800 border-transparent shadow-lg shadow-teal-500/10 focus-inset"
             >
               <Sparkles size={13} />
               Ask the clinic for your exercises
@@ -719,10 +698,10 @@ export default function DashboardPage() {
         </div>
 
         {/* Biomechanical ROM & Pain Joint Simulator */}
-        <div className="@container lg:col-span-7 bg-white/95 backdrop-blur-3xl crystal-glass rounded-[3rem] border border-slate-100 p-8 shadow-premium space-y-8 flex flex-col justify-between">
+        <div className="@container lg:col-span-7 bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2rem] sm:rounded-[3rem] border border-slate-100 p-5 sm:p-8 shadow-premium space-y-8 flex flex-col justify-between">
           <div className="space-y-6">
             <div className="flex items-center gap-3">
-              <Sliders className="text-indigo-600" size={24} />
+              <Sliders className="text-teal-700" size={24} />
               <h3 className="text-2xl font-bold text-slate-900 font-display">How far your neck moves</h3>
             </div>
             <p className="text-sm text-slate-600 font-light leading-relaxed">
@@ -734,7 +713,7 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 <div className="flex justify-between items-center text-sm">
                   <label htmlFor="neck-looking-down" className="font-bold text-slate-700">Looking down</label>
-                  <span className="font-mono text-indigo-600 font-bold whitespace-nowrap shrink-0">{romNeckFlexion}° <span className="text-xs text-slate-600">/ 80°</span></span>
+                  <span className="font-mono text-teal-700 font-bold whitespace-nowrap shrink-0">{romNeckFlexion}° <span className="text-xs text-slate-600">/ 80°</span></span>
                 </div>
                 <input
                   type="range"
@@ -744,7 +723,7 @@ export default function DashboardPage() {
                   max="80"
                   value={romNeckFlexion}
                   onChange={(e) => setRomNeckFlexion(Number(e.target.value))}
-                  className="w-full accent-indigo-600 h-2 bg-slate-100 rounded-lg cursor-pointer"
+                  className="w-full accent-teal-700 h-2 bg-slate-100 rounded-lg cursor-pointer"
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span>Stiff (20°)</span>
@@ -755,7 +734,7 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 <div className="flex justify-between items-center text-sm">
                   <label htmlFor="neck-turning" className="font-bold text-slate-700">Turning your head</label>
-                  <span className="font-mono text-indigo-600 font-bold whitespace-nowrap shrink-0">{romNeckRotation}° <span className="text-xs text-slate-600">/ 90°</span></span>
+                  <span className="font-mono text-teal-700 font-bold whitespace-nowrap shrink-0">{romNeckRotation}° <span className="text-xs text-slate-600">/ 90°</span></span>
                 </div>
                 <input
                   type="range"
@@ -765,7 +744,7 @@ export default function DashboardPage() {
                   max="90"
                   value={romNeckRotation}
                   onChange={(e) => setRomNeckRotation(Number(e.target.value))}
-                  className="w-full accent-indigo-600 h-2 bg-slate-100 rounded-lg cursor-pointer"
+                  className="w-full accent-teal-700 h-2 bg-slate-100 rounded-lg cursor-pointer"
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span>Stiff (30°)</span>
@@ -895,7 +874,7 @@ export default function DashboardPage() {
         * random reference number. None of that was true - the clinic offers no
         * telehealth and nothing here is ever sent. It now says what it does.
         */}
-      <section className="bg-slate-950 rounded-[4rem] text-white p-12 lg:p-16 relative overflow-hidden group holographic-border">
+      <section className="bg-slate-950 rounded-[2rem] sm:rounded-[3rem] text-white p-6 sm:p-12 lg:p-16 relative overflow-hidden group holographic-border">
           <div className="absolute inset-0 neural-grid opacity-[0.08]" />
           <div className="absolute top-0 left-1/3 w-[300px] h-[300px] bg-teal-500/10 rounded-full blur-[90px] pointer-events-none" />
 
@@ -930,7 +909,7 @@ export default function DashboardPage() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     onClick={handleGenerateTriage}
-                    className="h-20 w-full sm:w-[350px] bg-teal-600 hover:bg-teal-500 text-slate-950 font-semibold text-sm rounded-[2rem] shadow-glow-teal flex items-center justify-center gap-4 transition-all hover:-translate-y-1 active:scale-95 group/btn"
+                    className="min-h-16 w-full sm:w-[350px] bg-teal-300 hover:bg-teal-200 text-slate-950 font-semibold text-lg rounded-[2rem] shadow-glow-teal flex items-center justify-center gap-4 transition-all hover:-translate-y-1 active:scale-95 group/btn"
                   >
                     <ClipboardList className="group-hover/btn:scale-125 transition-transform text-slate-950" size={20} aria-hidden="true" />
                     Make my summary
@@ -942,7 +921,7 @@ export default function DashboardPage() {
                     exit={{ opacity: 0, scale: 0.9 }}
                     className="p-5 sm:p-8 bg-slate-900 border border-slate-800 rounded-[2rem] sm:rounded-[3rem] w-full sm:w-[390px] shadow-3xl text-slate-300 relative overflow-hidden group font-sans"
                   >
-                    <div className="absolute inset-0 bg-teal-500/5 rounded-[3rem] pointer-events-none" />
+                    <div className="absolute inset-0 bg-teal-500/5 rounded-[2rem] sm:rounded-[3rem] pointer-events-none" />
 
                     <div className="space-y-6">
                       <div className="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -1034,7 +1013,7 @@ export default function DashboardPage() {
           {/* AI SOAP CLINICAL NOTE GENERATOR (Upgrade) */}
           <div className="relative z-10 mt-12 pt-12 border-t border-slate-900 grid grid-cols-1 lg:grid-cols-12 gap-8 font-sans">
             <div className="lg:col-span-5 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 font-bold text-[0.8125rem] border border-indigo-500/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 text-teal-300 font-bold text-[0.8125rem] border border-teal-500/20">
                 <Brain size={12} className="animate-pulse" /> Notes for your visit
               </span>
               <h4 className="text-xl font-display font-bold text-white tracking-tight">Tidy up your notes</h4>
@@ -1101,7 +1080,7 @@ export default function DashboardPage() {
             40% slate over the page wallpaper, so the grey words inside sat on a
             ground that changed from one spot to the next (down to 3.7:1 on a
             phone). Solid, the ground is the same everywhere. */}
-        <div className="bg-slate-900 p-10 rounded-[3.5rem] shadow-premium border border-slate-800 relative overflow-hidden group">
+        <div className="bg-slate-900 p-5 sm:p-10 rounded-[2rem] sm:rounded-[3rem] shadow-premium border border-slate-800 relative overflow-hidden group">
           <div className="absolute inset-0 neural-grid opacity-[0.05] pointer-events-none" />
           
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-12 relative z-10">
@@ -1121,7 +1100,7 @@ export default function DashboardPage() {
             <button
               onClick={handleRunSystemAudit}
               disabled={isAuditing}
-              className="h-16 w-full lg:w-auto px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-semibold text-[0.8125rem] shadow-lg shadow-indigo-500/20 active:scale-95 transition-all flex items-center justify-center gap-3 group shrink-0 border border-indigo-400/20 cursor-pointer"
+              className="h-16 w-full lg:w-auto px-10 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-semibold text-[0.8125rem] shadow-lg shadow-teal-500/20 active:scale-95 transition-all flex items-center justify-center gap-3 group shrink-0 border border-teal-400/20 cursor-pointer"
             >
               <RefreshCw className={cn(isAuditing ? "animate-spin" : "group-hover:rotate-180 transition-transform")} size={16} />
               {isAuditing ? "Checking..." : "Run the check"}
@@ -1142,7 +1121,7 @@ export default function DashboardPage() {
                   {/* Cyber Health Score */}
                   <div className="bg-slate-950 p-6 rounded-2xl border border-slate-800 text-center flex flex-col justify-center items-center">
                     <span className="text-[0.8125rem] font-semibold text-slate-400">Checks passed</span>
-                    <span className="text-6xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-indigo-400 my-3">
+                    <span className="text-6xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-teal-300 my-3">
                       {auditResult.overallHealth}%
                     </span>
                     <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 text-[0.8125rem] font-semibold  ">
@@ -1181,11 +1160,11 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="bg-indigo-950/20 border border-indigo-900/50 p-6 rounded-2xl space-y-2">
-                  <h4 className="text-sm font-semibold text-indigo-400 flex items-center gap-2">
+                <div className="bg-teal-950/20 border border-teal-900/50 p-6 rounded-2xl space-y-2">
+                  <h4 className="text-sm font-semibold text-teal-300 flex items-center gap-2">
                     <ShieldCheck size={14} /> Summary
                   </h4>
-                  <p className="text-xs leading-relaxed text-indigo-200 font-light font-sans">
+                  <p className="text-xs leading-relaxed text-teal-200 font-light font-sans">
                     {auditResult.upgradeReview}
                   </p>
                 </div>
@@ -1198,9 +1177,9 @@ export default function DashboardPage() {
 
       {/* Up Next & Recommended */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 font-sans">
-          <div className="bg-slate-50 rounded-[3rem] p-10 border border-slate-100 hover:shadow-xl transition-all">
+          <div className="bg-slate-50 rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-10 border border-slate-100 hover:shadow-xl transition-all">
               <div className="flex items-center gap-3 mb-8">
-                  <CalendarCheck size={24} className="text-indigo-500" />
+                  <CalendarCheck size={24} className="text-teal-700" />
                   <h3 className="text-2xl font-bold text-slate-900 font-display">Upcoming Appointments</h3>
               </div>
               
@@ -1211,7 +1190,7 @@ export default function DashboardPage() {
                 * no link to the booking system, so the only honest thing it
                 * can show is that it has nothing to show.
                 */}
-              <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm text-center space-y-4">
+              <div className="bg-white p-5 sm:p-8 rounded-3xl border border-slate-100 shadow-sm text-center space-y-4">
                   <p className="text-sm text-slate-600 font-medium leading-relaxed">
                       This preview doesn't connect to the booking diary, so your real
                       appointments aren't shown here.
@@ -1227,7 +1206,7 @@ export default function DashboardPage() {
               </div>
           </div>
           
-          <div className="bg-slate-50 rounded-[3rem] p-10 border border-slate-100 hover:shadow-xl transition-all font-sans">
+          <div className="bg-slate-50 rounded-[2rem] sm:rounded-[3rem] p-5 sm:p-10 border border-slate-100 hover:shadow-xl transition-all font-sans">
               <div className="flex items-center justify-between mb-8">
                   <div className="flex items-center gap-3">
                     <Zap size={24} className="text-amber-700" />
@@ -1246,20 +1225,20 @@ export default function DashboardPage() {
                        */
                       { title: 'Watch the clinic films', type: 'Video', dur: `${VIDEOS.length} to choose from`, href: '/resources', color: 'bg-teal-50 text-teal-800' },
                       { title: 'Read the patient guides', type: 'Guides', dur: `${GALLERY_IMAGES.length} illustrated`, href: '/gallery', color: 'bg-blue-50 text-blue-700' },
-                      { title: 'Questions before your visit', type: 'Answers', dur: 'Common ones', href: '/faq', color: 'bg-purple-50 text-purple-700' },
+                      { title: 'Questions before your visit', type: 'Answers', dur: 'Common ones', href: '/faq', color: 'bg-teal-50 text-teal-700' },
                   ].map((act, i) => (
                       <Link
                           key={i}
                           to={act.href}
                           onClick={() => trackClick(`Where to go next: ${act.title}`)}
-                          className="bg-white p-5 rounded-2xl border border-slate-100 flex items-center justify-between gap-4 group cursor-pointer hover:border-teal-200 hover:shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+                          className="bg-white p-5 rounded-2xl border border-slate-100 flex items-center justify-between gap-3 sm:gap-4 group cursor-pointer hover:border-teal-200 hover:shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
                       >
-                          <div className="flex items-center gap-4">
+                          <div className="min-w-0 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
                              <div className={cn("px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold  ", act.color)}>{act.type}</div>
-                             <h4 className="font-bold text-slate-800 group-hover:text-teal-800 transition-colors">{act.title}</h4>
+                             <h4 className="font-bold text-slate-800 group-hover:text-teal-800 transition-colors">{act.title}<span className="sm:hidden block mt-0.5 text-sm font-medium text-slate-600">{act.dur}</span></h4>
                           </div>
                           <div className="flex items-center gap-4">
-                             <span className="text-xs text-slate-600 font-medium whitespace-nowrap">{act.dur}</span>
+                             <span className="max-sm:hidden text-sm text-slate-600 font-medium whitespace-nowrap">{act.dur}</span>
                              <ChevronRight size={18} className="text-slate-400 group-hover:text-teal-700 group-hover:translate-x-1 transition-all" />
                           </div>
                       </Link>

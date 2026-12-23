@@ -1,3 +1,4 @@
+import PageTop from '../components/PageTop';
 import { PDFs, VIDEOS } from '../data/resources';
 import { GOVERNANCE_DOCS } from '../constants';
 import { 
@@ -161,22 +162,17 @@ export default function ResourcesPage() {
   }, [activeVideo, closeVideo]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-16">
+    <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6">
 
       {/* THE PAGE HERO - the pattern that Gallery, Locations, Contact and
           Questions now share: this page set it. Same panel, same eyebrow
           (teal-300), same headline, same lead (slate-200). */}
-      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
-            <LifeBuoy size={16} aria-hidden="true" /> Patient Support
-          </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Patient Resources</h1>
-          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">Guides to read, short films to watch, and useful contacts, for between your appointments.</p>
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
-        <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[100px] -ml-32 -mb-32"></div>
-      </header>
+      <PageTop
+        icon={LifeBuoy}
+        eyebrow="Patient support"
+        title="Patient Resources"
+        lead="Guides to read, short films to watch, and useful contacts, for between your appointments."
+      />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-12">
         <div className="xl:col-span-8 space-y-12 md:space-y-16">
@@ -193,7 +189,7 @@ export default function ResourcesPage() {
             <motion.div 
               initial="hidden"
               whileInView="show"
-              viewport={{ once: true }}
+              viewport={{ once: true, margin: '0px 0px 20% 0px' }}
               variants={{
                 hidden: { opacity: 0 },
                 show: {
@@ -254,7 +250,7 @@ export default function ResourcesPage() {
             <motion.div 
               initial="hidden"
               whileInView="show"
-              viewport={{ once: true }}
+              viewport={{ once: true, margin: '0px 0px 20% 0px' }}
               variants={{
                 hidden: { opacity: 0 },
                 show: {

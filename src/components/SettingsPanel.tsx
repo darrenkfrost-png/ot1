@@ -244,34 +244,9 @@ export default function SettingsPanel() {
 
   return (
     <>
-      {/* Clean View swaps the round cog for a small 'Settings' tab in the same
-          corner. The tab IS the way back: it opens this panel, where Clean View
-          can be switched off. It used to remove the cog with nothing in its
-          place (the restore control lived in the deleted voice controller), and
-          the choice is saved, so the button stayed gone on every later visit.
-          Smaller, not fainter: it keeps full contrast over the film. */}
-      {settings.hideOverlays && (
-        <button
-          type="button"
-          onClick={handleOpen}
-          className="fixed bottom-28 right-4 lg:bottom-auto lg:top-20 lg:right-8 px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm text-[0.8125rem] font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-teal-500"
-          style={{ zIndex: 'calc(var(--z-overlay) - 5)' }}
-          aria-label="Open settings"
-        >
-          Settings
-        </button>
-      )}
-      {!settings.hideOverlays && (
-        <button
-          onClick={handleOpen}
-          className="fixed bottom-28 right-4 lg:bottom-auto lg:top-20 lg:right-8 p-3.5 bg-white/90 backdrop-blur-md rounded-2xl shadow-premium border border-slate-200/60 hover:bg-white transition-all hover:scale-105 active:scale-95 group focus-visible:outline-teal-500"
-          style={{ zIndex: 'calc(var(--z-overlay) - 5)' }}
-          aria-label="Open Settings"
-        >
-          <SettingsIcon size={20} className="text-slate-600 group-hover:rotate-90 transition-transform duration-500" />
-        </button>
-      )}
-
+      {/* Opened from the top bar, the phone menu, or by typing "settings" in the
+          search. It used to be a round button floating over the page, where it
+          covered the writing under it. */}
       <AnimatePresence>
         {isOpen && (
           <div className="fixed inset-0 z-[var(--z-overlay)] flex items-center justify-center p-4 sm:p-6" style={{ zIndex: 'var(--z-overlay)' }}>
@@ -462,7 +437,7 @@ export default function SettingsPanel() {
                                          onClick={() => updateSetting('wallpaperQuality', q as any)}
                                          aria-pressed={settings.wallpaperQuality === q}
                                          className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", settings.wallpaperQuality === q ? "bg-white text-slate-950 shadow-premium" : "text-slate-600 hover:text-slate-900")}
-                                      >{q}</button>
+                                      >{q[0].toUpperCase() + q.slice(1)}</button>
                                   ))}
                               </div>
                               {/* Read from WallpaperCanvas: the level sets how many points the
@@ -599,7 +574,7 @@ export default function SettingsPanel() {
                                    />
                                    <ToggleOption
                                       label="Clean View"
-                                      description="Swap the round settings button for a small 'Settings' tab, so less sits over the page. Press the tab to come back here."
+                                      description="Fewer buttons in the top bar: just search, Settings and Book Online. Press Settings to come back here."
                                       enabled={settings.hideOverlays}
                                       onToggle={() => updateSetting('hideOverlays', !settings.hideOverlays)}
                                    />

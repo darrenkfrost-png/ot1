@@ -30,7 +30,9 @@ import {
   ExternalLink,
   HelpCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  X,
+  Settings as SettingsIcon
 } from 'lucide-react';
 import { cn } from './lib/utils';
 /*
@@ -160,7 +162,61 @@ const PulseRibbon = () => {
   );
 };
 
-const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile }: { isCollapsed: boolean; onToggle: () => void; isMobile: boolean; isOpenMobile: boolean; onCloseMobile: () => void }) => {
+/* Full screen, shared by the top bar's button and the phone menu's row. */
+function useFullscreen() {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+      return;
+    }
+    if (!canGoFullscreen()) return;
+    document.documentElement.requestFullscreen().catch((err) => {
+      console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+    });
+  }, []);
+  return { isFullscreen, toggleFullscreen };
+}
+
+const openSettings = () => window.dispatchEvent(new CustomEvent('open-settings'));
+
+/*
+ * The controls that used to be seven unlabelled icons squeezed into a phone's
+ * top bar (with the search box cut down to "Se"). All still here, in the menu,
+ * each with its name beside it.
+ */
+const MenuExtras = ({ onClose, onEnterImmersive }: { onClose: () => void; onEnterImmersive: () => void }) => {
+  const { showToast } = useToast();
+  const { isFullscreen, toggleFullscreen } = useFullscreen();
+  const row = "w-full min-h-12 flex items-center gap-4 px-4 rounded-2xl text-[0.9375rem] font-semibold text-[var(--panel-text)] hover:bg-[var(--panel-hover)] transition-colors text-left focus-inset";
+  return (
+    <div className="pt-3 mt-3 border-t border-[var(--panel-border)] space-y-1">
+      <button type="button" className={row} onClick={() => { onClose(); openSettings(); }}>
+        <SettingsIcon size={20} aria-hidden="true" className="ml-1.5" /> Settings
+      </button>
+      <ThemePicker inMenu />
+      <button type="button" className={row} onClick={() => { onClose(); showToast(todaysHoursNotice(), 'info'); }}>
+        <Bell size={20} aria-hidden="true" className="ml-1.5" /> Today's opening hours
+      </button>
+      <button type="button" className={row} onClick={() => { onClose(); onEnterImmersive(); }}>
+        <EyeOff size={20} aria-hidden="true" className="ml-1.5" /> Hide the menus
+      </button>
+      {canGoFullscreen() && (
+        <button type="button" className={row} onClick={() => { onClose(); toggleFullscreen(); }}>
+          {isFullscreen ? <Minimize size={20} aria-hidden="true" className="ml-1.5" /> : <Maximize size={20} aria-hidden="true" className="ml-1.5" />}
+          {isFullscreen ? 'Leave full screen' : 'Full screen'}
+        </button>
+      )}
+    </div>
+  );
+};
+
+const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile, onEnterImmersive }: { isCollapsed: boolean; onToggle: () => void; isMobile: boolean; isOpenMobile: boolean; onCloseMobile: () => void; onEnterImmersive: () => void }) => {
   /* Less movement, by any of the three routes (see useStillMotion): the
      emblem no longer spins on hover, and the current page's icon and dot
      stop pulsing. With only "Page movement and film" off, all three kept
@@ -303,6 +359,7 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile 
             </motion.div>
           ))}
         </AnimatePresence>
+        {isMobile && <MenuExtras onClose={onCloseMobile} onEnterImmersive={onEnterImmersive} />}
       </nav>
       {!isMobile && !isCollapsed && <PulseRibbon />}
       {!isMobile && (
@@ -363,7 +420,10 @@ function todaysHoursNotice(): string {
 }
 
 const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImmersive }: { isCollapsed: boolean; isMobile: boolean; onOpenMobile: () => void; isOpenMobile: boolean; onEnterImmersive: () => void }) => {
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const { isFullscreen, toggleFullscreen } = useFullscreen();
+  const { settings } = useSettings();
+  /* On a phone the search is one button until it is wanted, then the whole bar. */
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { showToast } = useToast();
   const { commands, executeCommand } = useCommand();
   const [searchQuery, setSearchQuery] = useState('');
@@ -373,6 +433,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
   // and the list the arrow keys walk through.
   const searchInputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const searchToggleRef = useRef<HTMLButtonElement>(null);
 
   /*
    * Results travel through the router, the same road the nav pills take.
@@ -383,30 +444,8 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
     navigate(path);
     setSearchQuery('');
     setIsSearchFocused(false);
+    setIsSearchOpen(false);
   }, [navigate]);
-
-  const toggleFullscreen = useCallback(() => {
-    if (!document.fullscreenElement) {
-      if (!canGoFullscreen()) return;
-      document.documentElement.requestFullscreen().catch(err => {
-        console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-      });
-      setIsFullscreen(true);
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-        setIsFullscreen(false);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
 
   /*
    * REAL SEARCH, not an announcement of one.
@@ -513,10 +552,13 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               <Link
                 to="/"
                 aria-label={`${CLINIC.name}, home`}
-                className="p-1.5 shrink-0 rounded-full focus-visible:outline-teal-500"
+                className="hidden sm:block p-1.5 shrink-0 rounded-full focus-visible:outline-teal-500"
               >
                 <Logo size={32} still />
               </Link>
+              <div className="sm:hidden flex-1 min-w-0">
+                <BrandLockup layout="horizontal" size={36} tone="panel" still />
+              </div>
             </>
           )}
           {/*
@@ -527,7 +569,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
           */}
           <button
             onClick={onEnterImmersive}
-            className="p-2.5 -ml-1 shrink-0 rounded-xl text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] hover:bg-[var(--panel-hover)] focus-visible:outline-teal-500 cursor-pointer transition-colors"
+            className={cn("hidden md:block p-2.5 -ml-1 shrink-0 rounded-xl text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] hover:bg-[var(--panel-hover)] focus-visible:outline-teal-500 cursor-pointer transition-colors", settings.hideOverlays && 'md:hidden')}
             aria-label="Hide the menus for a clear, full-screen view"
             title="Hide the menus (Esc to bring them back)"
           >
@@ -539,7 +581,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             list the moment it tries to reach the second result.
           */}
           <div
-            className="relative group w-full min-w-0 md:w-[200px] xl:w-[400px] flex-1 z-50"
+            className={cn("relative group min-w-0 md:w-[200px] xl:w-[400px] flex-1 z-50", isSearchOpen ? "max-sm:absolute max-sm:inset-x-0 max-sm:top-1/2 max-sm:-translate-y-1/2 max-sm:bg-[var(--panel-bg)] max-sm:pr-12" : "max-sm:hidden")}
             onFocus={() => setIsSearchFocused(true)}
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
@@ -556,7 +598,10 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Escape') {
+                  setIsSearchOpen(false);
+                  searchToggleRef.current?.focus();
+                } else if (e.key === 'Enter') {
                   // Enter takes the first row the dropdown is SHOWING, and the
                   // dropdown lists treatments and people before commands.
                   // Reversing that made the key contradict the screen.
@@ -665,17 +710,40 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             </AnimatePresence>
           </div>
         </div>
-        <div className="flex items-center shrink-0 gap-0.5 sm:gap-2 xl:gap-6 ml-1 sm:ml-3 xl:ml-4">
-          <ThemePicker />
+        <div className="flex items-center shrink-0 gap-0.5 sm:gap-2 xl:gap-3 ml-1 sm:ml-3 xl:ml-4">
+          <button
+            ref={searchToggleRef}
+            type="button"
+            onClick={() => {
+              const next = !isSearchOpen;
+              setIsSearchOpen(next);
+              if (next) requestAnimationFrame(() => searchInputRef.current?.focus());
+              else setSearchQuery('');
+            }}
+            aria-expanded={isSearchOpen}
+            aria-label={isSearchOpen ? 'Close search' : 'Search treatments'}
+            className="sm:hidden relative z-50 w-12 h-12 -mr-2 rounded-xl flex items-center justify-center text-[var(--panel-text)] hover:bg-[var(--panel-hover)]"
+          >
+            {isSearchOpen ? <X size={22} aria-hidden="true" /> : <Search size={22} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            onClick={openSettings}
+            aria-label="Open Settings"
+            title="Settings"
+            className="hidden sm:block p-3 rounded-full hover:bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] transition-all cursor-pointer focus-visible:outline-teal-500 group"
+          >
+            <SettingsIcon size={21} className="group-hover:rotate-90 transition-transform duration-500" />
+          </button>
+          <div className={cn('hidden sm:block', settings.hideOverlays && 'sm:hidden')}><ThemePicker /></div>
           <button
             onClick={() => showToast(todaysHoursNotice(), "info")}
-            className="p-3 rounded-full hover:bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] relative transition-all cursor-pointer focus-visible:outline-teal-500 group"
+            className={cn("hidden md:block p-3 rounded-full hover:bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] relative transition-all cursor-pointer focus-visible:outline-teal-500 group", settings.hideOverlays && 'md:hidden')}
             aria-label="Clinic notices: today's opening hours"
             title="Today's opening hours"
           >
             <Bell size={21} className="group-hover:rotate-12 transition-transform" />
           </button>
-          <div className="h-8 w-px bg-slate-100 hidden sm:block mx-1"></div>
           {/*
             A real link, not a scripted window.open: it survives pop-up
             blockers, opens with a middle-click or ctrl-click, and tells a
@@ -695,13 +763,11 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             <ExternalLink size={12} className="opacity-60" aria-hidden="true" />
           </a>
           
-          {canGoFullscreen() && (
+          {canGoFullscreen() && !settings.hideOverlays && (
             <>
-              <div className="h-8 w-px bg-slate-100 mx-1 hidden sm:block"></div>
-
               <button
                 onClick={toggleFullscreen}
-                className="p-3 rounded-xl hover:bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] transition-all cursor-pointer focus-visible:outline-teal-500 group"
+                className="hidden lg:block p-3 rounded-xl hover:bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] transition-all cursor-pointer focus-visible:outline-teal-500 group"
                 aria-label={isFullscreen ? "Exit full screen" : "Enter full screen"}
               >
                 {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
@@ -859,6 +925,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
           isMobile={isMobile}
           isOpenMobile={isOpenMobile}
           onCloseMobile={() => setIsOpenMobile(false)}
+          onEnterImmersive={() => setIsImmersive(true)}
         />
       )}
       <div
@@ -934,7 +1001,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
           - Ground: 90% white (it was 80%, which let the grey wallpaper show
             through as a flat haze), with slate-700 text on it.
         */}
-        <footer className="px-[var(--layout-shell-padding)] pt-10 lg:pt-12 pb-[calc(11rem+env(safe-area-inset-bottom,0px))] lg:pb-12 border-t border-slate-300 bg-white/90 backdrop-blur-3xl relative z-[var(--z-content)] overflow-hidden">
+        <footer className="px-[var(--layout-shell-padding)] pt-10 lg:pt-12 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:pb-12 border-t border-slate-300 bg-white/90 backdrop-blur-3xl relative z-[var(--z-content)] overflow-hidden">
           <div className="max-w-[var(--layout-content-max-width)] mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,0.64fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-x-12 gap-y-10 xl:gap-x-6 mb-12">
               <div className={FOOTER_COLUMN}>
@@ -984,7 +1051,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                   nothing on screen changes. */}
               <div className={FOOTER_COLUMN}>
                 <h2 className={FOOTER_HEADING}>Navigation</h2>
-                <nav className="flex flex-col -my-2">
+                <nav className="max-md:grid max-md:grid-cols-2 max-md:gap-x-4 flex flex-col -my-2">
                   {/* Every page in the menu is here too (the footer is where
                       people look on a phone, and the dock has no room for
                       Questions), read from the one shared navigation list so a

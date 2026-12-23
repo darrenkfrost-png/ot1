@@ -30,16 +30,16 @@ export default function OpeningHours({ className = '' }: { className?: string })
       {CLINIC.openingHours.map((slot) => {
         const isToday = rowCoversToday(slot.days, today);
         return (
-          <div key={slot.days} className="flex justify-between gap-4">
+          <div key={slot.days} className="flex justify-between gap-3">
             <dt className="font-medium text-slate-900">
               {slot.days}
               {isToday && (
-                <span className="ml-2 rounded-full bg-teal-700 px-2 py-0.5 text-[0.8125rem] font-bold text-white align-middle">
+                <span className="ml-2 inline-block rounded-full bg-teal-700 px-2 text-[0.8125rem] font-bold text-white align-middle">
                   Today
                 </span>
               )}
             </dt>
-            <dd className="tabular-nums text-slate-700">{slot.hours}</dd>
+            <dd className="shrink-0 whitespace-nowrap tabular-nums text-slate-700">{slot.hours}</dd>
           </div>
         );
       })}

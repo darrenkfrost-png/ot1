@@ -1,3 +1,4 @@
+import PageTop, { TopFact } from '../components/PageTop';
 import { PRACTITIONERS } from '../data';
 import { CLINIC } from '../data/clinic';
 import { REVIEWS_SOURCE } from '../data/reviews';
@@ -30,9 +31,9 @@ import { excerpt } from '../utils/excerpt';
 
 // The practitioner cards' fade-in. Kept outside the component so the same
 // objects are passed on every render.
-const CARD_HIDDEN = { opacity: 0, y: 30 };
+const CARD_HIDDEN = { y: 30 };
 const CARD_SHOWN = { opacity: 1, y: 0 };
-const CARD_VIEWPORT = { once: true };
+const CARD_VIEWPORT = { once: true, margin: '0px 0px 20% 0px' };
 const CARD_TRANSITIONS = [0, 0.1, 0.2].map((delay) => ({ delay, layout: { duration: 0.3 } }));
 
 export default function PractitionersPage() {
@@ -135,40 +136,19 @@ export default function PractitionersPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-16 pb-24">
+    <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6">
 
-      <header className="relative bg-slate-950 rounded-[4rem] p-12 md:p-24 text-white shadow-3xl overflow-hidden group holographic-border">
-        <div className="absolute inset-0 z-0 opacity-40">
-           <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none"></div>
-           {/* This was a stock photo, announced as "Clinical Team": a woman in
-               another clinic's scrubs with someone else's name embroidered on
-               them. The six real practitioners are on the cards below; the
-               header carries the clinic's own emblem art, as decoration. */}
-           <img src="/video/emblem-field.jpg" fetchPriority="high" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[20s]" alt="" aria-hidden="true" />
-           <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent"></div>
-        </div>
-        <div className="relative z-10 max-w-3xl space-y-8">
-          <span className="inline-flex items-center gap-3 px-5 py-2 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-400/20 text-teal-400 font-bold text-sm mb-4">
-            <Users size={18} className="animate-pulse" /> Our team
-          </span>
-          <h1 className="text-5xl sm:text-6xl md:text-8xl font-display font-medium text-white mb-6 tracking-tighter leading-[0.9] break-words">Meet the <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">practitioners</span></h1>
-          <p className="text-2xl text-slate-300 font-light leading-relaxed max-w-2xl border-l-4 border-teal-500 pl-8">Meet the practitioners at the Herne Bay clinic — their training, and what each of them treats.</p>
-          
-          <div className="flex flex-wrap gap-6 pt-4">
-            <div className="flex items-center gap-3 px-6 py-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">
-              <ShieldCheck size={20} className="text-white" />
-              {/* Only the osteopaths are on the GOsC register; this badge sits
-                  above all six practitioners, so it says so. */}
-              <span className="text-sm font-bold text-slate-200">GOsC-registered osteopaths</span>
-            </div>
-            <div className="flex items-center gap-3 px-6 py-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">
-              <Award size={20} className="text-white" />
-              <span className="text-sm font-bold text-slate-200">{PRACTITIONERS.length} Practitioners</span>
-            </div>
-          </div>
-        </div>
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-teal-500/10 rounded-full blur-[160px] -mr-48 -mt-48"></div>
-      </header>
+      <PageTop
+        icon={Users}
+        eyebrow="Our team"
+        title={<>Meet the <span className="text-teal-300">practitioners</span></>}
+        lead="Meet the practitioners at the Herne Bay clinic — their training, and what each of them treats."
+      >
+        {/* Only the osteopaths are on the GOsC register; this sits above all
+            six practitioners, so it says so. */}
+        <TopFact icon={ShieldCheck}>GOsC-registered osteopaths</TopFact>
+        <TopFact icon={Award}>{PRACTITIONERS.length} practitioners</TopFact>
+      </PageTop>
 
       <div className="space-y-12">
         {/* The filter bar is a light panel like the cards below it, rather
@@ -241,7 +221,7 @@ export default function PractitionersPage() {
                 <div className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] p-7 border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium hover:-translate-y-2 hover:border-teal-300 transition-all duration-500 h-full flex flex-col overflow-hidden holographic-border relative z-0">
                    <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-[-1]"></div>
                    <div className="aspect-[4/5] rounded-[2rem] overflow-hidden mb-8 relative bg-slate-900">
-                    <Photo src={p.image} alt={p.name} label={p.name} className="group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" />
+                    <Photo src={p.image} alt={p.name} label={p.name} className="group-hover:scale-105 transition-transform duration-1000" />
                     {/* Name, then role, in the same order as the profile page.
                         The dark fade is sized by this text block, not by the
                         photo, so a name that wraps onto two lines (Magdalena,
@@ -317,18 +297,16 @@ export default function PractitionersPage() {
           2.6:1 and the grey paragraphs 4.1:1. It is now a deep-teal panel,
           like the dark panels on the home page, so every line has a ground
           that does not change. */}
-      <section className="relative overflow-hidden bg-teal-950 text-white rounded-[4rem] p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center shadow-2xl">
+      <section className="relative overflow-hidden hero-sea text-white rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center shadow-2xl">
         <div className="order-2 lg:order-1 relative lg:self-stretch">
            <div className="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[24rem] rounded-[2rem] overflow-hidden shadow-2xl relative group">
-              {/* This was a stock photo of a stranger's hands at a laptop with
-                  a stethoscope, described as the clinic's "research". It is
-                  now the clinic's own emblem art (a still from its films in
-                  /public/video), shown as decoration, so alt is empty. */}
-              <img src="/video/emblem-rows.jpg" width={1280} height={720} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[10s]" alt="" />
+              {/* The clinic's own treatment photograph, shown as decoration, so
+                  alt is empty. */}
+              <img src="/images/treatments/osteopathy.webp" loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[10s]" alt="" />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent"></div>
-              <div className="absolute bottom-10 left-10 right-10 flex items-center justify-between">
-                <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl flex items-center gap-3">
-                   <div className="w-10 h-10 bg-teal-500 rounded-xl flex items-center justify-center text-white"><BookOpen size={20} /></div>
+              <div className="absolute bottom-5 left-5 right-5 sm:bottom-8 sm:left-8 sm:right-8 flex items-center justify-between">
+                <div className="bg-slate-950/85 border border-white/20 p-4 rounded-2xl flex items-center gap-3">
+                   <div className="w-10 h-10 shrink-0 bg-teal-300 rounded-xl flex items-center justify-center text-slate-950"><BookOpen size={20} /></div>
                    <span className="text-white font-bold text-sm  ">Ongoing Professional Development</span>
                 </div>
               </div>

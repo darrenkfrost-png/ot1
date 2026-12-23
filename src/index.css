@@ -537,6 +537,33 @@
       linear-gradient(180deg, var(--sea-top) 0%, var(--sea-mid) 45%, var(--sea-deep) 100%);
   }
 
+  /* Rows you swipe: the next card peeking in at the edge says "there is more". */
+  .hide-scrollbar { scrollbar-width: none; }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* The ribbon fades out at the edges of its stage instead of being cut off. */
+  .spine-stage {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 72px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 72px, #000 calc(100% - 28px), transparent 100%);
+  }
+
+  /* The front page's opening: the turquoise of the clinic's film, brightest
+     behind the spine and deep behind the words so they stay easy to read. */
+  .hero-sea {
+    background-color: #074450;
+    background-image:
+      radial-gradient(42% 62% at 74% 42%, rgba(120, 236, 236, 0.5), rgba(60, 190, 200, 0.22) 45%, transparent 78%),
+      linear-gradient(100deg, #06343f 0%, #07424e 42%, #0d7383 78%, #0a5f6e 100%);
+    box-shadow: 0 40px 90px -40px rgba(2, 24, 30, 0.8);
+  }
+  @media (max-width: 1023px) {
+    .hero-sea {
+      background-image:
+        radial-gradient(75% 34% at 42% 72%, rgba(120, 236, 236, 0.42), rgba(60, 190, 200, 0.18) 50%, transparent 80%),
+        linear-gradient(180deg, #06343f 0%, #07424e 40%, #0d6d7c 72%, #0a5866 100%);
+    }
+  }
+
   /*
    * FILM GRAIN, FROM THIS SITE. A 120px tile of SVG turbulence written into
    * the stylesheet as a data URI: nothing is fetched, from anywhere. Pages
@@ -901,7 +928,11 @@
     @apply border-slate-200 outline-teal-500/50;
   }
   body, html {
-    @apply bg-transparent text-slate-900 font-sans selection:bg-teal-100 selection:text-teal-900 leading-relaxed overflow-x-hidden;
+    @apply bg-transparent text-slate-900 font-sans selection:bg-teal-100 selection:text-teal-900 leading-relaxed;
+    /* clip, not hidden: hidden on both html and body turns body into its own
+       scrolling box, and every panel meant to follow the page down (the booking
+       card on a treatment page) stops following it. */
+    overflow-x: clip;
   }
 
   /*

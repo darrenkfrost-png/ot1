@@ -1,3 +1,4 @@
+import PageTop from '../components/PageTop';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Home, ChevronRight, HelpCircle, ShieldCheck, Calendar, ExternalLink, AlertTriangle } from 'lucide-react';
@@ -37,7 +38,7 @@ export default function FaqPage() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="max-w-4xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12 md:space-y-14"
+      className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6 [&>*:not(header)]:max-w-4xl [&>*:not(header)]:mx-auto"
     >
       <script
         type="application/ld+json"
@@ -52,22 +53,12 @@ export default function FaqPage() {
           Resources, Locations and Contact. On a solid dark ground every colour
           here is chosen once and holds everywhere; straight on the wallpaper
           the teal-600 words measured 1.7:1 and the lead 4.1:1. */}
-      <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
-        <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
-            <HelpCircle size={16} aria-hidden="true" /> Before you book
-          </span>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">
-            Questions people ask <span className="text-teal-300">before their first visit.</span>
-          </h1>
-          <p className="max-w-2xl text-pretty text-lg md:text-xl text-slate-200 font-light leading-relaxed">
-            Straight answers about what osteopathy is, what happens in an appointment, and how the
-            profession is regulated. If your question is not here, ask us — we would rather answer it
-            than have you guess.
-          </p>
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
-      </header>
+      <PageTop
+        icon={HelpCircle}
+        eyebrow="Before you book"
+        title={<>Questions people ask <span className="text-teal-300">before their first visit.</span></>}
+        lead="Straight answers about what osteopathy is, what happens in an appointment, and how the profession is regulated. If your question is not here, ask us — we would rather answer it than have you guess."
+      />
 
       {CATEGORY_ORDER.map((category) => {
         const items = FAQS.filter((f) => f.category === category);
