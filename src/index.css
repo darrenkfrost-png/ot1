@@ -21,37 +21,16 @@
  * Latin subset only. Generated from the Google Fonts stylesheet.
  */
 
-@font-face {
-  font-family: 'Inter';
-  font-style: italic;
-  font-weight: 300;
-  font-display: swap;
-  src: url('/fonts/inter-300-italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/inter-400-italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
+/*
+ * ONE file per face. These are variable fonts: every weight lives in the same
+ * file. The site used to declare six 'different' Inter files and four Outfit
+ * files that were byte-for-byte identical (md5 checked), so a first visit
+ * downloaded the same letters up to ten times over.
+ */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url('/fonts/inter-300-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 400;
+  font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/inter-400-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -59,73 +38,19 @@
 
 @font-face {
   font-family: 'Inter';
-  font-style: normal;
-  font-weight: 500;
+  font-style: italic;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('/fonts/inter-500-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/inter-600-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/inter-700-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('/fonts/inter-900-normal.woff2') format('woff2');
+  src: url('/fonts/inter-400-italic.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: 'Outfit';
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/outfit-400-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Outfit';
-  font-style: normal;
-  font-weight: 500;
+  font-weight: 100 900;
   font-display: swap;
   src: url('/fonts/outfit-500-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Outfit';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/outfit-700-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Outfit';
-  font-style: normal;
-  font-weight: 900;
-  font-display: swap;
-  src: url('/fonts/outfit-900-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -143,26 +68,34 @@
   :root,
   :root[data-app-theme='clinical'],
   [data-app-theme='clinical'] {
-    --panel-bg: rgba(255, 255, 255, 0.78);
-    --panel-border: rgba(241, 245, 249, 0.6);
-    --panel-text: #0f172a;
+    /* Chalk, and solid. At 78% the menu and top bar let the ground through
+       and read as grey on every page. */
+    --panel-bg: #f7fbfa;
+    --panel-border: #d5e4e3;
+    --panel-text: #0a3f4b;
     /* Darkened twice, both by measurement: slate-400 was 2.56:1 on these
        panels, and the slate-500 that replaced it still left the sidebar
        COLLAPSE control at 4.19:1 on its hover surface. slate-600 clears both. */
-    --panel-text-muted: #475569;
-    --panel-hover: rgba(241, 245, 249, 0.9);
-    --app-bg: #0f172a;
+    --panel-text-muted: #3a565c;
+    --panel-hover: #e4f1ef;
+    --app-bg: #083f4b;
+    /* The sea behind every page, lit from above. White reads 7.7:1 on the
+       lightest of these and teal-300 5.3:1. */
+    --sea-top: #0c5c69;
+    --sea-mid: #094a57;
+    --sea-deep: #06303a;
+    --sea-light: #a5f0ee;
     /* Page surfaces — the cards and fields in the content, not the chrome.
        Light theme: paper cards, slate ink. --ground-ink is text that sits
        directly on the (dark) wallpaper, so it is light on every theme. */
-    --card-bg: rgba(255, 255, 255, 0.92);
-    --card-ink: #1e293b;
-    --card-ink-soft: #475569;
-    --card-line: rgba(226, 232, 240, 0.9);
-    --card-inset: rgba(248, 250, 252, 0.85);
+    --card-bg: #fbfdfc;
+    --card-ink: #0f4956;
+    --card-ink-soft: #3a565c;
+    --card-line: #d5e4e3;
+    --card-inset: #f1f8f7;
     --field-bg: #ffffff;
-    --field-ink: #1e293b;
-    --ground-ink: #f1f5f9;
+    --field-ink: #0f4956;
+    --ground-ink: #f1f8f7;
   }
 
   [data-app-theme='midnight'] {
@@ -304,6 +237,29 @@
     --ground-ink: #eaf3f8;
   }
 
+  /*
+   * The other eight looks keep their own ground, and keep the neutral greys
+   * they were designed with: the sea tones in @theme below belong to the
+   * clinic's own default look.
+   */
+  [data-app-theme]:not([data-app-theme='clinical']) {
+    --sea-top: color-mix(in oklab, var(--app-bg), white 9%);
+    --sea-mid: var(--app-bg);
+    --sea-deep: color-mix(in oklab, var(--app-bg), black 35%);
+    --sea-light: var(--ground-ink);
+    --color-slate-50: #f8fafc;
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
+    --color-slate-400: #94a3b8;
+    --color-slate-500: #64748b;
+    --color-slate-600: #475569;
+    --color-slate-700: #334155;
+    --color-slate-800: #1e293b;
+    --color-slate-900: #0f172a;
+    --color-slate-950: #020617;
+  }
+
   :root {
     /* Layout Core Dimensions */
     /* Section rhythm. Home hard-codes 128px between sections on every device
@@ -400,6 +356,27 @@
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Outfit", system-ui, sans-serif;
 
+  /*
+   * SEA AND CHALK. Every page is written in Tailwind's slate - a cool
+   * near-black navy used by half the web. These are the same eleven steps,
+   * re-cut from the turquoise in the clinic's own film: pale chalk at the
+   * light end, deep water at the dark end. Each step keeps (or improves) the
+   * contrast of the grey it replaces, so text that passed still passes:
+   *   600 on white 7.9:1 · 500 on white 5.3:1 · white on 900 11.5:1
+   *   teal-300 on 900 8:1 · 400 on 950 5.7:1
+   */
+  --color-slate-50: #f3f9f8;
+  --color-slate-100: #e6f1f0;
+  --color-slate-200: #d2e3e2;
+  --color-slate-300: #bdd3d3;
+  --color-slate-400: #95b1b4;
+  --color-slate-500: #506e74;
+  --color-slate-600: #3a565c;
+  --color-slate-700: #265059;
+  --color-slate-800: #0f4956;
+  --color-slate-900: #0a3f4b;
+  --color-slate-950: #06303a;
+
   --color-brand-teal: #0D9488;
   --color-brand-emerald: #10B981;
   --color-brand-slate: #0F172A;
@@ -434,10 +411,10 @@
   --color-accent-on-dark: #5eead4;    /* teal-300  — 11.3:1 on slate-950 */
   --color-action: #0f766e;            /* teal-700  — #fff on it = 4.62:1 */
   --color-action-hover: #115e59;      /* teal-800 */
-  --color-ink: #1e293b;               /* slate-800 — body text on paper */
-  --color-ink-soft: #475569;          /* slate-600 — muted text, 7.0:1 on #fff */
+  --color-ink: #0f4956;               /* slate-800 — body text on paper */
+  --color-ink-soft: #3a565c;          /* slate-600 — muted text, 7.9:1 on #fff */
   --color-paper: #ffffff;
-  --color-line: #e2e8f0;              /* slate-200 — hairline on paper */
+  --color-line: #d2e3e2;              /* slate-200 — hairline on paper */
 
   /*
    * Small-label type scale. About 150 labels were written text-[7px]..text-[11px]
@@ -459,7 +436,7 @@
 
   /*
    * NAMED DEPTHS. shadow-3xl (used on six heroes), shadow-premium-sm (the toast
-   * icon) and a repeated indigo-tinted shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]
+   * icon) and a repeated indigo-tinted shadow-[0_8px_32px_0_rgba(6,48,58,0.14)]
    * were all classes with no definition on this teal site - the heroes rendered
    * flat and the stray indigo was a small off-palette tint. These three carry
    * the depth their authors wrote, tinted to the palette.
@@ -548,6 +525,16 @@
       animation: none;
       box-shadow: 0 0 42px -12px rgba(45, 212, 191, 0.28);
     }
+  }
+
+  /* The sea behind every page (SeaBackground.tsx). Light from the top right,
+     falling away to deep water. */
+  .sea-ground {
+    background-color: var(--sea-mid);
+    background-image:
+      radial-gradient(60% 55% at 88% -8%, color-mix(in oklab, var(--sea-light) 20%, transparent), transparent 70%),
+      radial-gradient(45% 50% at 8% 100%, color-mix(in oklab, var(--sea-light) 9%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--sea-top) 0%, var(--sea-mid) 45%, var(--sea-deep) 100%);
   }
 
   /*
@@ -713,7 +700,7 @@
     @apply bg-slate-950/60 backdrop-blur-xl border border-white/5;
   }
   .glass-premium {
-    @apply bg-white/40 backdrop-blur-3xl border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)];
+    @apply bg-white/40 backdrop-blur-3xl border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.14)];
   }
   .holographic {
     @apply relative overflow-hidden;

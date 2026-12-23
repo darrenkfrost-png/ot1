@@ -393,7 +393,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
         */}
       <div
         aria-hidden="true"
-        className="absolute top-8 left-8 z-10 hidden xl:block text-left font-mono text-[11px] space-y-1 text-teal-400 select-none whitespace-nowrap pointer-events-none"
+        className="absolute top-8 left-8 z-10 hidden xl:block text-left font-mono text-[0.8125rem] space-y-1 text-teal-400 select-none whitespace-nowrap pointer-events-none"
       >
         <div>{'>'} {CLINIC.name}</div>
         <div>{'>'} {CLINIC.address.line1}, {CLINIC.address.town}</div>
@@ -440,7 +440,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
             * exist. The town and the year the practice began are both read
             * from CLINIC, never typed.
             */}
-          <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 text-[10px] font-black uppercase tracking-[0.4em] backdrop-blur-md mb-8 short-screen:mb-5 shadow-2xl cinematic-glow">
+          <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 text-[0.8125rem] font-semibold backdrop-blur-md mb-8 short-screen:mb-5 shadow-2xl cinematic-glow">
             <Sparkles size={14} className="animate-pulse" /> {CLINIC.address.town} · since {CLINIC.establishedYear}
           </span>
           <h1 ref={titleRef} id="ct6-door-title" className="text-4xl md:text-7xl short-screen:md:text-6xl font-display font-medium text-white tracking-tighter leading-[0.95]">
@@ -494,7 +494,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
               }}
               className="relative rounded-[1.75rem] border border-white/10 bg-slate-950/55 backdrop-blur-md p-6 short-screen:p-5 shadow-2xl"
             >
-              <span className="block text-[10px] font-black tracking-[0.35em] text-teal-400 mb-3">
+              <span className="block text-[0.8125rem] font-black tracking-[0.35em] text-teal-400 mb-3">
                 {tier.step}
               </span>
               <h2 className="text-xl md:text-2xl font-display font-medium text-white mb-2 tracking-tight">
@@ -529,7 +529,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
                 </p>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-[10px] font-black uppercase tracking-[0.35em] text-teal-400">
+                  <p className="text-[0.8125rem] font-semibold text-teal-400">
                     {panel.question}
                   </p>
                   <p className="text-lg md:text-2xl text-slate-200 font-light leading-relaxed">
@@ -559,7 +559,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
           onKeyDown={(e) => {
             if (e.key === 'Enter' && e.repeat) e.preventDefault();
           }}
-          className="group relative px-10 py-5 bg-teal-600 hover:bg-teal-500 text-slate-950 rounded-2xl font-black text-lg uppercase tracking-widest overflow-hidden transition-all shadow-glow-teal active:scale-[0.98] flex items-center gap-4 focus-visible:outline-teal-400 outline-offset-4 cinematic-glow"
+          className="group relative px-10 py-5 bg-teal-600 hover:bg-teal-500 text-slate-950 rounded-2xl font-semibold text-lg overflow-hidden transition-all shadow-glow-teal active:scale-[0.98] flex items-center gap-4 focus-visible:outline-teal-400 outline-offset-4 cinematic-glow"
         >
           <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
           <span className="relative z-10">Enter to begin</span>
@@ -573,7 +573,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
           transition={{ delay: 2, duration: 0.8 }}
           className="mt-8 short-screen:mt-5 flex flex-col items-center gap-3"
         >
-          <span className="text-[9px] font-black uppercase tracking-[0.35em] text-slate-400">
+          <span className="text-[0.8125rem] font-semibold text-slate-400">
             Background
           </span>
           <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Choose the background style">
@@ -585,8 +585,8 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
                 aria-pressed={mode === option.id}
                 className={
                   mode === option.id
-                    ? 'px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-[0.25em] bg-teal-500/20 border border-teal-400/60 text-teal-200 transition-all focus-visible:outline-teal-400'
-                    : 'px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-[0.25em] bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:border-white/30 transition-all focus-visible:outline-teal-400'
+                    ? 'px-4 py-2 rounded-xl text-[0.8125rem] font-semibold bg-teal-500/20 border border-teal-400/60 text-teal-200 transition-all focus-visible:outline-teal-400'
+                    : 'px-4 py-2 rounded-xl text-[0.8125rem] font-semibold bg-white/5 border border-white/10 text-slate-400 hover:text-white hover:border-white/30 transition-all focus-visible:outline-teal-400'
                 }
               >
                 {option.label}

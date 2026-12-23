@@ -148,7 +148,7 @@ export default function PractitionersPage() {
            <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent"></div>
         </div>
         <div className="relative z-10 max-w-3xl space-y-8">
-          <span className="inline-flex items-center gap-3 px-5 py-2 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-400/20 text-teal-400 font-bold text-xs uppercase tracking-[0.4em] mb-4">
+          <span className="inline-flex items-center gap-3 px-5 py-2 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-400/20 text-teal-400 font-bold text-sm mb-4">
             <Users size={18} className="animate-pulse" /> Our team
           </span>
           <h1 className="text-5xl sm:text-6xl md:text-8xl font-display font-medium text-white mb-6 tracking-tighter leading-[0.9] break-words">Meet the <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">practitioners</span></h1>
@@ -159,11 +159,11 @@ export default function PractitionersPage() {
               <ShieldCheck size={20} className="text-white" />
               {/* Only the osteopaths are on the GOsC register; this badge sits
                   above all six practitioners, so it says so. */}
-              <span className="text-sm font-bold uppercase tracking-widest text-slate-200">GOsC-registered osteopaths</span>
+              <span className="text-sm font-bold text-slate-200">GOsC-registered osteopaths</span>
             </div>
             <div className="flex items-center gap-3 px-6 py-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">
               <Award size={20} className="text-white" />
-              <span className="text-sm font-bold uppercase tracking-widest text-slate-200">{PRACTITIONERS.length} Practitioners</span>
+              <span className="text-sm font-bold text-slate-200">{PRACTITIONERS.length} Practitioners</span>
             </div>
           </div>
         </div>
@@ -185,7 +185,7 @@ export default function PractitionersPage() {
                 onClick={() => setActiveSpecialty(spec)}
                 aria-pressed={activeSpecialty === spec}
                 className={cn(
-                  "px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.22em] transition-all",
+                  "px-6 sm:px-8 py-3.5 sm:py-4 rounded-2xl text-[0.8125rem] font-semibold transition-all",
                   activeSpecialty === spec
                     ? "bg-teal-700 text-white shadow-2xl shadow-teal-500/30 ring-4 ring-teal-500/10"
                     : "bg-slate-50 text-slate-700 border border-slate-200 hover:border-teal-300 hover:text-teal-800 shadow-sm"
@@ -238,7 +238,7 @@ export default function PractitionersPage() {
               transition={CARD_TRANSITIONS[i % 3]}
             >
               <Link to={`/practitioners/${p.id}`} className="block group h-full">
-                <div className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] p-7 border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-premium hover:-translate-y-2 hover:border-teal-300 transition-all duration-500 h-full flex flex-col overflow-hidden holographic-border relative z-0">
+                <div className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] p-7 border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium hover:-translate-y-2 hover:border-teal-300 transition-all duration-500 h-full flex flex-col overflow-hidden holographic-border relative z-0">
                    <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-[-1]"></div>
                    <div className="aspect-[4/5] rounded-[2rem] overflow-hidden mb-8 relative bg-slate-900">
                     <Photo src={p.image} alt={p.name} label={p.name} className="group-hover:scale-105 transition-transform duration-1000 grayscale group-hover:grayscale-0" />
@@ -251,7 +251,7 @@ export default function PractitionersPage() {
                         sits at the same height on every card. */}
                     <div className="absolute inset-x-0 bottom-0 px-6 pb-6 pt-24 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent">
                        <h3 className="text-3xl font-display font-medium text-white tracking-tight leading-[1.1]">{p.name}</h3>
-                       <p className="mt-2 text-xs font-bold uppercase tracking-[0.18em] text-teal-200">{p.role}</p>
+                       <p className="mt-2 text-sm font-bold text-teal-200">{p.role}</p>
                     </div>
                     {/* This chip said "Principal Clinical Lead" on all six
                         cards — a job title none of the five others holds, and,
@@ -274,10 +274,10 @@ export default function PractitionersPage() {
                         guard for an unusually long opening sentence. */}
                     <p className="text-slate-600 leading-relaxed font-light text-base line-clamp-4">{excerpt(p.bio)}</p>
                     <div className="space-y-3">
-                       <span className="block text-[11px] font-black uppercase tracking-widest text-slate-600">Clinical Focus Areas:</span>
+                       <span className="block text-[0.8125rem] font-semibold text-slate-600">Clinical Focus Areas:</span>
                        <div className="flex flex-wrap gap-2">
                          {p.specialisations?.map((spec, i) => (
-                           <span key={i} className="px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-700 text-[11px] font-bold uppercase tracking-wider rounded-lg group-hover:bg-teal-50 group-hover:text-teal-800 group-hover:border-teal-200 transition-colors">{spec}</span>
+                           <span key={i} className="px-3 py-1.5 bg-slate-50 border border-slate-200 text-slate-700 text-[0.8125rem] font-bold rounded-lg group-hover:bg-teal-50 group-hover:text-teal-800 group-hover:border-teal-200 transition-colors">{spec}</span>
                          ))}
                        </div>
                     </div>
@@ -285,7 +285,7 @@ export default function PractitionersPage() {
                   <div className="pt-8 mt-8 border-t border-slate-200 flex items-center justify-between text-teal-700 px-2 group-hover:px-4 transition-all duration-500">
                     <div className="flex flex-col">
                        {/* "From £65.00" was invented. Fees come from the clinic. */}
-                       <span className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-600">Appointments</span>
+                       <span className="text-[0.8125rem] font-semibold text-slate-600">Appointments</span>
                        <span className="text-sm font-bold text-slate-900 group-hover:text-teal-700">Book or ask about fees</span>
                     </div>
                     <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center group-hover:bg-teal-700 group-hover:text-white transition-all shadow-sm">
@@ -329,7 +329,7 @@ export default function PractitionersPage() {
               <div className="absolute bottom-10 left-10 right-10 flex items-center justify-between">
                 <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl flex items-center gap-3">
                    <div className="w-10 h-10 bg-teal-500 rounded-xl flex items-center justify-center text-white"><BookOpen size={20} /></div>
-                   <span className="text-white font-bold text-xs uppercase tracking-widest">Ongoing Professional Development</span>
+                   <span className="text-white font-bold text-sm  ">Ongoing Professional Development</span>
                 </div>
               </div>
            </div>
@@ -338,7 +338,7 @@ export default function PractitionersPage() {
         </div>
         <div className="order-1 lg:order-2 space-y-8">
            <div className="space-y-4">
-             <span className="text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">Continuous Development</span>
+             <span className="text-teal-300 font-bold text-sm  ">Continuous Development</span>
              <h2 className="text-4xl md:text-5xl font-display font-medium text-white tracking-tighter leading-tight">Beyond the Clinic:<br/><span className="text-teal-300 underline decoration-teal-400/50 underline-offset-8">Professional Standards</span>.</h2>
              <p className="text-xl text-slate-200 font-light leading-relaxed">Between them, our practitioners bring decades of experience to one clinic, and each is qualified in their own field. Our osteopaths also keep up the professional development their regulator requires.</p>
            </div>
@@ -386,15 +386,15 @@ export default function PractitionersPage() {
           <div className="flex flex-wrap justify-center gap-12 pt-8">
             <div className="space-y-2">
                <div className="text-4xl font-display font-bold text-teal-400">{PRACTITIONERS.length}</div>
-               <div className="text-xs font-bold uppercase tracking-widest text-slate-300">Practitioners</div>
+               <div className="text-sm font-bold text-slate-300">Practitioners</div>
             </div>
             <div className="space-y-2">
                <div className="text-4xl font-display font-bold text-teal-400">{CLINIC.establishedYear}</div>
-               <div className="text-xs font-bold uppercase tracking-widest text-slate-300">Practising Since</div>
+               <div className="text-sm font-bold text-slate-300">Practising Since</div>
             </div>
             <div className="space-y-2">
                <div className="text-4xl font-display font-bold text-teal-400">{REVIEWS_SOURCE.rating}</div>
-               <div className="text-xs font-bold uppercase tracking-widest text-slate-300">From {REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
+               <div className="text-sm font-bold text-slate-300">From {REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
             </div>
           </div>
         </div>
@@ -411,7 +411,7 @@ export default function PractitionersPage() {
       <section className="bg-slate-950/90 backdrop-blur-xl border border-white/10 rounded-[3rem] p-6 sm:p-8 md:p-16 space-y-12 shadow-inner">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pb-6 border-b border-white/15">
           <div className="space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 border border-teal-100 rounded-full text-[11px] font-black uppercase text-teal-800 tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 border border-teal-100 rounded-full text-[0.8125rem] font-semibold text-teal-800 ">
                <HelpCircle size={12} aria-hidden="true" /> Your questions
             </span>
             <h2 className="text-4xl md:text-5xl font-display font-medium text-white tracking-tight">

@@ -3,7 +3,7 @@ import { MotionConfig } from 'motion/react';
 import { GALLERY_IMAGES } from '../data/images';
 import { VIDEO_WALLPAPERS } from '../data/videoWallpapers';
 
-type WallpaperType = 'none' | 'fluid' | 'hyperspace' | 'network' | 'waves' | 'grid' | 'matrix' | 'rain' | 'circuit' | 'aurora' | 'particles' | 'constellation' | 'orbs' | 'ripple' | 'polyrhythm' | 'dna' | 'polymetric' | 'static-image' | 'video';
+type WallpaperType = 'sea' | 'none' | 'fluid' | 'hyperspace' | 'network' | 'waves' | 'grid' | 'matrix' | 'rain' | 'circuit' | 'aurora' | 'particles' | 'constellation' | 'orbs' | 'ripple' | 'polyrhythm' | 'dna' | 'polymetric' | 'static-image' | 'video';
 
 /*
  * The nine panel themes. Kept as a runtime list as well as a type so the load
@@ -22,7 +22,7 @@ const APP_THEMES = [
 ] as const;
 type AppTheme = (typeof APP_THEMES)[number];
 
-const WALLPAPER_TYPES: WallpaperType[] = ['none', 'fluid', 'hyperspace', 'network', 'waves', 'grid', 'matrix', 'rain', 'circuit', 'aurora', 'particles', 'constellation', 'orbs', 'ripple', 'polyrhythm', 'dna', 'polymetric', 'static-image', 'video'];
+const WALLPAPER_TYPES: WallpaperType[] = ['sea', 'none', 'fluid', 'hyperspace', 'network', 'waves', 'grid', 'matrix', 'rain', 'circuit', 'aurora', 'particles', 'constellation', 'orbs', 'ripple', 'polyrhythm', 'dna', 'polymetric', 'static-image', 'video'];
 const WALLPAPER_QUALITIES = ['low', 'balanced', 'ultra'] as const;
 const UI_INTENSITIES = ['high', 'medium', 'minimal'] as const;
 const THEME_MODES = ['system', 'light', 'dark'] as const;
@@ -91,7 +91,9 @@ interface SettingsContextType {
 }
 
 const defaultSettings: Settings = {
-  activeWallpaper: 'video',
+  // Light through the sea, with the logo's line unwound across it. Every
+  // earlier background, the emblem films included, is still in Settings.
+  activeWallpaper: 'sea',
   videoWallpaper: 'emblem-close',
   wallpaperColor: '#14b8a6', // Teal
   wallpaperSpeed: 1,

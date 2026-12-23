@@ -54,7 +54,7 @@ export default function FaqPage() {
           the teal-600 words measured 1.7:1 and the lead 4.1:1. */}
       <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
         <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
             <HelpCircle size={16} aria-hidden="true" /> Before you book
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">
@@ -134,7 +134,7 @@ export default function FaqPage() {
 
       <section className="rounded-[2.5rem] bg-slate-900 text-white p-7 sm:p-10 md:p-14 flex flex-col md:flex-row md:items-center gap-8 justify-between">
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-teal-300 text-xs font-bold uppercase tracking-[0.3em]">
+          <div className="flex items-center gap-2 text-teal-300 text-sm font-bold  ">
             {/* Said "Registered practice". Registration belongs to people, not
                 the practice: the osteopaths are on the GOsC register (the
                 hypnotherapist is registered separately, with the NCH). */}

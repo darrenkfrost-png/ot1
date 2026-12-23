@@ -354,7 +354,7 @@ export default function GalleryPage() {
         */}
       <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
         <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
             <Sparkles size={16} aria-hidden="true" /> Guides & film
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Patient <span className="text-teal-300">guides</span></h1>
@@ -396,7 +396,7 @@ export default function GalleryPage() {
                 show: { opacity: 1, scale: 1, y: 0 }
               }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="flex flex-col rounded-[2rem] shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] hover:shadow-premium transition-shadow border border-white/60 crystal-glass"
+              className="flex flex-col rounded-[2rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium transition-shadow border border-white/60 crystal-glass"
             >
             <div
               /*

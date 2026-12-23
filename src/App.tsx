@@ -58,6 +58,7 @@ import ScrollToTop from './components/ScrollToTop';
 import WallpaperCanvas from './components/WallpaperCanvas';
 import StaticBackground from './components/StaticBackground';
 import VideoBackground from './components/VideoBackground';
+import SeaBackground from './components/SeaBackground';
 import SettingsPanel from './components/SettingsPanel';
 /*
  * The opening door and brand film are loaded on demand, not shipped in the
@@ -313,7 +314,7 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile 
             aria-controls="main-sidebar"
             className="w-full flex items-center justify-center gap-3 p-3.5 rounded-2xl bg-[var(--panel-hover)] text-[var(--panel-text-muted)] hover:text-[var(--panel-text)] transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-500/20 outline-none"
           >
-            {isCollapsed ? <ChevronRight size={20} /> : <><ChevronLeft size={20} /><span className="text-sm font-bold uppercase tracking-widest px-1">Collapse</span></>}
+            {isCollapsed ? <ChevronRight size={20} /> : <><ChevronLeft size={20} /><span className="text-sm font-bold px-1">Collapse</span></>}
           </button>
         </div>
       )}
@@ -625,7 +626,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
                     >
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-sm font-bold text-slate-800">{m.label}</span>
-                        <span className="text-[10px] uppercase font-bold tracking-widest text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md shrink-0">{m.hint}</span>
+                        <span className="text-[0.8125rem] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md shrink-0">{m.hint}</span>
                       </div>
                     </a>
                   ))}
@@ -645,7 +646,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-bold text-slate-800">{cmd.label}</span>
-                          <span className="text-[10px] uppercase font-bold tracking-widest text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">{cmd.category}</span>
+                          <span className="text-[0.8125rem] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">{cmd.category}</span>
                         </div>
                         <span className="text-xs text-slate-500">{cmd.description}</span>
                       </button>
@@ -684,7 +685,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             href={BOOKING_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="calm-cta hidden sm:flex shrink-0 whitespace-nowrap items-center gap-2 px-5 py-2.5 bg-teal-700 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-teal-500/25 hover:bg-teal-700 hover:shadow-teal-500/40 transition-all active:scale-95 focus-visible:outline-teal-500 group"
+            className="calm-cta hidden sm:flex shrink-0 whitespace-nowrap items-center gap-2 px-5 py-2.5 bg-teal-700 text-white rounded-xl font-bold text-sm shadow-lg shadow-teal-500/25 hover:bg-teal-700 hover:shadow-teal-500/40 transition-all active:scale-95 focus-visible:outline-teal-500 group"
             // Starts with the words on the button, so "click Book Online"
             // works for voice-control users (WCAG 2.5.3).
             aria-label="Book Online — opens our booking system in a new tab"
@@ -744,7 +745,7 @@ const PageWrapper = ({ children }: { children: React.ReactNode }) => {
 const FOOTER_COLUMN =
   "relative space-y-4 border-t border-slate-300 pt-4 before:content-[''] before:absolute before:-top-px before:left-0 before:h-0.5 before:w-12 before:bg-teal-700";
 const FOOTER_HEADING =
-  "flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.2em] text-slate-800";
+  "flex min-h-11 items-center text-sm font-bold text-slate-800";
 
 const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () => void }) => {
   /*
@@ -1137,7 +1138,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
           title="Show the menus again (Esc)"
         >
           <Eye size={18} />
-          <span className="text-[11px] font-bold uppercase tracking-widest">Show menus</span>
+          <span className="text-[0.8125rem] font-bold  ">Show menus</span>
         </motion.button>
       )}
     </div>
@@ -1226,6 +1227,7 @@ function AppContent() {
             </Suspense>
             <PageMeta />
             <StaticBackground />
+            <SeaBackground />
             <VideoBackground />
             <WallpaperCanvas />
             <SettingsPanel />

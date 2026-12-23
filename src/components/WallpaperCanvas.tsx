@@ -37,7 +37,7 @@ const WallpaperCanvas: React.FC = () => {
   useEffect(() => {
     if (!canvasRef.current) return;
     
-    if (settings.activeWallpaper === 'none' || settings.activeWallpaper === 'static-image' || settings.activeWallpaper === 'video') {
+    if (settings.activeWallpaper === 'sea' || settings.activeWallpaper === 'none' || settings.activeWallpaper === 'static-image' || settings.activeWallpaper === 'video') {
         const ctx = canvasRef.current.getContext('2d');
         ctx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
         if (animationRef.current) cancelAnimationFrame(animationRef.current);

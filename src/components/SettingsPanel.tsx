@@ -58,6 +58,8 @@ export default function SettingsPanel() {
         const clip = VIDEO_WALLPAPERS.find((c) => c.id === settings.videoWallpaper) ?? VIDEO_WALLPAPERS[0];
         return `Film: ${clip?.label ?? 'emblem'}`;
       }
+      case 'sea':
+        return 'Sea light';
       case 'none':
         return 'Plain';
       case 'static-image':
@@ -152,7 +154,7 @@ export default function SettingsPanel() {
     showToast("Check finished", "info");
   };
 
-  const wallpaperOptions = ['none', 'video', 'fluid', 'polymetric', 'hyperspace', 'network', 'waves', 'grid', 'matrix', 'rain', 'circuit', 'aurora', 'particles', 'constellation', 'orbs', 'ripple', 'polyrhythm', 'dna', 'static-image'];
+  const wallpaperOptions = ['sea', 'none', 'video', 'fluid', 'polymetric', 'hyperspace', 'network', 'waves', 'grid', 'matrix', 'rain', 'circuit', 'aurora', 'particles', 'constellation', 'orbs', 'ripple', 'polyrhythm', 'dna', 'static-image'];
 
   const handleOpen = () => {
      setIsOpen(true);
@@ -252,7 +254,7 @@ export default function SettingsPanel() {
         <button
           type="button"
           onClick={handleOpen}
-          className="fixed bottom-28 right-4 lg:bottom-auto lg:top-20 lg:right-8 px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm text-[11px] font-bold uppercase tracking-widest text-slate-800 hover:bg-slate-50 focus-visible:outline-teal-500"
+          className="fixed bottom-28 right-4 lg:bottom-auto lg:top-20 lg:right-8 px-3 py-1.5 rounded-lg bg-white border border-slate-200 shadow-sm text-[0.8125rem] font-bold text-slate-800 hover:bg-slate-50 focus-visible:outline-teal-500"
           style={{ zIndex: 'calc(var(--z-overlay) - 5)' }}
           aria-label="Open settings"
         >
@@ -298,7 +300,7 @@ export default function SettingsPanel() {
                      <div className="p-3 bg-slate-950 text-teal-400 rounded-2xl shadow-lg ring-4 ring-teal-500/5"><SlidersHorizontal size={20} /></div>
                      <div className="flex flex-col">
                        <h3 className="font-display font-medium text-lg tracking-tight leading-none">Settings</h3>
-                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-600 mt-1">For this browser</span>
+                       <span className="text-[0.8125rem] font-semibold text-slate-600 mt-1">For this browser</span>
                      </div>
                   </div>
                   
@@ -327,7 +329,7 @@ export default function SettingsPanel() {
                            </div>
 
                            <div className="space-y-6">
-                              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700 block">Background</label>
+                              <label className="text-[0.8125rem] font-semibold text-teal-700 block">Background</label>
                               {/* Two across until there is room for more, and a narrower
                                   letter-spacing: long names such as CONSTELLATION were cut
                                   off inside their buttons (nine of them on a phone), and the
@@ -339,7 +341,7 @@ export default function SettingsPanel() {
                                        onClick={() => updateSetting('activeWallpaper', opt as any)}
                                        aria-pressed={settings.activeWallpaper === opt}
                                        className={cn(
-                                          "group relative flex flex-col items-center justify-center py-5 px-3 rounded-[1.5rem] text-[9.3px] font-black uppercase tracking-wider transition-all duration-500 border overflow-hidden",
+                                          "group relative flex flex-col items-center justify-center py-5 px-3 rounded-[1.5rem] text-[0.8125rem] font-semibold transition-all duration-500 border overflow-hidden",
                                           settings.activeWallpaper === opt 
                                              ? "bg-slate-950 border-slate-800 text-white shadow-premium ring-2 ring-teal-500/20" 
                                              : "bg-slate-50/50 border-slate-100 text-slate-600 hover:bg-white hover:border-teal-200 hover:text-slate-900"
@@ -350,7 +352,7 @@ export default function SettingsPanel() {
                                           "w-1.5 h-1.5 rounded-full mb-3 shadow-[0_0_8px_rgba(20,184,166,0.5)] transition-all duration-500",
                                           settings.activeWallpaper === opt ? "bg-teal-400 animate-pulse scale-125" : "bg-slate-200 group-hover:bg-teal-300"
                                        )} />
-                                       <span className="relative z-10 max-w-full text-center [overflow-wrap:anywhere]">{opt.replace('-', ' ')}</span>
+                                       <span className="relative z-10 max-w-full text-center first-letter:uppercase block [overflow-wrap:anywhere]">{opt.replace('-', ' ')}</span>
                                        
                                        {/* Selected Backdrop Glow */}
                                        {settings.activeWallpaper === opt && (
@@ -368,8 +370,8 @@ export default function SettingsPanel() {
                            {settings.activeWallpaper === 'video' && (
                               <div className="space-y-6 pt-10 border-t border-slate-100">
                                  <div className="flex items-baseline justify-between gap-4">
-                                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700 block">Background film</label>
-                                    <span className="text-[10px] font-medium text-slate-600 tracking-wide">Silent · seamless loop</span>
+                                    <label className="text-[0.8125rem] font-semibold text-teal-700 block">Background film</label>
+                                    <span className="text-[0.8125rem] font-medium text-slate-600 tracking-wide">Silent · seamless loop</span>
                                  </div>
                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                     {VIDEO_WALLPAPERS.map((clip) => {
@@ -385,7 +387,7 @@ export default function SettingsPanel() {
                                              )}
                                           >
                                              <img src={clip.poster} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                                             <span className="absolute inset-x-0 bottom-0 bg-slate-950/70 backdrop-blur-sm text-white text-[10px] font-black uppercase tracking-[0.2em] py-2 px-2 truncate">
+                                             <span className="absolute inset-x-0 bottom-0 bg-slate-950/70 backdrop-blur-sm text-white text-[0.8125rem] font-semibold py-2 px-2 truncate">
                                                 {clip.label}
                                              </span>
                                              {isActive && (
@@ -400,7 +402,7 @@ export default function SettingsPanel() {
 
                            {settings.activeWallpaper === 'static-image' && (
                               <div className="space-y-6 pt-10 border-t border-slate-100">
-                                 <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700 block">Choose a picture</label>
+                                 <label className="text-[0.8125rem] font-semibold text-teal-700 block">Choose a picture</label>
                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                     {GALLERY_IMAGES.slice(0, 12).map((img, i) => (
                                        <button 
@@ -420,7 +422,7 @@ export default function SettingsPanel() {
                            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 pt-10 border-t border-slate-100">
                               <div className="space-y-6">
                                  <div className="flex justify-between items-center">
-                                     <label htmlFor="setting-background-brightness" className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700">Background brightness</label>
+                                     <label htmlFor="setting-background-brightness" className="text-[0.8125rem] font-semibold text-teal-700">Background brightness</label>
                                      <span className="text-xs font-black text-slate-600">{Math.round(settings.wallpaperBrightness * 100)}%</span>
                                  </div>
                                  <input
@@ -435,7 +437,7 @@ export default function SettingsPanel() {
 
                               <div className="space-y-6">
                                  <div className="flex justify-between items-center">
-                                     <label htmlFor="setting-background-speed" className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700">Background speed</label>
+                                     <label htmlFor="setting-background-speed" className="text-[0.8125rem] font-semibold text-teal-700">Background speed</label>
                                      <span className="text-xs font-black text-slate-600">{settings.wallpaperSpeed}x</span>
                                  </div>
                                  <input
@@ -452,21 +454,21 @@ export default function SettingsPanel() {
                            </div>
 
                            <div className="space-y-6 pt-10 border-t border-slate-100">
-                              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700 block">Animated background detail</label>
+                              <label className="text-[0.8125rem] font-semibold text-teal-700 block">Animated background detail</label>
                               <div className="flex bg-slate-50 p-1.5 rounded-2xl w-full max-w-md border border-slate-100">
                                   {['low', 'balanced', 'ultra'].map(q => (
                                       <button
                                          key={q}
                                          onClick={() => updateSetting('wallpaperQuality', q as any)}
                                          aria-pressed={settings.wallpaperQuality === q}
-                                         className={cn("flex-1 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all", settings.wallpaperQuality === q ? "bg-white text-slate-950 shadow-premium" : "text-slate-600 hover:text-slate-900")}
+                                         className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", settings.wallpaperQuality === q ? "bg-white text-slate-950 shadow-premium" : "text-slate-600 hover:text-slate-900")}
                                       >{q}</button>
                                   ))}
                               </div>
                               {/* Read from WallpaperCanvas: the level sets how many points the
                                   Network, Constellation and Polymetric patterns draw and how far
                                   apart they join up. The other patterns ignore it. */}
-                              <p className="text-[10px] text-slate-600 font-medium">More points on the Network, Constellation and Polymetric backgrounds. Lower is easier on older devices.</p>
+                              <p className="text-[0.8125rem] text-slate-600 font-medium">More points on the Network, Constellation and Polymetric backgrounds. Lower is easier on older devices.</p>
                            </div>
                         </div>
                      )}
@@ -481,7 +483,7 @@ export default function SettingsPanel() {
                            <div className="space-y-10">
                                <div className="space-y-6 pb-10 border-b border-slate-100">
                                   <div className="space-y-2">
-                                     <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-800 block">Idle Screen</label>
+                                     <label className="text-[0.8125rem] font-semibold text-teal-800 block">Idle Screen</label>
                                      <p className="text-sm text-slate-600 font-light leading-relaxed">
                                         How long the screen sits untouched before the emblem, the guides and the films take over. Press the emblem to come back.
                                      </p>
@@ -506,7 +508,7 @@ export default function SettingsPanel() {
                                   <button
                                      type="button"
                                      onClick={() => { setIsOpen(false); window.dispatchEvent(new Event(PREVIEW_SCREENSAVER_EVENT)); }}
-                                     className="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-widest text-white bg-teal-700 hover:bg-teal-800 transition-colors active:scale-95 focus-visible:outline-teal-500 flex items-center justify-center gap-3"
+                                     className="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-bold text-white bg-teal-700 hover:bg-teal-800 transition-colors active:scale-95 focus-visible:outline-teal-500 flex items-center justify-center gap-3"
                                   >
                                      <Eye size={14} /> Preview it now
                                   </button>
@@ -514,7 +516,7 @@ export default function SettingsPanel() {
 
                                <div className="space-y-6">
                                   <div className="space-y-2">
-                                     <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700 block">Animated background colour</label>
+                                     <label className="text-[0.8125rem] font-semibold text-teal-700 block">Animated background colour</label>
                                      <p className="text-sm text-slate-600 font-light leading-relaxed">Used by the animated backgrounds (Fluid, Network and the others), not the film.</p>
                                   </div>
                                   <div className="flex flex-wrap gap-4" role="group" aria-label="Animated background colour">
@@ -553,7 +555,7 @@ export default function SettingsPanel() {
                                       say what each one really does. */}
                                   <div className="space-y-4">
                                      <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700 block">Card glow</label>
+                                        <label className="text-[0.8125rem] font-semibold text-teal-700 block">Card glow</label>
                                         <p className="text-sm text-slate-600 font-light leading-relaxed">The soft light around the glass cards.</p>
                                      </div>
                                      <div className="flex bg-slate-50 p-1.5 rounded-2xl w-full border border-slate-100" role="group" aria-label="Card glow">
@@ -563,7 +565,7 @@ export default function SettingsPanel() {
                                                 type="button"
                                                 onClick={() => updateSetting('cardStyle', style)}
                                                 aria-pressed={settings.cardStyle === style}
-                                                className={cn("flex-1 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all", settings.cardStyle === style ? "bg-white text-slate-950 shadow-premium" : "text-slate-600 hover:text-slate-900")}
+                                                className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", settings.cardStyle === style ? "bg-white text-slate-950 shadow-premium" : "text-slate-600 hover:text-slate-900")}
                                              >{name}</button>
                                          ))}
                                      </div>
@@ -571,7 +573,7 @@ export default function SettingsPanel() {
 
                                   <div className="space-y-4">
                                      <div className="space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-700 block">Grid pattern</label>
+                                        <label className="text-[0.8125rem] font-semibold text-teal-700 block">Grid pattern</label>
                                         <p className="text-sm text-slate-600 font-light leading-relaxed">The fine grid drawn behind some panels.</p>
                                      </div>
                                      <div className="flex bg-slate-50 p-1.5 rounded-2xl w-full border border-slate-100" role="group" aria-label="Grid pattern">
@@ -581,7 +583,7 @@ export default function SettingsPanel() {
                                                 type="button"
                                                 onClick={() => updateSetting('uiIntensity', intensity)}
                                                 aria-pressed={settings.uiIntensity === intensity}
-                                                className={cn("flex-1 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all", settings.uiIntensity === intensity ? "bg-white text-slate-950 shadow-premium" : "text-slate-600 hover:text-slate-900")}
+                                                className={cn("flex-1 py-3 rounded-xl text-sm font-bold transition-all", settings.uiIntensity === intensity ? "bg-white text-slate-950 shadow-premium" : "text-slate-600 hover:text-slate-900")}
                                              >{name}</button>
                                          ))}
                                      </div>
@@ -616,7 +618,7 @@ export default function SettingsPanel() {
                            <div className="space-y-10">
                                <div className="space-y-5">
                                   <div className="flex justify-between items-center">
-                                      <label htmlFor="setting-text-size" className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-800">Text size</label>
+                                      <label htmlFor="setting-text-size" className="text-[0.8125rem] font-semibold text-teal-800">Text size</label>
                                       <span className="text-sm font-black text-slate-700 tabular-nums">{textSizePercent}%</span>
                                   </div>
                                   {/*
@@ -641,7 +643,7 @@ export default function SettingsPanel() {
                                               )}
                                            >
                                               <span className={cn('font-display font-bold leading-none', a)} aria-hidden="true">A</span>
-                                              <span className="text-[11px] font-bold tabular-nums">{pct}%</span>
+                                              <span className="text-[0.8125rem] font-bold tabular-nums">{pct}%</span>
                                            </button>
                                         );
                                      })}
@@ -686,7 +688,7 @@ export default function SettingsPanel() {
                                    />
                                <div className="space-y-6 pt-10 border-t border-slate-100">
                                    <div className="space-y-2">
-                                      <label className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-800 block">Reading Aura</label>
+                                      <label className="text-[0.8125rem] font-semibold text-teal-800 block">Reading Aura</label>
                                       <p className="text-sm text-slate-600 font-light leading-relaxed">
                                          The light that surrounds a passage when you rest on it, showing it can be read aloud. Pick the colour that sits easiest with you.
                                       </p>
@@ -732,7 +734,7 @@ export default function SettingsPanel() {
                                    {settings.readAloudEnabled && (
                                       <div className="space-y-4">
                                          <div className="flex justify-between items-center">
-                                            <label htmlFor="setting-reading-speed" className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-800">Reading Speed</label>
+                                            <label htmlFor="setting-reading-speed" className="text-[0.8125rem] font-semibold text-teal-800">Reading Speed</label>
                                             <span className="text-xs font-black text-slate-600">{settings.readAloudRate.toFixed(2)}x</span>
                                          </div>
                                          <input
@@ -760,7 +762,7 @@ export default function SettingsPanel() {
                                answer to "why can I not see the change I just made". */}
                            <div className="flex flex-wrap items-center justify-between gap-3 p-5 rounded-2xl bg-slate-900 text-white">
                               <div className="space-y-1">
-                                 <div className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-300">Running build</div>
+                                 <div className="text-[0.8125rem] font-semibold text-teal-300">Running build</div>
                                  <div className="text-xs text-slate-300 font-light">If this is not the newest build, the page is being served from a stale server or cache.</div>
                               </div>
                               <code className="font-mono text-sm font-bold text-white bg-white/10 px-4 py-2 rounded-xl">
@@ -779,7 +781,7 @@ export default function SettingsPanel() {
                                     type="button"
                                     onClick={runSystemDiagnostic}
                                     disabled={scanState === 'running'}
-                                    className="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-widest transition-all text-white flex items-center gap-3 bg-teal-700 hover:bg-teal-800 hover:shadow-teal-500/25 active:scale-95 shadow-lg cursor-pointer"
+                                    className="px-6 py-3 rounded-xl text-sm font-bold transition-all text-white flex items-center gap-3 bg-teal-700 hover:bg-teal-800 hover:shadow-teal-500/25 active:scale-95 shadow-lg cursor-pointer"
                                  >
                                     <RefreshCw size={14} className={scanState === 'running' ? "animate-spin" : ""} />
                                     {scanState === 'running' ? 'Checking...' : scanState === 'completed' ? 'Run it again' : 'Run the check'}
@@ -793,7 +795,7 @@ export default function SettingsPanel() {
                                  <div className="p-6 rounded-3xl border border-slate-100 bg-white shadow-sm flex flex-col justify-between gap-4 min-h-36">
                                     <div className="flex items-center gap-3 text-slate-600">
                                        <Server size={16} />
-                                       <span className="text-[10px] font-black uppercase tracking-wider">Contact form service</span>
+                                       <span className="text-[0.8125rem] font-semibold  ">Contact form service</span>
                                     </div>
                                     <div className="space-y-1">
                                        <div className="font-bold text-lg text-slate-900 tracking-tight">{contactValue[contactState]}</div>
@@ -813,7 +815,7 @@ export default function SettingsPanel() {
                                  <div className="p-6 rounded-3xl border border-slate-100 bg-white shadow-sm flex flex-col justify-between gap-4 min-h-36">
                                     <div className="flex items-center gap-3 text-slate-600">
                                        <HardDrive size={16} />
-                                       <span className="text-[10px] font-black uppercase tracking-wider">Saving your settings</span>
+                                       <span className="text-[0.8125rem] font-semibold  ">Saving your settings</span>
                                     </div>
                                     <div className="space-y-1">
                                        <div className="font-bold text-lg text-slate-900 tracking-tight">
@@ -828,7 +830,7 @@ export default function SettingsPanel() {
                                  <div className="p-6 rounded-3xl border border-slate-100 bg-white shadow-sm flex flex-col justify-between gap-4 min-h-36">
                                     <div className="flex items-center gap-3 text-slate-600">
                                        <Volume2 size={16} />
-                                       <span className="text-[10px] font-black uppercase tracking-wider">Read aloud</span>
+                                       <span className="text-[0.8125rem] font-semibold  ">Read aloud</span>
                                     </div>
                                     <div className="space-y-1">
                                        <div className="font-bold text-lg text-slate-900 tracking-tight">
@@ -845,7 +847,7 @@ export default function SettingsPanel() {
                                  <div className="p-6 rounded-3xl border border-slate-100 bg-white shadow-sm flex flex-col justify-between gap-4 min-h-36">
                                     <div className="flex items-center gap-3 text-slate-600">
                                        <ImageIcon size={16} />
-                                       <span className="text-[10px] font-black uppercase tracking-wider">Background</span>
+                                       <span className="text-[0.8125rem] font-semibold  ">Background</span>
                                     </div>
                                     <div className="space-y-1">
                                        <div className="font-bold text-lg text-slate-900 tracking-tight">{backgroundName}</div>
@@ -856,7 +858,7 @@ export default function SettingsPanel() {
                                  <div className="p-6 rounded-3xl border border-slate-100 bg-white shadow-sm flex flex-col justify-between gap-4 min-h-36 sm:col-span-2">
                                     <div className="flex items-center gap-3 text-slate-600">
                                        <Eye size={16} />
-                                       <span className="text-[10px] font-black uppercase tracking-wider">Text size and movement</span>
+                                       <span className="text-[0.8125rem] font-semibold  ">Text size and movement</span>
                                     </div>
                                     <div className="space-y-1">
                                        <div className="font-bold text-lg text-slate-900 tracking-tight">Text size {textSizePercent}%</div>
@@ -873,7 +875,7 @@ export default function SettingsPanel() {
                                  <div className="space-y-3">
                                     <div className="flex items-center gap-3 text-slate-700">
                                        <Terminal size={14} />
-                                       <h3 className="text-[10px] font-black uppercase tracking-widest">What the check found</h3>
+                                       <h3 className="text-[0.8125rem] font-semibold  ">What the check found</h3>
                                     </div>
                                     <ul className="bg-white text-sm text-slate-800 p-5 rounded-2xl border border-slate-200 leading-relaxed space-y-1.5 list-disc pl-9">
                                        {checkLog.map((line, i) => (
@@ -896,13 +898,13 @@ export default function SettingsPanel() {
                       <div className="flex gap-4 w-full sm:w-auto">
                          <button 
                             onClick={handleReset}
-                            className="flex-1 sm:flex-none px-6 py-3.5 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-2xl font-bold uppercase tracking-widest text-[10px] transition-all border border-slate-100"
+                            className="flex-1 sm:flex-none px-6 py-3.5 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-2xl font-bold text-[0.8125rem] transition-all border border-slate-100"
                          >
                             Reset
                          </button>
                          <button 
                             onClick={handleClose}
-                            className="flex-1 sm:flex-none px-10 py-3.5 bg-slate-950 text-white hover:bg-slate-800 rounded-2xl font-bold uppercase tracking-widest text-[10px] transition-all shadow-xl shadow-slate-900/20 active:translate-y-0.5"
+                            className="flex-1 sm:flex-none px-10 py-3.5 bg-slate-950 text-white hover:bg-slate-800 rounded-2xl font-bold text-[0.8125rem] transition-all shadow-xl shadow-slate-900/20 active:translate-y-0.5"
                          >
                             Apply & Close
                          </button>

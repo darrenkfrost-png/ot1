@@ -355,7 +355,7 @@ export default function DashboardPage() {
         
         <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div className="space-y-4">
-                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500/20 text-teal-300 font-bold text-[11px] uppercase tracking-widest border border-teal-500/20">
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500/20 text-teal-300 font-bold text-[0.8125rem] border border-teal-500/20">
                     <Activity size={14} className="animate-pulse" /> Patient Tools — Preview
                 </span>
                 <h1 className="text-5xl lg:text-7xl font-display font-bold tracking-tighter leading-none text-white">
@@ -368,14 +368,14 @@ export default function DashboardPage() {
             
             <div className="flex gap-4" role="group" aria-label="Sample data — not a personal record">
                 <div className="text-center bg-white/5 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10">
-                    <div className="text-[11px] uppercase font-black tracking-widest text-teal-400 mb-1">Current Phase</div>
+                    <div className="text-[0.8125rem] font-semibold text-teal-400 mb-1">Current Phase</div>
                     <div className="text-2xl font-bold text-white">Active Rehab</div>
-                    <div className="text-[11px] uppercase font-black tracking-widest text-slate-400 mt-1.5">Sample data</div>
+                    <div className="text-[0.8125rem] font-semibold text-slate-400 mt-1.5">Sample data</div>
                 </div>
                 <div className="text-center bg-white/5 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10">
-                    <div className="text-[11px] uppercase font-black tracking-widest text-emerald-400 mb-1">Goal Completion</div>
+                    <div className="text-[0.8125rem] font-semibold text-emerald-400 mb-1">Goal Completion</div>
                     <div className="text-2xl font-bold text-white">78%</div>
-                    <div className="text-[11px] uppercase font-black tracking-widest text-slate-400 mt-1.5">Sample data</div>
+                    <div className="text-[0.8125rem] font-semibold text-slate-400 mt-1.5">Sample data</div>
                 </div>
             </div>
         </div>
@@ -397,10 +397,10 @@ export default function DashboardPage() {
         <div className="flex items-center gap-3 ml-4">
             <TrendingUp size={24} className="text-teal-300" aria-hidden="true" />
             <h2 className="text-3xl font-display font-bold text-slate-50 tracking-tight">Health Progress</h2>
-            <span className="text-[11px] font-black uppercase tracking-widest bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full">Sample data</span>
+            <span className="text-[0.8125rem] font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full">Sample data</span>
         </div>
         
-        <div className="bg-white/95 backdrop-blur-3xl p-8 lg:p-12 rounded-[3.5rem] shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] border border-white/60 relative overflow-hidden group crystal-glass holographic-border">
+        <div className="bg-white/95 backdrop-blur-3xl p-8 lg:p-12 rounded-[3.5rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] border border-white/60 relative overflow-hidden group crystal-glass holographic-border">
             <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
             <div className="absolute top-0 right-0 w-64 h-64 bg-teal-50/50 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none group-hover:bg-teal-100/50 transition-colors z-0"></div>
             
@@ -421,7 +421,7 @@ export default function DashboardPage() {
                      ].map((stat, i) => (
                          <div key={i} className="flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-100/80 shadow-sm hover:shadow-lg transition-all cursor-default">
                              <div>
-                                 <div className="text-[11px] font-black uppercase tracking-widest text-slate-600 mb-1">{stat.label}</div>
+                                 <div className="text-[0.8125rem] font-semibold text-slate-600 mb-1">{stat.label}</div>
                                  <div className="text-xs text-slate-600 font-medium">{stat.desc}</div>
                              </div>
                              <div className={cn("text-xl font-bold", stat.color)}>{stat.val}</div>
@@ -463,10 +463,10 @@ export default function DashboardPage() {
                       {/* Treatment Milestones */}
              <div className="mt-12 pt-8 border-t border-slate-100">
                 <div className="flex items-center justify-between mb-6">
-                   <h4 className="text-sm font-bold uppercase tracking-widest text-slate-800 flex items-center gap-2">
+                   <h4 className="text-sm font-bold text-slate-800 flex items-center gap-2">
                      <Target size={18} className="text-teal-500" /> Stages of recovery (example)
                    </h4>
-                   <span className="text-[11px] font-bold text-slate-600 uppercase tracking-widest">Tap a card to see what each stage means</span>
+                   <span className="text-[0.8125rem] font-bold text-slate-600  ">Tap a card to see what each stage means</span>
                 </div>
                 {/*
                   * These cards used to grade the visitor: a tick for "Full Range
@@ -485,14 +485,14 @@ export default function DashboardPage() {
                            className="w-full text-left flex flex-col gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-teal-50/30 border border-transparent hover:border-teal-100 hover:shadow-md cursor-pointer transition-all duration-300 relative group"
                          >
                             <span className="flex items-center gap-3 w-full">
-                               <span className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[11px] font-black bg-teal-700 text-white">
-                                   <span className="text-[11px] font-mono">{i + 1}</span>
+                               <span className="w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-[0.8125rem] font-black bg-teal-700 text-white">
+                                   <span className="text-[0.8125rem] font-mono">{i + 1}</span>
                                </span>
                                <span className="h-0.5 flex-1 rounded-full bg-slate-200" />
                             </span>
                             <span className="block">
                                <span className="block font-bold text-sm text-slate-900 group-hover:text-teal-700 transition-colors">{m}</span>
-                               <span className="block text-[11px] uppercase font-black tracking-widest mt-1 text-slate-600">
+                               <span className="block text-[0.8125rem] font-semibold mt-1 text-slate-600">
                                  Example stage
                                </span>
                             </span>
@@ -527,7 +527,7 @@ export default function DashboardPage() {
                         <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-slate-200"></div>
 
                         <div className="space-y-2">
-                          <span className="text-[11px] uppercase font-black text-teal-800 tracking-widest">Example stage {selectedMilestone + 1}</span>
+                          <span className="text-[0.8125rem] font-semibold text-teal-800 ">Example stage {selectedMilestone + 1}</span>
                           <h3 id="milestone-title" className="text-2xl font-bold font-display text-slate-900 tracking-tight">
                             {MILESTONE_TITLES[selectedMilestone]}
                           </h3>
@@ -607,7 +607,7 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedMilestone(null)}
-                          className="w-full py-4 bg-slate-950 hover:bg-slate-800 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest transition-colors cursor-pointer"
+                          className="w-full py-4 bg-slate-950 hover:bg-slate-800 text-white rounded-2xl text-[0.8125rem] font-semibold transition-colors cursor-pointer"
                         >
                           Close
                         </button>
@@ -630,7 +630,7 @@ export default function DashboardPage() {
                 <HeartPulse className="text-teal-600 animate-pulse" size={24} />
                 <h3 className="text-2xl font-bold text-slate-900 font-display">Daily Rehab Checklist</h3>
               </div>
-              <span className="text-[11px] font-black uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-500/20 px-3 py-1 rounded-full">
+              <span className="text-[0.8125rem] font-semibold bg-teal-50 text-teal-800 border border-teal-500/20 px-3 py-1 rounded-full">
                 {exercises.filter(ex => ex.completed).length}/{exercises.length} Complete
               </span>
             </div>
@@ -670,7 +670,7 @@ export default function DashboardPage() {
                     </span>
                     <span className="block">
                       <span className={cn("block text-xs md:text-sm font-bold", ex.completed ? "line-through text-slate-600" : "text-slate-800")}>{ex.title}</span>
-                      <span className="block text-[11px] text-slate-600 uppercase mt-0.5">{ex.sets}</span>
+                      <span className="block text-[0.8125rem] text-slate-600 mt-0.5">{ex.sets}</span>
                     </span>
                   </span>
                   <ChevronRight size={16} aria-hidden="true" className={cn("text-slate-300 transition-all", ex.completed ? "text-teal-500" : "group-hover:translate-x-1")} />
@@ -683,17 +683,17 @@ export default function DashboardPage() {
           <div className="mt-6 border-t border-slate-100 pt-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-widest flex items-center gap-1.5">
+                <h4 className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
                   <Sparkles size={13} className="text-indigo-500" /> Your own exercises
                 </h4>
-                <p className="text-[11px] text-slate-600 font-light mt-0.5">
+                <p className="text-[0.8125rem] text-slate-600 font-light mt-0.5">
                   The routine above is an example. Your practitioner will give you exercises that suit you.
                 </p>
               </div>
               {isAiPrescribedMode && (
                 <button 
                   onClick={handleRestoreDefaultExercises}
-                  className="text-[11px] uppercase tracking-widest font-black text-slate-600 hover:text-slate-900 cursor-pointer"
+                  className="text-[0.8125rem] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
                 >
                   Reset Routine
                 </button>
@@ -703,7 +703,7 @@ export default function DashboardPage() {
             <Link
               to="/contact"
               onClick={() => trackClick("Ask for own exercises")}
-              className="w-full min-h-12 py-2 px-3 text-center rounded-xl text-[11px] font-black uppercase tracking-widest cursor-pointer flex items-center justify-center gap-2 border transition-all bg-indigo-600 text-white hover:bg-indigo-500 border-transparent shadow-lg shadow-indigo-500/10 focus-inset"
+              className="w-full min-h-12 py-2 px-3 text-center rounded-xl text-[0.8125rem] font-semibold cursor-pointer flex items-center justify-center gap-2 border transition-all bg-indigo-600 text-white hover:bg-indigo-500 border-transparent shadow-lg shadow-indigo-500/10 focus-inset"
             >
               <Sparkles size={13} />
               Ask the clinic for your exercises
@@ -712,7 +712,7 @@ export default function DashboardPage() {
 
           <div className="mt-8 p-4 bg-teal-500/5 rounded-2xl border border-teal-500/10 flex items-center gap-4">
             <Award className="text-teal-600 shrink-0" size={24} />
-            <p className="text-[11px] text-slate-600 font-medium font-sans">
+            <p className="text-[0.8125rem] text-slate-600 font-medium font-sans">
               Keep to the exercises your practitioner gives you, and ask before adding new ones.
             </p>
           </div>
@@ -746,7 +746,7 @@ export default function DashboardPage() {
                   onChange={(e) => setRomNeckFlexion(Number(e.target.value))}
                   className="w-full accent-indigo-600 h-2 bg-slate-100 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-[11px] font-bold text-slate-600 uppercase">
+                <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span>Stiff (20°)</span>
                   <span>Full (80°)</span>
                 </div>
@@ -767,7 +767,7 @@ export default function DashboardPage() {
                   onChange={(e) => setRomNeckRotation(Number(e.target.value))}
                   className="w-full accent-indigo-600 h-2 bg-slate-100 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-[11px] font-bold text-slate-600 uppercase">
+                <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span>Stiff (30°)</span>
                   <span>Full (90°)</span>
                 </div>
@@ -788,7 +788,7 @@ export default function DashboardPage() {
                   onChange={(e) => setPainLevel(Number(e.target.value))}
                   className="w-full accent-red-500 h-2 bg-slate-100 rounded-lg cursor-pointer"
                 />
-                <div className="flex justify-between text-[11px] font-bold text-slate-600 uppercase">
+                <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span className="text-teal-700">None (0)</span>
                   <span className="text-amber-700">Tolerable (5)</span>
                   <span className="text-red-700">Severe (10)</span>
@@ -823,7 +823,7 @@ export default function DashboardPage() {
             className="flex-1 flex flex-col justify-center gap-4 p-5 rounded-2xl bg-white border border-slate-200 shadow-sm"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h4 className="text-xs font-black uppercase tracking-widest text-slate-800">Your readings at a glance</h4>
+              <h4 className="text-sm font-semibold text-slate-800">Your readings at a glance</h4>
               <p className="text-xs font-medium text-slate-600">Your sliders, drawn as dials. Not saved.</p>
             </div>
             <div className="grid grid-cols-3 gap-3 sm:gap-6">
@@ -851,7 +851,7 @@ export default function DashboardPage() {
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
                         <span className={cn("font-display font-black text-xl sm:text-2xl leading-none", d.text)}>{d.shown}</span>
-                        <span className="mt-0.5 text-[11px] font-bold leading-none text-slate-600">{d.scale}</span>
+                        <span className="mt-0.5 text-[0.8125rem] font-bold leading-none text-slate-600">{d.scale}</span>
                       </div>
                     </div>
                     <span className="mt-2 text-xs font-bold leading-snug text-slate-700">{d.label}</span>
@@ -864,11 +864,11 @@ export default function DashboardPage() {
           {/* Metric Outputs */}
           <div className="grid grid-cols-1 @lg:grid-cols-12 gap-6 items-center p-6 bg-slate-50 border border-slate-100 rounded-2xl shadow-inner font-sans">
             <div className="@lg:col-span-5 flex flex-col justify-center items-center text-center p-3 border-b @lg:border-b-0 @lg:border-r border-slate-200">
-              <span className="text-[11px] font-black uppercase text-slate-600 tracking-wider">Movement score</span>
+              <span className="text-[0.8125rem] font-semibold text-slate-600 ">Movement score</span>
               <span className={cn("text-5xl font-display font-black my-2", bioScoreLimit > 70 ? "text-emerald-700" : bioScoreLimit > 45 ? "text-amber-700" : "text-red-700")}>
                 {bioScoreLimit}%
               </span>
-              <span className="text-xs font-bold text-slate-600 uppercase">A guide, not a diagnosis</span>
+              <span className="text-sm font-bold text-slate-600 ">A guide, not a diagnosis</span>
             </div>
 
             {/*
@@ -879,7 +879,7 @@ export default function DashboardPage() {
             <div className="@lg:col-span-7 space-y-2 pl-3" role="status" aria-live="polite">
               <div className="flex items-center gap-2">
                 <AlertTriangle size={15} aria-hidden="true" className={cn(painLevel >= 7 ? "text-red-700" : "text-amber-700")} />
-                <span className={cn("text-xs font-black uppercase tracking-wider", advice.color)}>{advice.status}</span>
+                <span className={cn("text-sm font-semibold  ", advice.color)}>{advice.status}</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">{advice.desc}</p>
             </div>
@@ -901,7 +901,7 @@ export default function DashboardPage() {
 
           <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
             <div className="space-y-6 max-w-2xl">
-              <span className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-teal-500/10 text-teal-300 font-bold text-[11px] uppercase tracking-widest border border-teal-500/20">
+              <span className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-teal-500/10 text-teal-300 font-bold text-[0.8125rem] border border-teal-500/20">
                 <Printer size={12} /> Print for your visit
               </span>
               <h3 className="text-4xl md:text-5xl font-display font-bold leading-tight text-white mb-2 tracking-tight [word-spacing:0.08em]">
@@ -930,7 +930,7 @@ export default function DashboardPage() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     onClick={handleGenerateTriage}
-                    className="h-20 w-full sm:w-[350px] bg-teal-600 hover:bg-teal-500 text-slate-950 font-black uppercase text-xs tracking-[0.3em] rounded-[2rem] shadow-glow-teal flex items-center justify-center gap-4 transition-all hover:-translate-y-1 active:scale-95 group/btn"
+                    className="h-20 w-full sm:w-[350px] bg-teal-600 hover:bg-teal-500 text-slate-950 font-semibold text-sm rounded-[2rem] shadow-glow-teal flex items-center justify-center gap-4 transition-all hover:-translate-y-1 active:scale-95 group/btn"
                   >
                     <ClipboardList className="group-hover/btn:scale-125 transition-transform text-slate-950" size={20} aria-hidden="true" />
                     Make my summary
@@ -947,7 +947,7 @@ export default function DashboardPage() {
                     <div className="space-y-6">
                       <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                         <div>
-                          <h4 ref={focusOnMount} tabIndex={-1} className="text-sm font-bold text-white tracking-tight uppercase">Summary for your appointment</h4>
+                          <h4 ref={focusOnMount} tabIndex={-1} className="text-sm font-bold text-white tracking-tight ">Summary for your appointment</h4>
                           <p className="text-xs text-teal-300 mt-0.5 tabular-nums">Made on {triageReport.date}</p>
                         </div>
                         <CheckCircle2 className="text-teal-400" size={28} aria-hidden="true" />
@@ -961,8 +961,8 @@ export default function DashboardPage() {
                         * it is this page's own rough formula, not a reading,
                         * and does not belong on a sheet for a practitioner.
                         */}
-                      <div className="bg-slate-950/60 p-3 sm:p-4 rounded-2xl border border-slate-900 text-[11px] text-slate-300 space-y-3">
-                        <div className="text-xs text-slate-300 uppercase font-black">Your own notes — not a clinical record</div>
+                      <div className="bg-slate-950/60 p-3 sm:p-4 rounded-2xl border border-slate-900 text-[0.8125rem] text-slate-300 space-y-3">
+                        <div className="text-sm text-slate-300 font-semibold">Your own notes — not a clinical record</div>
                         <div className="border-b border-dashed border-slate-700 pb-2">
                           <div className="flex justify-between gap-3">
                             <span className="text-slate-400">NAME:</span>
@@ -1008,7 +1008,7 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           onClick={() => { trackClick("Print visit summary"); window.print(); }}
-                          className="flex-1 py-4 bg-teal-500 text-slate-950 hover:bg-teal-400 rounded-2xl font-black uppercase tracking-wider text-[11px] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                          className="flex-1 py-4 bg-teal-500 text-slate-950 hover:bg-teal-400 rounded-2xl font-semibold text-[0.8125rem] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <Printer size={13} aria-hidden="true" /> Print my summary
                         </button>
@@ -1019,7 +1019,7 @@ export default function DashboardPage() {
                             setTriageReport(null);
                             showToast("Summary cleared. Press 'Make my summary' to build it again.", "info");
                           }}
-                          className="px-4 py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-black uppercase tracking-wider text-[11px] transition-colors cursor-pointer"
+                          className="px-4 py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-semibold text-[0.8125rem] transition-colors cursor-pointer"
                         >
                           Clear
                         </button>
@@ -1034,7 +1034,7 @@ export default function DashboardPage() {
           {/* AI SOAP CLINICAL NOTE GENERATOR (Upgrade) */}
           <div className="relative z-10 mt-12 pt-12 border-t border-slate-900 grid grid-cols-1 lg:grid-cols-12 gap-8 font-sans">
             <div className="lg:col-span-5 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 font-bold text-[11px] uppercase tracking-widest border border-indigo-500/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-300 font-bold text-[0.8125rem] border border-indigo-500/20">
                 <Brain size={12} className="animate-pulse" /> Notes for your visit
               </span>
               <h4 className="text-xl font-display font-bold text-white tracking-tight">Tidy up your notes</h4>
@@ -1043,7 +1043,7 @@ export default function DashboardPage() {
               </p>
 
               <div className="space-y-2">
-                <label htmlFor="soap-symptoms" className="text-[11px] text-slate-400 font-black uppercase tracking-wider block">What you have noticed</label>
+                <label htmlFor="soap-symptoms" className="text-[0.8125rem] text-slate-400 font-semibold block">What you have noticed</label>
                 <textarea
                   id="soap-symptoms"
                   value={soapSymptoms}
@@ -1058,22 +1058,22 @@ export default function DashboardPage() {
                 type="button"
                 onClick={handleGenerateSoapNote}
                 disabled={isGeneratingSoap}
-                className="focus-inset w-full h-12 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[11px] font-black uppercase tracking-widest transition-all cursor-pointer border border-white/10 hover:border-white/20 active:scale-95 flex items-center justify-center gap-2"
+                className="focus-inset w-full h-12 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[0.8125rem] font-semibold transition-all cursor-pointer border border-white/10 hover:border-white/20 active:scale-95 flex items-center justify-center gap-2"
               >
                 {isGeneratingSoap ? <RefreshCw size={13} className="animate-spin text-teal-400" /> : <Sparkles size={13} />}
                 {isGeneratingSoap ? "Tidying..." : "Tidy up my notes"}
               </button>
             </div>
 
-            <div className="lg:col-span-7 bg-slate-900/40 border border-slate-900 rounded-3xl p-6 pt-10 relative flex flex-col justify-between text-[11px] leading-relaxed text-slate-400 overflow-hidden h-full min-h-[250px]">
-              <div className="absolute top-4 right-5 text-[11px] font-black tracking-widest text-slate-400">DRAFT</div>
+            <div className="lg:col-span-7 bg-slate-900/40 border border-slate-900 rounded-3xl p-6 pt-10 relative flex flex-col justify-between text-[0.8125rem] leading-relaxed text-slate-400 overflow-hidden h-full min-h-[250px]">
+              <div className="absolute top-4 right-5 text-[0.8125rem] font-black tracking-widest text-slate-400">DRAFT</div>
               
               <div className="space-y-4 overflow-y-auto max-h-[280px] pr-2 scrollbar-thin">
                 {soapNoteResult ? (
                   <div className="space-y-3 font-sans text-slate-300">
-                    <div className="p-3.5 bg-teal-500/5 border border-teal-500/15 rounded-xl flex items-center justify-between text-[11px]">
+                    <div className="p-3.5 bg-teal-500/5 border border-teal-500/15 rounded-xl flex items-center justify-between text-[0.8125rem]">
                       <span className="font-bold text-teal-500">Draft ready. Check it before you share it.</span>
-                      <span className="text-[11px] font-mono text-slate-500"></span>
+                      <span className="text-[0.8125rem] font-mono text-slate-500"></span>
                     </div>
                     <pre className="whitespace-pre-wrap font-sans text-sm leading-6 text-slate-200 bg-slate-950 p-4 rounded-xl border border-slate-900/80">{soapNoteResult}</pre>
                   </div>
@@ -1121,7 +1121,7 @@ export default function DashboardPage() {
             <button
               onClick={handleRunSystemAudit}
               disabled={isAuditing}
-              className="h-16 w-full lg:w-auto px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black uppercase text-[11px] tracking-widest shadow-lg shadow-indigo-500/20 active:scale-95 transition-all flex items-center justify-center gap-3 group shrink-0 border border-indigo-400/20 cursor-pointer"
+              className="h-16 w-full lg:w-auto px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-semibold text-[0.8125rem] shadow-lg shadow-indigo-500/20 active:scale-95 transition-all flex items-center justify-center gap-3 group shrink-0 border border-indigo-400/20 cursor-pointer"
             >
               <RefreshCw className={cn(isAuditing ? "animate-spin" : "group-hover:rotate-180 transition-transform")} size={16} />
               {isAuditing ? "Checking..." : "Run the check"}
@@ -1141,18 +1141,18 @@ export default function DashboardPage() {
                   
                   {/* Cyber Health Score */}
                   <div className="bg-slate-950 p-6 rounded-2xl border border-slate-800 text-center flex flex-col justify-center items-center">
-                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-400">Checks passed</span>
+                    <span className="text-[0.8125rem] font-semibold text-slate-400">Checks passed</span>
                     <span className="text-6xl font-display font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-indigo-400 my-3">
                       {auditResult.overallHealth}%
                     </span>
-                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 text-[11px] font-black uppercase tracking-wider">
+                    <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20 text-[0.8125rem] font-semibold  ">
                       <Terminal size={10} /> Done
                     </div>
                   </div>
 
                   {/* Clinical Insights */}
                   <div className="md:col-span-3 space-y-4">
-                    <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                    <h4 className="text-sm font-semibold text-slate-400 flex items-center gap-2">
                       <Terminal size={14} /> What the check found
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
@@ -1168,7 +1168,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-slate-400 flex items-center gap-2">
                     <Target size={14} /> Tips
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -1182,7 +1182,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="bg-indigo-950/20 border border-indigo-900/50 p-6 rounded-2xl space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-[0.2em] text-indigo-400 flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-indigo-400 flex items-center gap-2">
                     <ShieldCheck size={14} /> Summary
                   </h4>
                   <p className="text-xs leading-relaxed text-indigo-200 font-light font-sans">
@@ -1220,7 +1220,7 @@ export default function DashboardPage() {
                       href={BOOKING_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold uppercase tracking-widest transition-colors"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-bold transition-colors"
                   >
                       <CalendarCheck size={14} /> Check or book online
                   </a>
@@ -1255,7 +1255,7 @@ export default function DashboardPage() {
                           className="bg-white p-5 rounded-2xl border border-slate-100 flex items-center justify-between gap-4 group cursor-pointer hover:border-teal-200 hover:shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
                       >
                           <div className="flex items-center gap-4">
-                             <div className={cn("px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest", act.color)}>{act.type}</div>
+                             <div className={cn("px-3 py-1.5 rounded-lg text-[0.8125rem] font-semibold  ", act.color)}>{act.type}</div>
                              <h4 className="font-bold text-slate-800 group-hover:text-teal-800 transition-colors">{act.title}</h4>
                           </div>
                           <div className="flex items-center gap-4">

@@ -104,7 +104,7 @@ export default function PractitionerDetailPage() {
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.1 }}
-            className="bg-white/95 backdrop-blur-3xl crystal-glass p-7 md:p-6 xl:p-8 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] space-y-6 holographic-border"
+            className="bg-white/95 backdrop-blur-3xl crystal-glass p-7 md:p-6 xl:p-8 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] space-y-6 holographic-border"
           >
             {/* Role first, then the letters after the name: the same order as
                 the title above, the team cards and the Credentials panel, so
@@ -114,7 +114,7 @@ export default function PractitionerDetailPage() {
                 <Stethoscope size={20} aria-hidden="true" />
               </div>
               <div className="flex flex-col">
-                <span className="text-[11px] text-slate-600 font-bold uppercase tracking-[0.2em]">Role</span>
+                <span className="text-[0.8125rem] text-slate-600 font-bold  ">Role</span>
                 <span className="font-semibold text-slate-900">{practitioner.role}</span>
               </div>
             </div>
@@ -131,7 +131,7 @@ export default function PractitionerDetailPage() {
                     <Award size={20} aria-hidden="true" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[11px] text-slate-600 font-bold uppercase tracking-[0.2em]">Qualifications</span>
+                    <span className="text-[0.8125rem] text-slate-600 font-bold  ">Qualifications</span>
                     <span className="font-semibold text-slate-900">{practitioner.qualifications}</span>
                   </div>
                 </div>
@@ -183,14 +183,14 @@ export default function PractitionerDetailPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-white/95 backdrop-blur-3xl crystal-glass p-7 sm:p-10 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] group relative overflow-hidden holographic-border"
+              className="bg-white/95 backdrop-blur-3xl crystal-glass p-7 sm:p-10 rounded-[2.5rem] border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] group relative overflow-hidden holographic-border"
             >
               <div aria-hidden="true" className="absolute top-0 right-0 p-8 opacity-[0.03] scale-150 text-teal-600 pointer-events-none group-hover:scale-125 transition-transform duration-[2000ms]">
                 <Stethoscope size={120} />
               </div>
               {/* teal-800: the lit edge tints the top-left of this card pale
                   teal, and teal-700 on that measured 4.2:1 (4.5 needed). */}
-              <h2 className="relative z-10 text-sm font-black text-teal-800 uppercase tracking-[0.3em] mb-6 flex items-center gap-2">
+              <h2 className="relative z-10 text-sm font-semibold text-teal-800 mb-6 flex items-center gap-2">
                 <span aria-hidden="true" className="block w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
                 About
               </h2>
@@ -266,7 +266,7 @@ export default function PractitionerDetailPage() {
                   </h2>
                   <div className="flex flex-wrap gap-3">
                     {practitioner.specialisations.map((spec, i) => (
-                      <span key={i} className="px-4 py-2 bg-slate-50 text-slate-700 font-bold rounded-xl text-xs uppercase tracking-widest border border-slate-200">
+                      <span key={i} className="px-4 py-2 bg-slate-50 text-slate-700 font-bold rounded-xl text-sm border border-slate-200">
                         {spec}
                       </span>
                     ))}
@@ -314,18 +314,18 @@ export default function PractitionerDetailPage() {
               </h2>
               <dl className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                  <dt className="text-[11px] font-bold text-teal-800 uppercase tracking-widest sm:w-40 shrink-0">Role</dt>
+                  <dt className="text-[0.8125rem] font-bold text-teal-800 sm:w-40 shrink-0">Role</dt>
                   <dd className="text-lg font-bold text-slate-800">{practitioner.role}</dd>
                 </div>
                 {practitioner.qualifications && (
                   <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                    <dt className="text-[11px] font-bold text-teal-800 uppercase tracking-widest sm:w-40 shrink-0">Qualifications</dt>
+                    <dt className="text-[0.8125rem] font-bold text-teal-800 sm:w-40 shrink-0">Qualifications</dt>
                     <dd className="text-lg font-bold text-slate-800">{practitioner.qualifications}</dd>
                   </div>
                 )}
                 {isOsteopath && (
                   <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                    <dt className="text-[11px] font-bold text-teal-800 uppercase tracking-widest sm:w-40 shrink-0">Regulated by</dt>
+                    <dt className="text-[0.8125rem] font-bold text-teal-800 sm:w-40 shrink-0">Regulated by</dt>
                     <dd className="text-base text-slate-700 font-light leading-relaxed">
                       <a
                         href={CLINIC.regulator.url}
@@ -360,7 +360,7 @@ export default function PractitionerDetailPage() {
               <section aria-labelledby="named-reviews-heading" className="bg-teal-50 p-7 sm:p-10 rounded-[2.5rem] border border-teal-200 shadow-sm">
                 <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-8">
                   <div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.25em] text-teal-800 mb-2">Reviews that name {firstName}</p>
+                    <p className="text-[0.8125rem] font-semibold text-teal-800 mb-2">Reviews that name {firstName}</p>
                     <h2 id="named-reviews-heading" className="text-2xl font-display font-semibold text-slate-900 tracking-tight">Patient Experiences</h2>
                   </div>
                   <div aria-hidden="true" className="flex gap-1 text-amber-500">
@@ -378,7 +378,7 @@ export default function PractitionerDetailPage() {
                       <blockquote className="flex-1">
                         <p className="text-slate-800 text-lg leading-relaxed">{testimonial.quote}</p>
                       </blockquote>
-                      <figcaption className="mt-5 text-xs font-bold text-slate-900 uppercase tracking-widest">— {testimonial.author}</figcaption>
+                      <figcaption className="mt-5 text-sm font-bold text-slate-900  ">— {testimonial.author}</figcaption>
                     </figure>
                   ))}
                 </div>
@@ -404,7 +404,7 @@ export default function PractitionerDetailPage() {
                       <blockquote>
                         <p className="text-slate-700 font-light italic leading-relaxed">"{testimonial.quote}"</p>
                       </blockquote>
-                      <figcaption className="mt-3 text-xs font-bold text-slate-700 uppercase tracking-widest">— {testimonial.author}</figcaption>
+                      <figcaption className="mt-3 text-sm font-bold text-slate-700  ">— {testimonial.author}</figcaption>
                     </figure>
                   ))}
                 </div>

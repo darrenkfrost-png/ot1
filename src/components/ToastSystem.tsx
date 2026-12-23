@@ -103,7 +103,7 @@ const ToastCard: React.FC<{ toast: Toast; onDismiss: (id: number) => void }> = (
 
       <div className="flex-1 min-w-0 pt-0.5">
         <div className={cn(
-          'inline-block text-[11px] font-bold uppercase tracking-[0.15em] px-2 py-0.5 rounded-full mb-1',
+          'inline-block text-[0.8125rem] font-bold px-2 py-0.5 rounded-full mb-1',
           toast.type === 'loading' ? 'bg-teal-500/20 text-teal-300' :
           toast.type === 'system' ? 'bg-indigo-500/20 text-indigo-200' :
           'bg-black/5'
@@ -199,7 +199,7 @@ export const ToastProvider: React.FC<{children: React.ReactNode}> = ({ children 
               exit={{ opacity: 0, y: -12, scale: 0.9 }}
               whileTap={{ scale: 0.95 }}
               onClick={clearAll}
-              className="pointer-events-auto self-end px-4 py-2 bg-slate-950 text-white text-[11px] font-bold uppercase tracking-[0.15em] rounded-full shadow-premium border border-white/10 hover:bg-slate-800 transition-all flex items-center gap-2"
+              className="pointer-events-auto self-end px-4 py-2 bg-slate-950 text-white text-[0.8125rem] font-bold rounded-full shadow-premium border border-white/10 hover:bg-slate-800 transition-all flex items-center gap-2"
             >
               <X size={13} strokeWidth={3} />
               <span>Dismiss all ({toasts.length})</span>

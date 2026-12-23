@@ -116,7 +116,7 @@ export default function TreatmentsPage() {
            <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/40 md:via-slate-950/80 md:to-transparent"></div>
         </div>
         <div className="relative z-10 max-w-3xl space-y-8">
-          <span className="inline-flex items-center gap-3 px-5 py-2 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-400/20 text-teal-400 font-bold text-xs uppercase tracking-[0.4em] mb-4">
+          <span className="inline-flex items-center gap-3 px-5 py-2 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-400/20 text-teal-400 font-bold text-sm mb-4">
             <Sparkles size={16} className="animate-pulse" /> What we offer
           </span>
           <h1 className="text-5xl sm:text-6xl md:text-8xl font-display font-medium text-white mb-6 tracking-tighter leading-[0.9] break-words">Our <br/><span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">treatments</span></h1>
@@ -127,11 +127,11 @@ export default function TreatmentsPage() {
               <ShieldCheck size={20} className="text-teal-400" />
               {/* Only the osteopaths are GOsC-registered; this header sits over
                   massage, foot care and hypnotherapy too, so it says whose. */}
-              <span className="text-sm font-bold uppercase tracking-widest text-slate-200">GOsC-registered osteopaths</span>
+              <span className="text-sm font-bold text-slate-200">GOsC-registered osteopaths</span>
             </div>
             <div className="flex items-center gap-3 px-5 sm:px-6 py-3 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-xl">
               <Zap size={20} className="text-amber-400" />
-              <span className="text-sm font-bold uppercase tracking-widest text-slate-200">Book Online Any Time</span>
+              <span className="text-sm font-bold text-slate-200">Book Online Any Time</span>
             </div>
           </div>
         </div>
@@ -156,14 +156,14 @@ export default function TreatmentsPage() {
           { label: "Treatments", val: `${TREATMENTS.length}`, sub: "from osteopathy to footcare", icon: Activity },
           { label: "Practitioners", val: `${PRACTITIONERS.length}`, sub: "at one clinic", icon: Users }
         ].map((stat, i) => (
-          <div key={i} className="relative bg-white p-5 sm:max-[1200px]:p-6 min-[1200px]:p-8 rounded-[2rem] min-[1200px]:rounded-[2.5rem] border border-slate-100 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] crystal-glass holographic-border flex flex-row min-[1200px]:flex-col items-center gap-4 min-[1200px]:gap-0 text-left min-[1200px]:text-center group hover:-translate-y-2 transition-all overflow-hidden">
+          <div key={i} className="relative bg-white p-5 sm:max-[1200px]:p-6 min-[1200px]:p-8 rounded-[2rem] min-[1200px]:rounded-[2.5rem] border border-slate-100 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] crystal-glass holographic-border flex flex-row min-[1200px]:flex-col items-center gap-4 min-[1200px]:gap-0 text-left min-[1200px]:text-center group hover:-translate-y-2 transition-all overflow-hidden">
              <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
              <div className="relative z-10 shrink-0 w-12 h-12 min-[1200px]:w-14 min-[1200px]:h-14 bg-teal-50 rounded-2xl flex items-center justify-center text-teal-700 min-[1200px]:mb-6 group-hover:bg-teal-700 group-hover:text-white transition-all duration-500 shadow-sm border border-teal-100/50">
                <stat.icon size={24} />
              </div>
              <div className="relative z-10 min-w-0 min-[1200px]:contents">
              <div className="relative z-10 text-3xl font-display font-bold text-slate-900 mb-1">{stat.val}</div>
-             <div className="relative z-10 text-[11px] font-black uppercase tracking-[0.2em] text-teal-700 mb-1">{stat.label}</div>
+             <div className="relative z-10 text-[0.8125rem] font-semibold text-teal-700 mb-1">{stat.label}</div>
              <div className="relative z-10 text-xs text-slate-600 font-light">{stat.sub}</div>
              </div>
           </div>
@@ -185,7 +185,7 @@ export default function TreatmentsPage() {
                 onClick={() => setActiveCategory(cat)}
                 aria-pressed={activeCategory === cat}
                 className={cn(
-                  "px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] transition-all",
+                  "px-5 sm:px-7 py-3.5 sm:py-4 rounded-2xl text-[0.8125rem] font-semibold transition-all",
                   activeCategory === cat
                     ? "bg-teal-700 text-white shadow-2xl shadow-teal-500/30 ring-4 ring-teal-500/10"
                     : "bg-white text-slate-700 border border-slate-100 hover:border-teal-200 hover:text-teal-700 shadow-sm"
@@ -244,7 +244,7 @@ export default function TreatmentsPage() {
                   <div className="aspect-[16/10] rounded-[2rem] overflow-hidden mb-8 relative">
                     <Photo src={t.image} alt={t.title} label={t.title} className="group-hover:scale-110 transition-transform duration-1000 ease-out" />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
-                       <span className="text-white text-xs font-bold uppercase tracking-widest bg-white/20 backdrop-blur-md px-4 py-2 rounded-lg border border-white/20">Learn More</span>
+                       <span className="text-white text-sm font-bold bg-white/20 backdrop-blur-md px-4 py-2 rounded-lg border border-white/20">Learn More</span>
                     </div>
                   </div>
                   <div className="flex-1 space-y-4 px-2">
@@ -294,7 +294,7 @@ export default function TreatmentsPage() {
                 <div className="relative h-full overflow-hidden rounded-[2.5rem] bg-slate-950 border border-white/10 p-7 sm:p-8 text-white flex flex-col justify-center gap-6 @min-[720px]:flex-row @min-[720px]:items-center @min-[720px]:justify-between">
                   <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-teal-500/20 blur-[90px] pointer-events-none" aria-hidden="true"></div>
                   <div className="relative z-10 space-y-3 max-w-xl">
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500/10 border border-teal-400/20 text-teal-300 text-[11px] font-black uppercase tracking-[0.25em]">
+                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-500/10 border border-teal-400/20 text-teal-300 text-[0.8125rem] font-semibold  ">
                       <Phone size={14} aria-hidden="true" /> Not sure which one?
                     </span>
                     <h3 className="text-2xl font-display font-bold tracking-tight">Talk it through with us first</h3>
@@ -345,7 +345,7 @@ export default function TreatmentsPage() {
       <section className="relative overflow-hidden bg-slate-950 rounded-[2.5rem] md:rounded-[4rem] p-6 sm:max-[1360px]:p-10 min-[1360px]:p-16 space-y-12 md:space-y-16 text-white">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[34rem] h-64 rounded-full bg-teal-500/10 blur-[110px] pointer-events-none" aria-hidden="true"></div>
         <div className="relative z-10 text-center space-y-4 max-w-3xl mx-auto">
-          <span className="text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">Patient Voices</span>
+          <span className="text-teal-300 font-bold text-sm  ">Patient Voices</span>
           <h2 className="text-4xl md:text-5xl font-display font-medium text-slate-50 tracking-tight">What patients <span className="text-teal-300">actually said.</span></h2>
           <p className="text-lg text-slate-200 font-light leading-relaxed">
             Unedited, from our{' '}
@@ -378,7 +378,7 @@ export default function TreatmentsPage() {
                  </div>
                  <div>
                    <h3 className="font-bold text-slate-900 text-sm">{item.author}</h3>
-                   <p className="text-[11px] text-slate-600 uppercase tracking-widest">Google review</p>
+                   <p className="text-[0.8125rem] text-slate-600  ">Google review</p>
                  </div>
                </div>
             </div>
@@ -492,10 +492,10 @@ export default function TreatmentsPage() {
             <div className="relative p-6 sm:p-8 bg-slate-950/85 backdrop-blur-3xl border border-white/10 rounded-[2rem] sm:rounded-[2.5rem]">
               <div className="flex items-center gap-3 mb-4">
                  <Heart className="text-teal-300 fill-teal-300" size={24} aria-hidden="true" />
-                 <span className="text-white font-bold text-xs uppercase tracking-[0.3em]">Patient Spotlight</span>
+                 <span className="text-white font-bold text-sm  ">Patient Spotlight</span>
               </div>
               <p className="text-white text-base sm:text-lg font-medium italic leading-relaxed">"{REVIEWS[5].quote}"</p>
-              <div className="mt-4 text-teal-300 font-bold text-xs uppercase tracking-widest">— {REVIEWS[5].author}, Google review</div>
+              <div className="mt-4 text-teal-300 font-bold text-sm  ">— {REVIEWS[5].author}, Google review</div>
             </div>
           </div>
         </div>
@@ -519,7 +519,7 @@ export default function TreatmentsPage() {
                 suggest the most efficient treatment protocol". There was no algorithm —
                 the button pointed at the AI page, which no longer exists. Replaced with
                 the thing that actually happens: you ask, a practitioner answers. */}
-            <div className="inline-flex items-center gap-3 px-5 sm:px-6 py-2 bg-teal-950/50 backdrop-blur-md rounded-full border border-white/30 text-white text-[11px] font-black uppercase tracking-[0.1em] sm:tracking-[0.4em]">
+            <div className="inline-flex items-center gap-3 px-5 sm:px-6 py-2 bg-teal-950/50 backdrop-blur-md rounded-full border border-white/30 text-white text-[0.8125rem] font-semibold sm:tracking-[0.4em]">
                <Activity size={18} aria-hidden="true" /> Not sure where to start?
             </div>
             <h2 className="text-4xl sm:text-5xl md:text-7xl font-display font-medium tracking-tighter leading-tight">Not sure which one <br/><span className="text-teal-100">you need? Just ask.</span></h2>
@@ -528,7 +528,7 @@ export default function TreatmentsPage() {
                whether we can help — and say so plainly if we cannot.
             </p>
             <div className="pt-4 sm:pt-8">
-               <Link to="/contact" className="inline-flex items-center justify-center gap-3 h-16 sm:h-20 px-8 sm:px-16 bg-white text-teal-900 rounded-[2rem] sm:rounded-[2.5rem] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] text-xs hover:-translate-y-2 transition-all shadow-3xl hover:bg-teal-50 group">
+               <Link to="/contact" className="inline-flex items-center justify-center gap-3 h-16 sm:h-20 px-8 sm:px-16 bg-white text-teal-900 rounded-[2rem] sm:rounded-[2.5rem] font-semibold sm:tracking-[0.3em] text-sm hover:-translate-y-2 transition-all shadow-3xl hover:bg-teal-50 group">
                   Ask a practitioner <ChevronRight size={22} aria-hidden="true" className="group-hover:translate-x-2 transition-transform" />
                </Link>
             </div>
@@ -546,7 +546,7 @@ export default function TreatmentsPage() {
       */}
       <section className="py-12 md:py-24">
         <div className="max-w-3xl mx-auto text-center space-y-6 bg-white rounded-[2rem] sm:rounded-[3rem] border border-slate-100 shadow-premium p-7 sm:p-12 md:p-16">
-          <span className="text-teal-700 font-bold text-xs uppercase tracking-[0.3em]">Fees</span>
+          <span className="text-teal-700 font-bold text-sm  ">Fees</span>
           <h2 className="text-4xl md:text-5xl font-display font-medium text-slate-900 tracking-tight">
             What it costs
           </h2>

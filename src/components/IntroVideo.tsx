@@ -3,6 +3,13 @@ import { motion, useIsPresent } from 'motion/react';
 import { SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useInertBehind } from './IntroPage';
 import { useSettings } from '../context/SettingsContext';
+import { CLINIC } from '../constants';
+
+/** The moment in the film when the spine is whole. */
+const NAME_FROM_SECONDS = 4.5;
+
+/* "Osteopathy & Wellbeing @CT6" on two deliberate lines, never broken mid-name. */
+const [NAME_MAIN, NAME_PLACE] = CLINIC.name.split(/\s+(?=@)/);
 
 interface IntroVideoProps {
   onComplete: () => void;
@@ -23,6 +30,14 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
+  /*
+   * The clinic's name, set as real lettering once the ribbon of light has
+   * become a spine. It used to be painted into the film itself, where it was
+   * misspelt ("Osteopahy") and where a phone cropped it to "ahy and We". The
+   * lettering was lifted out of the film; this reads CLINIC.name, so it can
+   * only ever be spelt one way and it fits every screen.
+   */
+  const [showName, setShowName] = useState(false);
   /* Shown until the first frame plays, so a slow connection sees "the film is
      coming" instead of a silent dark screen. */
   const [starting, setStarting] = useState(true);
@@ -176,12 +191,24 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (v.duration) setProgress((v.currentTime / v.duration) * 100);
+          setShowName(v.currentTime >= NAME_FROM_SECONDS);
         }}
         className="relative w-full h-full object-cover"
       />
 
       {/* Edge vignette so the controls stay readable over bright frames */}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/40" />
+
+      <motion.p
+        initial={false}
+        animate={showName ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        aria-hidden={!showName}
+        className="absolute inset-x-0 bottom-28 sm:bottom-[13%] px-6 text-center text-white pointer-events-none font-display"
+      >
+        <span className="block font-medium tracking-tight leading-tight text-[clamp(1.75rem,4.6vw,4.25rem)]">{NAME_MAIN}</span>
+        <span className="block font-medium leading-tight text-[clamp(1.25rem,2.4vw,2.25rem)] text-teal-100">{NAME_PLACE}</span>
+      </motion.p>
 
       <div className="absolute bottom-0 inset-x-0 h-1 bg-white/10">
         <div
@@ -198,7 +225,7 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
           role="status"
           className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none px-6"
         >
-          <span className="px-5 py-2.5 rounded-full bg-slate-950/80 border border-white/15 text-white text-[11px] font-black uppercase tracking-[0.3em] backdrop-blur-sm">
+          <span className="px-5 py-2.5 rounded-full bg-slate-950/80 border border-white/15 text-white text-sm font-semibold backdrop-blur-sm">
             Starting the film
           </span>
         </div>
@@ -215,7 +242,7 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
 
         <button
           onClick={finish}
-          className="group flex items-center gap-3 px-6 h-12 rounded-2xl bg-white/10 hover:bg-teal-700 backdrop-blur-xl border border-white/20 hover:border-teal-500 text-white text-[11px] font-black uppercase tracking-[0.3em] transition-all active:scale-95 focus-visible:outline-teal-400"
+          className="group flex items-center gap-3 px-6 h-12 rounded-2xl bg-white/10 hover:bg-teal-700 backdrop-blur-xl border border-white/20 hover:border-teal-500 text-white text-sm font-semibold transition-all active:scale-95 focus-visible:outline-teal-400"
         >
           Skip intro
           <SkipForward size={16} className="group-hover:translate-x-1 transition-transform" />

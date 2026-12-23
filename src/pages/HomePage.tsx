@@ -117,7 +117,7 @@ export default function HomePage() {
              animate="show"
           >
             <motion.div variants={fadeInUp} className="flex flex-wrap items-center gap-4 mb-10">
-               <span className="px-6 py-2.5 rounded-full bg-teal-500/15 backdrop-blur-xl border border-teal-400/25 text-teal-100 text-[11px] font-black tracking-[0.4em] inline-flex items-center gap-3 shadow-[0_0_20px_rgba(20,184,166,0.2)] uppercase">
+               <span className="px-6 py-2.5 rounded-full bg-teal-500/15 backdrop-blur-xl border border-teal-400/25 text-teal-100 text-[0.8125rem] font-semibold inline-flex items-center gap-3 shadow-[0_0_20px_rgba(20,184,166,0.2)] ">
                  <Sparkles size={14} className="text-teal-300 animate-pulse" /> Herne Bay · since {CLINIC.establishedYear}
                </span>
             </motion.div>
@@ -155,7 +155,7 @@ export default function HomePage() {
                 Book Assessment
                 <ExternalLink size={16} className="opacity-70" aria-hidden="true" />
               </a>
-              <span className="text-[11px] text-slate-200 font-medium tracking-wide">
+              <span className="text-[0.8125rem] text-slate-200 font-medium tracking-wide">
                 Opens our secure booking system in a new tab
               </span>
             </div>
@@ -179,7 +179,7 @@ export default function HomePage() {
           transition={{ delay: 2, duration: 1 }}
           className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 hidden sm:flex pointer-events-none"
         >
-           <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-200">Scroll to Explore</span>
+           <span className="text-[0.8125rem] font-semibold text-slate-200">Scroll to Explore</span>
            <div className="w-px h-12 bg-gradient-to-b from-white/40 to-transparent relative overflow-hidden">
              <motion.div
                 animate={calm ? { y: 0 } : { y: [0, 48] }}
@@ -229,7 +229,7 @@ export default function HomePage() {
                    <h2 className="font-display font-bold text-2xl tracking-tight leading-tight mb-2 drop-shadow-sm">{action.label}</h2>
                    {/* Solid white, not 90%: on the teal card 90% white was 4.45:1,
                        a hair under the 4.5:1 floor. */}
-                   <p className={cn("text-[11px] font-black uppercase tracking-[0.2em]", action.color.includes('bg-teal') || action.color.includes('bg-slate') ? "text-white" : "text-teal-700")}>{action.sub}</p>
+                   <p className={cn("text-[0.8125rem] font-semibold  ", action.color.includes('bg-teal') || action.color.includes('bg-slate') ? "text-white" : "text-teal-700")}>{action.sub}</p>
                  </div>
                  {/*
                    * These cards are translucent, so the colour behind the text
@@ -306,7 +306,7 @@ export default function HomePage() {
            >
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 text-teal-200 rounded-full border border-teal-400/30">
                  <MousePointerClick size={14} aria-hidden="true" />
-                 <span className="text-[11px] font-black uppercase tracking-[0.3em]">The CT6 Standard</span>
+                 <span className="text-[0.8125rem] font-semibold  ">The CT6 Standard</span>
               </div>
               <h2 id="how-treatment-works" className="text-4xl sm:text-5xl xl:text-6xl font-display font-medium tracking-tight text-white leading-[1.1]">How <span className="underline decoration-teal-300 underline-offset-8">treatment</span> works.</h2>
            </motion.div>
@@ -325,7 +325,7 @@ export default function HomePage() {
                   questions. The full set of illustrated guides is on the
                   Gallery page, which the "Illustrated Guides" tile below
                   links to. */}
-              <Link to="/resources" className="focus-inset inline-flex items-center gap-3 px-8 py-4 bg-white text-slate-950 hover:bg-teal-50 rounded-2xl text-xs font-black uppercase tracking-widest group shadow-xl shadow-slate-950/40 hover:-translate-y-1 transition-all">
+              <Link to="/resources" className="focus-inset inline-flex items-center gap-3 px-8 py-4 bg-white text-slate-950 hover:bg-teal-50 rounded-2xl text-base font-semibold group shadow-xl shadow-slate-950/40 hover:-translate-y-1 transition-all">
                  Guides, films and answers <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" />
               </Link>
            </motion.div>
@@ -372,7 +372,7 @@ export default function HomePage() {
                    <div className="w-14 h-14 rounded-2xl bg-teal-500/15 text-teal-300 border border-teal-400/30 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
                       <m.icon size={24} aria-hidden="true" />
                    </div>
-                   <span className="text-[11px] font-black uppercase tracking-[0.25em] text-teal-300">Step {i + 1}</span>
+                   <span className="text-[0.8125rem] font-semibold text-teal-300">Step {i + 1}</span>
                 </div>
                 <h3 className="relative z-10 mt-8 min-h-[2.6em] text-2xl font-bold text-white tracking-tight">{m.title}</h3>
                 <div className="relative z-10 mt-4 w-6 h-1 bg-teal-400 rounded-full"></div>
@@ -390,7 +390,7 @@ export default function HomePage() {
       </section>
 
       {/* Real-Time Health Insights - Holographic Frame */}
-      <section className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-6 sm:p-12 xl:p-16 shadow-[0_20px_60px_-15px_rgba(31,38,135,0.1)] border border-white/80 relative overflow-hidden holographic-border">
+      <section className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-6 sm:p-12 xl:p-16 shadow-[0_20px_60px_-15px_rgba(6,48,58,0.1)] border border-white/80 relative overflow-hidden holographic-border">
         <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
         <div className="absolute -top-[50%] -left-[10%] w-[120%] h-[200%] bg-gradient-to-br from-teal-500/5 via-transparent to-blue-500/5 pointer-events-none z-0 transform -rotate-12 blur-3xl"></div>
         
@@ -403,7 +403,7 @@ export default function HomePage() {
               className="xl:col-span-5 space-y-10 order-2 xl:order-1"
             >
                 <div className="space-y-6">
-                  <span className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-teal-50 text-teal-800 font-bold text-[11px] uppercase tracking-[0.3em] border border-teal-100 shadow-sm">
+                  <span className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-teal-50 text-teal-800 font-bold text-[0.8125rem] border border-teal-100 shadow-sm">
                     <TrendingUp size={16} /> At a Glance
                   </span>
                   <h2 className="text-5xl md:text-6xl font-display font-medium text-slate-900 tracking-tight leading-[1.1]">
@@ -431,14 +431,14 @@ export default function HomePage() {
                       ].map((stat, i) => (
                         <div key={i} className="flex flex-col">
                            <span className="font-display font-semibold text-slate-900 text-4xl sm:text-5xl leading-none tracking-tight tabular-nums">{stat.value}</span>
-                           <span className="mt-3 text-[13px] font-bold uppercase tracking-[0.1em] text-slate-700 leading-snug">{stat.label}</span>
+                           <span className="mt-3 text-[13px] font-bold text-slate-700 leading-snug">{stat.label}</span>
                         </div>
                       ))}
                     </div>
                     <div className="mt-6 h-px w-full bg-gradient-to-r from-teal-500/50 via-slate-200 to-transparent"></div>
                 </div>
 
-                <Link to="/practitioners" className="focus-inset inline-flex items-center gap-4 bg-slate-950 text-white px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-teal-700 hover:-translate-y-1 transition-all shadow-[0_10px_30px_rgba(15,23,42,0.2)] group">
+                <Link to="/practitioners" className="focus-inset inline-flex items-center gap-4 bg-slate-950 text-white px-10 py-5 rounded-2xl font-semibold text-base hover:bg-teal-700 hover:-translate-y-1 transition-all shadow-[0_10px_30px_rgba(15,23,42,0.2)] group">
                     Meet the Practitioners <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
                 </Link>
             </motion.div>
@@ -467,7 +467,7 @@ export default function HomePage() {
                     <div className="w-14 h-14 bg-slate-50 border border-slate-100 rounded-[1.2rem] shadow-sm flex items-center justify-center text-slate-800 mb-6 group-hover:scale-110 group-hover:bg-teal-700 group-hover:text-white transition-all duration-500 group-hover:border-transparent">
                       <item.icon size={26} strokeWidth={1.5} aria-hidden="true" />
                     </div>
-                    <p className="text-[11px] font-black uppercase tracking-[0.25em] text-teal-800 mb-2">{item.label}</p>
+                    <p className="text-[0.8125rem] font-semibold text-teal-800 mb-2">{item.label}</p>
                     <h3 className="font-display font-medium text-2xl text-slate-900 mb-2">{item.val}</h3>
                     <p className="text-sm text-slate-600 font-medium">{item.desc}</p>
                  </div>
@@ -499,13 +499,13 @@ export default function HomePage() {
                  viewport={{ once: true }}
                  className="space-y-6 max-w-3xl"
               >
-                <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-teal-500/10 text-teal-200 border border-teal-400/30 rounded-full text-[11px] font-black uppercase tracking-[0.3em]">
+                <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-teal-500/10 text-teal-200 border border-teal-400/30 rounded-full text-[0.8125rem] font-semibold  ">
                   <Users size={16} className="text-teal-300" aria-hidden="true" /> The Team
                 </div>
                 <h2 className="text-5xl sm:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Meet the team.</h2>
                 <p className="text-xl sm:text-2xl text-slate-300 font-light leading-relaxed">Qualified practitioners, each with their own specialism — from osteopathy to foot care. Our osteopaths are registered with the General Osteopathic Council.</p>
               </motion.div>
-              <Link to="/practitioners" className="shrink-0 self-start lg:self-auto px-10 py-5 bg-white border border-white text-slate-950 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-teal-50 transition-all shadow-premium flex items-center gap-3 group">
+              <Link to="/practitioners" className="shrink-0 self-start lg:self-auto px-10 py-5 bg-white border border-white text-slate-950 rounded-2xl font-semibold text-base hover:bg-teal-50 transition-all shadow-premium flex items-center gap-3 group">
                 See all practitioners <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" aria-hidden="true" />
               </Link>
             </div>
@@ -532,15 +532,15 @@ export default function HomePage() {
                            * role to "Specialist", inventing titles nobody holds
                            * ("Principal Specialist", "Foot Specialist"). Solid
                            * dark and 11px, so it reads on any photograph. */}
-                         <div className="px-3 py-1.5 bg-slate-950/90 border border-teal-300/30 text-[11px] font-black uppercase tracking-wider rounded-xl inline-block mb-3 shadow-lg">
+                         <div className="px-3 py-1.5 bg-slate-950/90 border border-teal-300/30 text-[0.8125rem] font-semibold rounded-xl inline-block mb-3 shadow-lg">
                             <span className="text-teal-200">{p.specialisations?.[0] ?? p.role}</span>
                          </div>
                          <h3 className="text-3xl font-display font-medium text-white mb-2">{p.name}</h3>
-                         <p className="text-[11px] text-slate-200 font-bold uppercase tracking-[0.15em] leading-snug">{p.role}</p>
+                         <p className="text-[0.8125rem] text-slate-200 font-bold leading-snug">{p.role}</p>
                       </div>
                   </div>
                   <div className="flex items-center justify-between gap-3">
-                     <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-950 border border-white/10 text-[11px] font-black text-white uppercase tracking-widest group-hover:bg-teal-700 transition-colors duration-500">View Profile</span>
+                     <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-950 border border-white/10 text-[0.8125rem] font-semibold text-white group-hover:bg-teal-700 transition-colors duration-500">View Profile</span>
                      <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 -rotate-45 group-hover:rotate-0">
                         <ArrowRight size={16} aria-hidden="true" />
                      </div>
@@ -576,7 +576,7 @@ export default function HomePage() {
              viewport={{ once: true }}
              className="max-w-4xl mb-16 space-y-8"
           >
-            <div className="inline-flex items-center gap-3 px-6 py-2.5 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-500/20 text-teal-300 text-[11px] font-black uppercase tracking-[0.4em] shadow-[0_0_20px_rgba(20,184,166,0.15)]">
+            <div className="inline-flex items-center gap-3 px-6 py-2.5 bg-teal-500/10 backdrop-blur-md rounded-full border border-teal-500/20 text-teal-300 text-[0.8125rem] font-semibold shadow-[0_0_20px_rgba(20,184,166,0.15)]">
               <Activity size={16} className="animate-pulse" /> What we treat
             </div>
             {/* Was "Engineered for Your Total Structural Resilience." —
@@ -613,7 +613,7 @@ export default function HomePage() {
                              <h3 className="min-w-0 text-2xl sm:text-3xl font-display font-medium text-white group-hover:text-teal-400 transition-colors tracking-tight">{t.title}</h3>
                              {/* Was "Module 1" - software language. Now says
                                  where this sits in the full list of treatments. */}
-                             <span className="shrink-0 px-3 py-1 bg-slate-950/50 rounded-lg text-teal-300 text-[11px] font-black uppercase tracking-[0.2em] border border-slate-800 shadow-inner"><span className="sr-only">Treatment </span>{i + 1} of {TREATMENTS.length}</span>
+                             <span className="shrink-0 px-3 py-1 bg-slate-950/50 rounded-lg text-teal-300 text-[0.8125rem] font-semibold border border-slate-800 shadow-inner"><span className="sr-only">Treatment </span>{i + 1} of {TREATMENTS.length}</span>
                           </div>
                           <p className="text-slate-400 text-sm font-light leading-relaxed mb-6 group-hover:text-slate-300 transition-colors">{t.desc}</p>
                           {/* These used to tick off "Clinical Assessment",
@@ -635,7 +635,7 @@ export default function HomePage() {
                              ))}
                           </ul>
                       </div>
-                      <Link to={`/treatments/${t.id}`} className="mt-6 inline-flex items-center justify-between w-full p-4 bg-white/5 rounded-2xl border border-white/5 text-xs font-black uppercase tracking-widest text-white group-hover:bg-teal-500 group-hover:text-slate-950 group-hover:border-teal-400 transition-all duration-500">
+                      <Link to={`/treatments/${t.id}`} className="mt-6 inline-flex items-center justify-between w-full p-4 bg-white/5 rounded-2xl border border-white/5 text-sm font-semibold text-white group-hover:bg-teal-500 group-hover:text-slate-950 group-hover:border-teal-400 transition-all duration-500">
                         <span>Read about this treatment</span>
                         <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-slate-950 group-hover:text-teal-400 transition-colors">
                             <ArrowRight size={14} className="-rotate-45 group-hover:rotate-0 transition-transform duration-500" />
@@ -658,11 +658,11 @@ export default function HomePage() {
                    ))}
                 </div>
                 <div className="pr-6">
-                   <p className="text-sm font-bold text-white uppercase tracking-widest mb-1">One team</p>
+                   <p className="text-sm font-bold text-white mb-1">One team</p>
                    <p className="text-xs text-slate-300 font-light tracking-wide">{PRACTITIONERS.length} practitioners, all at the Herne Bay clinic.</p>
                 </div>
              </div>
-             <Link to="/treatments" className="px-10 py-6 bg-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-black uppercase tracking-[0.2em] text-sm rounded-[2rem] hover:bg-white hover:text-slate-950 transition-all shadow-xl shadow-slate-950/50 active:scale-95 leading-snug flex items-center gap-4 group">
+             <Link to="/treatments" className="px-10 py-6 bg-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-semibold text-base rounded-[2rem] hover:bg-white hover:text-slate-950 transition-all shadow-xl shadow-slate-950/50 active:scale-95 leading-snug flex items-center gap-4 group">
                 Browse Full Clinical Menu <ChevronRight size={18} className="group-hover:translate-x-2 transition-transform" />
              </Link>
           </div>
@@ -676,7 +676,7 @@ export default function HomePage() {
           now run across the full width of the panel as their own row, so
           each one has room for its words (they were squeezed to ~220px beside
           the heading, five lines of text apiece). */}
-      <section className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(31,38,135,0.12)] border border-white/80 holographic-border">
+      <section className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(6,48,58,0.12)] border border-white/80 holographic-border">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-teal-500/5 rounded-full blur-[140px]"></div>
           <div className="absolute -top-32 -left-32 w-[420px] h-[420px] bg-teal-300/15 rounded-full blur-[120px]"></div>
@@ -690,7 +690,7 @@ export default function HomePage() {
           className="space-y-8"
         >
             <div className="space-y-8">
-                <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[11px] uppercase tracking-[0.3em] shadow-sm">
+                <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[0.8125rem] shadow-sm">
                   <BookOpen size={16} className="text-teal-700" aria-hidden="true" /> Guides & films
                 </div>
                 {/* Sized so "what's going on." always fits on ONE line in its column
@@ -709,7 +709,7 @@ export default function HomePage() {
                 </p>
             </div>
 
-            <Link to="/resources" className="inline-flex items-center gap-4 px-10 py-5 bg-slate-900 hover:bg-teal-700 text-white rounded-2xl text-xs font-black uppercase tracking-[0.2em] transition-all shadow-xl hover:-translate-y-1 group">
+            <Link to="/resources" className="inline-flex items-center gap-4 px-10 py-5 bg-slate-900 hover:bg-teal-700 text-white rounded-2xl text-base font-semibold transition-all shadow-xl hover:-translate-y-1 group">
               Guides, films and answers <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" aria-hidden="true" />
             </Link>
         </motion.div>
@@ -765,7 +765,7 @@ export default function HomePage() {
                       href={REVIEWS_SOURCE.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-teal-300 hover:text-teal-200 text-[11px] font-black uppercase tracking-[0.2em] mt-0.5 inline-flex items-center gap-1.5 transition-colors"
+                      className="text-teal-300 hover:text-teal-200 text-[0.8125rem] font-semibold mt-0.5 inline-flex items-center gap-1.5 transition-colors"
                     >
                       {REVIEWS_SOURCE.label} <ExternalLink size={11} aria-hidden="true" />
                     </a>
@@ -796,7 +796,7 @@ export default function HomePage() {
                   <h3 className={cn("font-bold text-[17px] text-slate-900 transition-colors tracking-tight", linked && "group-hover:text-teal-700")}>{item.title}</h3>
                   <div className="flex items-center gap-2 mb-1.5">
                      <div className="shrink-0 w-1 h-1 rounded-full bg-teal-600"></div>
-                     <p className="text-[11px] font-black text-teal-800 uppercase tracking-[0.15em] whitespace-nowrap">{item.count}</p>
+                     <p className="text-[0.8125rem] font-semibold text-teal-800 whitespace-nowrap">{item.count}</p>
                   </div>
                   <p className="text-sm text-slate-600 font-medium leading-relaxed">{item.desc}</p>
                 </div>
@@ -832,7 +832,7 @@ export default function HomePage() {
           1.0:1), and the one clinic card filled half the row and left the
           other half empty. Now the words sit beside the card. */}
       <section id="contact" className="space-y-16 relative">
-        <div className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(31,38,135,0.12)] border border-white/80 holographic-border">
+        <div className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(6,48,58,0.12)] border border-white/80 holographic-border">
           <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
             <div className="absolute -top-32 -left-24 w-[480px] h-[480px] bg-teal-300/15 rounded-full blur-[120px]"></div>
             <div className="absolute -bottom-40 -right-24 w-[520px] h-[520px] bg-blue-400/10 rounded-full blur-[140px]"></div>
@@ -840,7 +840,7 @@ export default function HomePage() {
 
           <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-10 xl:gap-16 items-center">
             <div className="xl:col-span-5 text-center xl:text-left space-y-6">
-                <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 rounded-full text-slate-700 font-bold text-xs uppercase tracking-[0.4em] shadow-sm">
+                <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 rounded-full text-slate-700 font-bold text-sm shadow-sm">
                   <MapPin size={16} className="text-teal-700" aria-hidden="true" /> Clinical Reach
                 </span>
                 <h2 className="text-5xl md:text-6xl font-display font-medium text-slate-900 tracking-tight leading-tight">Where to <br/>find us.</h2>
@@ -874,7 +874,7 @@ export default function HomePage() {
                       <div className="w-20 h-20 rounded-[2rem] bg-slate-900 text-white flex items-center justify-center group-hover:bg-teal-700 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 shadow-xl border-4 border-white">
                           <MapPin size={32} aria-hidden="true" />
                       </div>
-                      <span className="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 text-[11px] font-black uppercase tracking-[0.2em] rounded-full shadow-sm">Our Clinic</span>
+                      <span className="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 text-[0.8125rem] font-semibold rounded-full shadow-sm">Our Clinic</span>
                   </div>
                   <h3 className="text-3xl font-display font-medium text-slate-900 mb-3 tracking-tight">{clinic.location}</h3>
                   {/* The address opens the clinic's place on Google Maps, and the
@@ -915,7 +915,7 @@ export default function HomePage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10 px-2">
                       {clinic.features.map((f, idx) => (
-                        <div key={idx} className="flex items-center gap-3 text-xs font-black text-slate-700 uppercase tracking-widest">
+                        <div key={idx} className="flex items-center gap-3 text-sm font-semibold text-slate-700  ">
                             <CheckCircle2 size={14} className="text-teal-600 shrink-0" aria-hidden="true" /> {f}
                         </div>
                       ))}
@@ -925,13 +925,13 @@ export default function HomePage() {
                     {/* Said "Dialing … clinical intake" and dialled nothing. */}
                     <Link
                       to="/contact"
-                      className="flex-1 py-5 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold uppercase tracking-widest text-base transition-all shadow-[0_10px_20px_rgba(20,184,166,0.2)] hover:-translate-y-1 flex items-center justify-center gap-3 group/btn"
+                      className="flex-1 py-5 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-bold text-base transition-all shadow-[0_10px_20px_rgba(20,184,166,0.2)] hover:-translate-y-1 flex items-center justify-center gap-3 group/btn"
                     >
                       Contact Us <Phone size={16} className="group-hover/btn:rotate-12 transition-transform" aria-hidden="true" />
                     </Link>
                     <Link
                       to="/locations"
-                      className="flex-1 py-5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-900 rounded-2xl font-bold uppercase tracking-widest text-base transition-all flex items-center justify-center gap-3 group/btn"
+                      className="flex-1 py-5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-900 rounded-2xl font-bold text-base transition-all flex items-center justify-center gap-3 group/btn"
                     >
                       Full Details <ArrowRight size={16} className="group-hover/btn:translate-x-1 transition-transform" aria-hidden="true" />
                     </Link>
@@ -954,7 +954,7 @@ export default function HomePage() {
             </div>
 
             <div className="relative z-10 space-y-10 xl:col-span-7">
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-300 font-black text-[11px] uppercase tracking-[0.3em] shadow-[0_0_15px_rgba(20,184,166,0.1)]">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-teal-500/10 border border-teal-500/20 rounded-full text-teal-300 font-semibold text-[0.8125rem] shadow-[0_0_15px_rgba(20,184,166,0.1)]">
                    <MessageSquare size={14} aria-hidden="true" /> Not Sure Yet?
                 </div>
                 <h3 className="text-5xl md:text-6xl font-display font-medium text-white leading-[1.05] tracking-tight">Talk to us first.</h3>
@@ -962,14 +962,14 @@ export default function HomePage() {
                   Not sure which treatment you need, or whether we can help? Ask us before you book — a quick question is always welcome.
                 </p>
                 <div className="flex flex-wrap gap-4 pt-4">
-                    <Link to="/contact" className="focus-inset bg-white text-slate-950 px-8 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest border border-transparent hover:bg-teal-50 transition-all flex items-center gap-3 shadow-xl hover:-translate-y-1">
+                    <Link to="/contact" className="focus-inset bg-white text-slate-950 px-8 py-5 rounded-2xl font-semibold text-[0.8125rem] border border-transparent hover:bg-teal-50 transition-all flex items-center gap-3 shadow-xl hover:-translate-y-1">
                        Ask us a question <MessageSquare size={18} className="text-teal-700" aria-hidden="true" />
                     </Link>
                     <a
                       href={BOOKING_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest hover:bg-white hover:text-slate-950 hover:border-white transition-all shadow-lg flex items-center gap-3 hover:-translate-y-1"
+                      className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-8 py-5 rounded-2xl font-semibold text-[0.8125rem] hover:bg-white hover:text-slate-950 hover:border-white transition-all shadow-lg flex items-center gap-3 hover:-translate-y-1"
                       aria-label="Book an appointment — opens our booking system in a new tab"
                     >
                        Book an Appointment <Calendar size={18} aria-hidden="true" />
@@ -991,7 +991,7 @@ export default function HomePage() {
                             <Phone size={20} aria-hidden="true" />
                         </div>
                         <div className="min-w-0">
-                            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-300">Prefer to talk?</p>
+                            <p className="text-[0.8125rem] font-semibold text-slate-300">Prefer to talk?</p>
                             <a href={`tel:${CLINIC.telephoneLink}`} className="focus-inset text-white text-lg font-bold hover:text-teal-200 transition-colors inline-flex items-center min-h-[44px]">{CLINIC.telephone}</a>
                         </div>
                     </div>
@@ -1027,7 +1027,7 @@ export default function HomePage() {
 
         <div className="relative z-10 max-w-5xl mx-auto space-y-16">
           <div className="space-y-10">
-              <span className="inline-flex items-center gap-3 px-8 py-3 bg-white/5 backdrop-blur-2xl rounded-full border border-white/10 text-teal-300 text-[11px] font-black uppercase tracking-[0.4em] shadow-[0_0_30px_rgba(20,184,166,0.15)]">
+              <span className="inline-flex items-center gap-3 px-8 py-3 bg-white/5 backdrop-blur-2xl rounded-full border border-white/10 text-teal-300 text-[0.8125rem] font-semibold shadow-[0_0_30px_rgba(20,184,166,0.15)]">
                  <div className="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></div> Book When You Are Ready
               </span>
               <h2 className="text-6xl md:text-8xl lg:text-[7rem] font-display font-medium text-white tracking-tighter leading-[0.85] drop-shadow-2xl">
@@ -1044,7 +1044,7 @@ export default function HomePage() {
               href={BOOKING_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group w-full sm:w-auto h-24 px-16 bg-teal-500 text-slate-950 rounded-[3rem] font-black text-xl uppercase tracking-widest shadow-[0_0_60px_rgba(20,184,166,0.3)] hover:shadow-[0_0_80px_rgba(20,184,166,0.5)] hover:bg-teal-400 hover:-translate-y-2 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-5 border border-teal-300/50"
+              className="group w-full sm:w-auto h-24 px-16 bg-teal-500 text-slate-950 rounded-[3rem] font-semibold text-xl shadow-[0_0_60px_rgba(20,184,166,0.3)] hover:shadow-[0_0_80px_rgba(20,184,166,0.5)] hover:bg-teal-400 hover:-translate-y-2 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-5 border border-teal-300/50"
               aria-label="Book an appointment — opens our booking system in a new tab"
             >
               Book an appointment <ArrowRight size={28} className="group-hover:translate-x-2 transition-transform" />
@@ -1059,17 +1059,17 @@ export default function HomePage() {
                 {/* Read from the clinic's own hours. This used to be typed as
                   * "08:00 - 20:00, Mon - Fri" and left out Saturday morning. */}
                 <span className="text-white font-display font-medium text-3xl tracking-tight">{CLINIC.openingHours[0].hours}</span>
-                <span className="text-teal-300 text-[11px] uppercase tracking-[0.25em] font-black text-center">{CLINIC.openingHours[0].days} · {CLINIC.openingHours[1].days} {CLINIC.openingHours[1].hours}</span>
+                <span className="text-teal-300 text-[0.8125rem] font-semibold text-center">{CLINIC.openingHours[0].days} · {CLINIC.openingHours[1].days} {CLINIC.openingHours[1].hours}</span>
              </div>
              <div className="hidden sm:block w-px h-16 bg-gradient-to-b from-transparent via-white/20 to-transparent"></div>
              <div className="flex flex-col items-center gap-3">
                 <span className="text-white font-display font-medium text-3xl tracking-tight">{CLINIC.address.postcode}</span>
-                <span className="text-teal-300 text-[11px] uppercase tracking-[0.25em] font-black">{CLINIC.address.town} {CLINIC.address.line1.replace(/^\d+\s/, "")}</span>
+                <span className="text-teal-300 text-[0.8125rem] font-semibold">{CLINIC.address.town} {CLINIC.address.line1.replace(/^\d+\s/, "")}</span>
              </div>
              <div className="hidden sm:block w-px h-16 bg-gradient-to-b from-transparent via-white/20 to-transparent"></div>
              <div className="flex flex-col items-center gap-3">
                 <span className="text-white font-display font-medium text-3xl tracking-tight">GOsC</span>
-                <span className="text-teal-300 text-[11px] uppercase tracking-[0.25em] font-black">Registered Osteopaths</span>
+                <span className="text-teal-300 text-[0.8125rem] font-semibold">Registered Osteopaths</span>
              </div>
           </div>
         </div>

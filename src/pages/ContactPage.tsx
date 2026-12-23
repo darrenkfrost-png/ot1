@@ -268,7 +268,7 @@ export default function ContactPage() {
           the page is scrolled to. */}
       <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
         <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
             <MessageSquare size={16} aria-hidden="true" /> Get in Touch
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">
@@ -293,7 +293,7 @@ export default function ContactPage() {
               <Phone size={24} aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest">Telephone</p>
+              <p className="text-[0.8125rem] font-semibold text-slate-600  ">Telephone</p>
               <a href={`tel:${CLINIC.telephoneLink}`} className="text-xl font-bold text-slate-900 hover:text-teal-700 transition-colors block">
                 {CLINIC.telephone}
               </a>
@@ -315,7 +315,7 @@ export default function ContactPage() {
               <Mail size={24} aria-hidden="true" />
             </div>
             <div className="min-w-0 space-y-1">
-              <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest">Email</p>
+              <p className="text-[0.8125rem] font-semibold text-slate-600  ">Email</p>
               {/* Breaks after the @ if it must, never in the middle of a
                   word ("wellbei / ng.co.uk"). */}
               <a href={`mailto:${CLINIC.email}`} className="text-sm sm:text-base font-bold text-slate-900 hover:text-teal-700 transition-colors block break-words">
@@ -330,7 +330,7 @@ export default function ContactPage() {
               <MapPin size={24} aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest">The Clinic</p>
+              <p className="text-[0.8125rem] font-semibold text-slate-600  ">The Clinic</p>
               <p className="text-xl font-bold text-slate-900">{CLINIC.address.town}, {CLINIC.address.county}</p>
               <p className="text-xs text-slate-600 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
             </div>
@@ -579,11 +579,11 @@ export default function ContactPage() {
                   </div>
                   
                   <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 pt-4">
-                     <div className="flex items-center gap-2 text-[11px] font-black text-slate-600 uppercase tracking-[0.15em]">
+                     <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-slate-600  ">
                         <Clock size={12} className="shrink-0 text-teal-700" aria-hidden="true" />
                         <span><OpeningLine /></span>
                      </div>
-                     <div className="flex items-center gap-2 text-[11px] font-black text-slate-600 uppercase tracking-[0.15em]">
+                     <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-slate-600  ">
                         <MessageSquare size={12} className="shrink-0 text-teal-700" aria-hidden="true" />
                         Professional Advice
                      </div>

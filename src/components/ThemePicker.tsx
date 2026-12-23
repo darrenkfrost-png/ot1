@@ -55,7 +55,7 @@ export default function ThemePicker() {
                bottom of a laptop screen. */
             className="absolute right-0 mt-3 w-72 max-h-[70vh] overflow-y-auto rounded-[1.5rem] border border-[var(--panel-border)] bg-[var(--panel-bg)] backdrop-blur-3xl shadow-premium-lg p-2 z-50"
           >
-            <p className="sticky top-0 bg-[var(--panel-bg)] px-3 pt-2 pb-3 text-[10px] font-black uppercase tracking-[0.3em] text-[var(--panel-text-muted)]">
+            <p className="sticky top-0 bg-[var(--panel-bg)] px-3 pt-2 pb-3 text-[0.8125rem] font-semibold text-[var(--panel-text-muted)]">
               Appearance
             </p>
 
@@ -88,7 +88,7 @@ export default function ThemePicker() {
                     aria-hidden="true"
                   >
                     <span
-                      className="absolute inset-x-1 bottom-1 top-3 rounded-lg border border-black/10 flex items-center justify-center text-[11px] font-black leading-none"
+                      className="absolute inset-x-1 bottom-1 top-3 rounded-lg border border-black/10 flex items-center justify-center text-[0.8125rem] font-black leading-none"
                       style={{ background: 'var(--panel-bg)', color: 'var(--panel-text)' }}
                     >
                       A
@@ -99,12 +99,12 @@ export default function ThemePicker() {
                     <span className="block text-sm font-bold text-[var(--panel-text)] truncate">
                       {theme.name}
                       {theme.id === 'clinical' && (
-                        <span className="ml-2 text-[9px] font-black uppercase tracking-[0.2em] text-teal-500">
+                        <span className="ml-2 text-[0.8125rem] font-semibold text-teal-500">
                           Default
                         </span>
                       )}
                     </span>
-                    <span className="block text-[11px] font-light text-[var(--panel-text-muted)] truncate">
+                    <span className="block text-[0.8125rem] font-light text-[var(--panel-text-muted)] truncate">
                       {theme.note}
                     </span>
                   </span>

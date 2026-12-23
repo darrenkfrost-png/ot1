@@ -143,7 +143,7 @@ export default function TreatmentDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-8 space-y-12">
-           <section className="bg-white/95 backdrop-blur-3xl crystal-glass p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-white/40 shadow-[0_8px_32px_0_rgba(31,38,135,0.07)] overflow-hidden relative">
+           <section className="bg-white/95 backdrop-blur-3xl crystal-glass p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-white/40 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] overflow-hidden relative">
             {/* The part of the body this treatment is about, sitting quietly
                 behind the text: a spine for osteopathy, a leg for sports
                 massage, a foot for footcare. */}
@@ -163,7 +163,7 @@ export default function TreatmentDetailPage() {
                 <div className="mb-8 p-6 bg-slate-900 rounded-3xl border border-white/10 text-white">
                   <div className="flex items-center gap-3 mb-2">
                     <Activity size={18} className="text-teal-300" aria-hidden="true" />
-                    <span className="text-[11px] font-black uppercase tracking-[0.3em] text-teal-300">Session Focus</span>
+                    <span className="text-[0.8125rem] font-semibold text-teal-300">Session Focus</span>
                   </div>
                   <p className="text-lg font-display font-medium leading-tight">{t.sessionFocus}</p>
                 </div>
@@ -248,7 +248,7 @@ export default function TreatmentDetailPage() {
                     </div>
                   ))}
                 </div>
-                <div className="mt-10 pt-8 border-t border-white/10 flex items-center gap-4 text-xs font-black uppercase tracking-widest text-teal-300">
+                <div className="mt-10 pt-8 border-t border-white/10 flex items-center gap-4 text-sm font-semibold text-teal-300">
                    <ShieldCheck size={14} aria-hidden="true" /> Agreed with you at each visit
                 </div>
               </div>
@@ -327,12 +327,12 @@ export default function TreatmentDetailPage() {
                 </div>
                 {isOsteopathy ? (
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-widest text-teal-50">Regulated by</div>
+                    <div className="text-sm font-bold text-teal-50">Regulated by</div>
                     <div className="text-lg font-semibold">{CLINIC.regulator.name}</div>
                   </div>
                 ) : (
                   <div>
-                    <div className="text-xs font-bold uppercase tracking-widest text-teal-50">Training</div>
+                    <div className="text-sm font-bold text-teal-50">Training</div>
                     <div className="text-lg font-semibold">Set out on each practitioner's page</div>
                   </div>
                 )}
@@ -381,7 +381,7 @@ export default function TreatmentDetailPage() {
           <section className="space-y-6 bg-slate-900 rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
               <h2 className="text-2xl font-display font-semibold text-white tracking-tight">Who provides this treatment</h2>
-              <Link to="/practitioners" className="group/all inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-teal-300/40 text-teal-200 hover:bg-teal-300/10 hover:border-teal-300 font-bold text-xs uppercase tracking-widest transition-colors">
+              <Link to="/practitioners" className="group/all inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-teal-300/40 text-teal-200 hover:bg-teal-300/10 hover:border-teal-300 font-bold text-sm transition-colors">
                 View All <ChevronRight size={16} aria-hidden="true" className="transition-transform group-hover/all:translate-x-1" />
               </Link>
             </div>
@@ -409,9 +409,9 @@ export default function TreatmentDetailPage() {
                        foot, so the link sits at the same height on both cards
                        even when one role runs to two lines. */}
                    <div className="self-stretch min-w-0 flex flex-col">
-                      <h3 className="font-bold text-slate-900 group-hover:text-teal-700 transition-colors uppercase tracking-tight">{p.name}</h3>
-                      <p className="text-xs text-slate-600 font-medium uppercase tracking-widest mt-1">{p.role}</p>
-                      <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-teal-700 group-hover:text-teal-800">
+                      <h3 className="font-bold text-slate-900 group-hover:text-teal-700 transition-colors tracking-tight">{p.name}</h3>
+                      <p className="text-sm text-slate-600 font-medium mt-1">{p.role}</p>
+                      <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-[0.8125rem] font-bold text-teal-700 group-hover:text-teal-800">
                         View profile <ArrowRight size={12} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
                       </span>
                    </div>
@@ -436,7 +436,7 @@ export default function TreatmentDetailPage() {
                         {[...Array(5)].map((_, j) => <Star key={j} size={12} className="fill-amber-400 text-amber-400" />)}
                       </div>
                       <p className="text-slate-200 font-light italic leading-relaxed">"{review.quote}"</p>
-                      <div className="text-xs text-slate-300 uppercase font-bold tracking-widest">— {review.author}, Google review</div>
+                      <div className="text-sm text-slate-300 font-bold ">— {review.author}, Google review</div>
                    </div>
                  ))}
               </div>
@@ -476,7 +476,7 @@ export default function TreatmentDetailPage() {
                     Pack" did not, and nor did "Hands-on treatment": hypnotherapy
                     is a talking therapy. Treatment follows only where it is
                     appropriate, as the FAQ page says. */}
-                <h3 className="text-sm font-bold text-slate-600 uppercase tracking-widest">What's Included</h3>
+                <h3 className="text-sm font-bold text-slate-600  ">What's Included</h3>
                 <ul className="space-y-3">
                   {[
                     'Time to talk through what you need',

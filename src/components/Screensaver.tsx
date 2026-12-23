@@ -305,7 +305,7 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
           <span className="text-white font-display font-medium text-xl sm:text-2xl tracking-tight drop-shadow text-center">
             {CLINIC.name}
           </span>
-          <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.4em] font-black text-teal-300 text-center">
+          <span className="text-[0.8125rem] sm:text-[11px] font-semibold text-teal-300 text-center">
             Touch the emblem to continue
           </span>
         </button>
@@ -323,7 +323,7 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
             onClick={() => setMode(id)}
             aria-pressed={mode === id}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
+              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-[0.8125rem] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
               mode === id ? 'bg-teal-600 text-white' : 'text-slate-300 hover:text-white hover:bg-white/10'
             )}
           >
@@ -341,7 +341,7 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
                 onClick={() => setLayout(l.id)}
                 aria-pressed={layout === l.id}
                 className={cn(
-                  'px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
+                  'px-3 py-2 rounded-xl text-[0.8125rem] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
                   layout === l.id ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'
                 )}
               >
@@ -363,7 +363,7 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
               <ChevronLeft size={16} />
             </button>
             <span
-              className="text-[11px] text-slate-200 font-bold max-w-[42vw] sm:max-w-xs truncate"
+              className="text-[0.8125rem] text-slate-200 font-bold max-w-[42vw] sm:max-w-xs truncate"
               title={film.title}
             >
               {film.title}
@@ -381,7 +381,7 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
               onClick={() => setMuted((m) => !m)}
               aria-pressed={!muted}
               className={cn(
-                'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-[11px] font-black uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
+                'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-[0.8125rem] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
                 muted ? 'text-slate-300 hover:text-white hover:bg-white/10' : 'bg-teal-600 text-white'
               )}
             >

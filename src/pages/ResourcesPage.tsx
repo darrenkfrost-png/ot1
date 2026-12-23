@@ -168,7 +168,7 @@ export default function ResourcesPage() {
           (teal-300), same headline, same lead (slate-200). */}
       <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
         <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
             <LifeBuoy size={16} aria-hidden="true" /> Patient Support
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Patient Resources</h1>
@@ -224,7 +224,7 @@ export default function ResourcesPage() {
                     </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-slate-900 leading-snug mb-1 group-hover:text-teal-700 transition-colors">{pdf.title}</h3>
-                      <span className="text-[11px] text-slate-600 font-bold uppercase tracking-widest">Open the guide</span>
+                      <span className="text-[0.8125rem] text-slate-600 font-bold  ">Open the guide</span>
                     </div>
                     <Download className="text-slate-500 group-hover:text-teal-700 transition-colors" size={20} aria-hidden="true" />
                   </a>
@@ -379,7 +379,7 @@ export default function ResourcesPage() {
                     >
                       <span>
                         {item.title}
-                        <span className="block text-[11px] font-normal text-slate-600">Request a copy</span>
+                        <span className="block text-[0.8125rem] font-normal text-slate-600">Request a copy</span>
                       </span>
                       <ChevronRight size={16} aria-hidden="true" className="text-slate-500 group-hover:text-teal-700 transition-all" />
                     </Link>

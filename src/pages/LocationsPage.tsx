@@ -79,7 +79,7 @@ export default function LocationsPage() {
           both clear 9:1 wherever the page is scrolled to. */}
       <header className="relative overflow-hidden rounded-[2.5rem] md:rounded-[3.5rem] bg-slate-900 p-7 sm:p-10 md:p-14 text-white shadow-2xl">
         <div className="relative z-10 max-w-3xl space-y-5">
-          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-xs uppercase tracking-[0.3em]">
+          <span className="inline-flex items-center gap-2 text-teal-300 font-bold text-sm  ">
             <MapPin size={16} aria-hidden="true" /> Herne Bay, Kent
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight leading-[1.05]">Find the Clinic</h1>
@@ -108,7 +108,7 @@ export default function LocationsPage() {
                   text on a see-through white chip over it would be hard to read. */}
               <div className="absolute top-6 left-6 right-6 flex flex-wrap gap-2">
                 {loc.tags.map(tag => (
-                  <span key={tag} className="px-3 py-1 bg-slate-950/85 text-white text-[11px] font-black uppercase tracking-widest rounded-lg border border-white/20">
+                  <span key={tag} className="px-3 py-1 bg-slate-950/85 text-white text-[0.8125rem] font-semibold rounded-lg border border-white/20">
                     {tag}
                   </span>
                 ))}
@@ -189,7 +189,7 @@ export default function LocationsPage() {
           */}
         <div className="relative z-10 grid grid-cols-1 xl:grid-cols-2 gap-12 xl:gap-16 items-center">
            <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 text-[11px] font-black uppercase tracking-widest">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 text-[0.8125rem] font-semibold  ">
                 <Shield size={14} aria-hidden="true" /> {CLINIC.regulator.abbreviation}-registered osteopaths
               </div>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-medium text-white tracking-tight leading-tight">
@@ -250,7 +250,7 @@ export default function LocationsPage() {
                  <div className="text-4xl font-bold mb-1">{REVIEWS_SOURCE.rating}</div>
                  {/* Full-strength white: at 80% opacity this small label on
                      teal-700 fell to about 4.1:1. */}
-                 <div className="text-[11px] uppercase font-black tracking-widest">{REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
+                 <div className="text-[0.8125rem] font-semibold ">{REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
               </a>
            </div>
         </div>
