@@ -196,6 +196,8 @@ check('contact page shows the phone as an alternative',
     const el = [...document.querySelectorAll('#main-content a[href^="/treatments/"]')]
       .find((e) => { const r = e.getBoundingClientRect(); return r.top > 80 && r.top < innerHeight - 220; });
     if (el) el.dataset.pick = '1';
+    // Read at the press itself: the test's own click may first scroll the card into reach.
+    document.addEventListener('click', () => { sessionStorage.setItem('journey-place', String(window.scrollY)); }, { capture: true, once: true });
     return el ? window.scrollY : -1;
   });
   await go('a treatment card', () => (place < 0 ? page.locator('#main-content a[href^="/treatments/"]').first() : page.locator('[data-pick]')).click({ position: { x: 40, y: 40 } }), '/treatments/');
@@ -204,7 +206,8 @@ check('contact page shows the phone as an alternative',
   await go('the Back button', () => page.goBack(), '/treatments');
   await page.waitForTimeout(500);
   const back = await page.evaluate(() => window.scrollY);
-  check('Back returns to the same place in the list', place < 0 || Math.abs(back - place) < 160, `was ${Math.round(place)}px, now ${Math.round(back)}px`);
+  const pressedAt = await page.evaluate(() => Number(sessionStorage.getItem('journey-place') ?? NaN));
+  check('Back returns to the same place in the list', pressedAt > 100 && Math.abs(back - pressedAt) < 20, `pressed at ${Math.round(pressedAt)}px, now ${Math.round(back)}px`);
   await go('Our Team', () => link('/practitioners').click(), '/practitioners');
   await go('Home', () => link('/').click(), '/');
 }

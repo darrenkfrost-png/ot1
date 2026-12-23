@@ -8,6 +8,14 @@ Everything here is on the `wow` branch. Nothing is published until Darren says s
 A safe copy of the site before any of this: tag `safe-copy-2026-12-23`.
 
 ## Done
+**The site can be seen again (23 December).** On the live test site a first-time
+visitor who pressed "Skip intro" stayed looking at the film for good, with the real
+site hidden behind it. Fixed here, not yet live. Checked on computer, tablet and phone.
+**The menu works from the front page.** Pressing a menu link there changed the address
+but left the front page on screen (also on the live site). Fixed here, not yet live.
+**Pages arrive like a tide,** and a treatment's or a person's photo travels from its
+card to its place on the new page. Back returns you to the same place in a list.
+Anyone who asks for less movement gets a plain, instant change.
 1. **The name in the opening film.** The film said "Osteopahy and Wellbeing". The
    lettering is gone from the film and the correct name is now real text that fits
    every screen.
