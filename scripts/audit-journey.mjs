@@ -212,6 +212,68 @@ check('contact page shows the phone as an alternative',
   await go('Home', () => link('/').click(), '/');
 }
 
+// 6c. (Fix 1) A first visit never sees the site before the film or the door
+//     covers it. Every frame from the first paint is looked at. Nobody can press
+//     anything yet, so any frame with the page on show is a flash of the wrong page.
+const firstVisit = async ({ still = false, slow = false, hang = null, until }) => {
+  const context = await browser.newContext({
+    viewport: MOBILE ? { width: 375, height: 812 } : { width: 1440, height: 960 },
+    reducedMotion: still ? 'reduce' : 'no-preference',
+    serviceWorkers: 'block',
+  });
+  const p = await context.newPage();
+  p.on('pageerror', (e) => pageErrors.push(String(e).slice(0, 140)));
+  if (hang) await p.route(hang, () => { /* never answered: a download that hangs */ });
+  if (slow) {
+    const cdp = await context.newCDPSession(p);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 400000, uploadThroughput: 100000 });
+  }
+  await p.addInitScript(() => {
+    window.__frames = { seen: 0, bare: 0, first: 0, last: 0 };
+    const solid = (el) => { for (let o = 1; el; el = el.parentElement) if ((o *= +getComputedStyle(el).opacity) < 0.99) return false; return true; };
+    const look = () => {
+      const f = window.__frames;
+      const site = document.querySelector('main h1, [data-frame="header"]');
+      if (site) {
+        f.seen += 1;
+        const covered = [...document.querySelectorAll('[data-keep-live]')].some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width >= innerWidth && r.height >= innerHeight && solid(el);
+        });
+        if (!covered) { f.bare += 1; f.first ||= Math.round(performance.now()); f.last = Math.round(performance.now()); }
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  const began = Date.now();
+  await p.goto(BASE + '/', { waitUntil: 'commit' });
+  const reached = await p.waitForFunction(until, null, { timeout: 25000, polling: 100 }).then(() => true, () => false);
+  const took = Date.now() - began;
+  await p.waitForTimeout(700); // the film used to fade in, and the site showed through it
+  const frames = await p.evaluate(() => window.__frames);
+  await context.close();
+  return { reached, took, frames };
+};
+{
+  const film = () => !!document.querySelector('[aria-label="Introduction film"] video');
+  const door = () => !!document.querySelector('[aria-labelledby="ct6-door-title"]');
+  const open = () => !document.querySelector('[data-keep-live]') && !!document.querySelector('main h1')?.checkVisibility({ opacityProperty: true });
+  for (const [what, how] of [
+    ['full speed', { until: film }],
+    ['a slow phone', { until: film, slow: true }],
+    ['less movement asked for', { until: door, still: true, slow: true }],
+  ]) {
+    const { reached, frames } = await firstVisit(how);
+    check(`first visit, ${what}: the site never shows before the entrance`, reached && frames.seen > 0 && frames.bare === 0,
+      !reached ? 'the entrance never came' : frames.bare ? `${frames.bare} of ${frames.seen} frames bare, ${frames.first} to ${frames.last}ms` : `${frames.seen} frames, all covered`);
+  }
+  const stuck = await firstVisit({ hang: /Intro(Video|Page)-[^/]*\.js/, until: open });
+  check('a download that hangs never traps anyone', stuck.reached && stuck.took < 12000, stuck.reached ? `the site opened after ${(stuck.took / 1000).toFixed(1)}s` : 'still covered after 25s');
+}
+
 // 7. A wrong address must not strand anyone.
 {
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });

@@ -90,6 +90,8 @@ import SettingsPanel from './components/SettingsPanel';
  */
 const IntroPage = lazyWithRetry(() => import('./components/IntroPage'));
 const IntroVideo = lazyWithRetry(() => import('./components/IntroVideo'));
+// Asked for before React has drawn anything, so a first visit waits as little as it can.
+if (!seenThisVisit('ct6-intro-film-seen')) IntroVideo.preload().catch(() => {});
 import PageMeta from './components/PageMeta';
 import ThemePicker from './components/ThemePicker';
 import MobileNavDock from './components/MobileNavDock';
@@ -98,6 +100,7 @@ import ListenButton from './components/ListenButton';
 import Breadcrumbs from './components/Breadcrumbs';
 import { Logo, REPLAY_INTRO_EVENT } from './components/Logo';
 import BrandLockup from './components/BrandLockup';
+import EntranceCover, { EntranceGuard } from './components/EntranceCover';
 import NotFoundBlock from './components/NotFoundBlock';
 import { EmblemWatermark, SpineMotif } from './components/AnatomyMotif';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -1336,9 +1339,10 @@ function AppContent() {
         <SettingsProvider>
           <CommandProvider>
             <PageContextBridgeProvider>
-            {/* fallback null: both are full-screen overlays shown only on a
-                first visit, so there is nothing to show while their code loads
-                beyond the page already behind them.
+            {/* On a first visit the site is covered from its very first frame:
+                while the film's or the door's code is on its way, the opening
+                splash simply stays up (EntranceCover). A film asked for by
+                pressing the emblem fades in over the page, so it needs none.
 
                 ONE BOUNDARY EACH, never shared. When the door's code was still
                 arriving, the boundary they shared reset everything inside it:
@@ -1346,20 +1350,24 @@ function AppContent() {
                 full strength over the whole site, for good (2026-12-23, live).
                 The timers are the backstop: whatever an animation does,
                 neither can outstay its welcome. */}
-            <Suspense fallback={null}>
-              {!filmGone && (
-                <AnimatePresence>
-                  {showIntroVideo && <IntroVideo key="intro-film" requested={introRequested} onComplete={completeIntroVideo} />}
-                </AnimatePresence>
-              )}
-            </Suspense>
-            <Suspense fallback={null}>
-              {!doorGone && (
-                <AnimatePresence>
-                  {!showIntroVideo && showIntro && <IntroPage onComplete={completeEntrance} />}
-                </AnimatePresence>
-              )}
-            </Suspense>
+            <EntranceGuard onFail={completeIntroVideo}>
+              <Suspense fallback={showIntroVideo && !introRequested ? <EntranceCover onTimeUp={completeIntroVideo} /> : null}>
+                {!filmGone && (
+                  <AnimatePresence>
+                    {showIntroVideo && <IntroVideo key="intro-film" requested={introRequested} onComplete={completeIntroVideo} />}
+                  </AnimatePresence>
+                )}
+              </Suspense>
+            </EntranceGuard>
+            <EntranceGuard onFail={completeEntrance}>
+              <Suspense fallback={!showIntroVideo && showIntro ? <EntranceCover onTimeUp={completeEntrance} /> : null}>
+                {!doorGone && (
+                  <AnimatePresence>
+                    {!showIntroVideo && showIntro && <IntroPage onComplete={completeEntrance} />}
+                  </AnimatePresence>
+                )}
+              </Suspense>
+            </EntranceGuard>
             <PageMeta />
             <StaticBackground />
             <SeaBackground />
