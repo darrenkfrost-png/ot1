@@ -769,7 +769,7 @@ export default function DashboardPage() {
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span className="text-teal-700">None (0)</span>
-                  <span className="text-amber-700">Tolerable (5)</span>
+                  <span className="text-amber-800">Tolerable (5)</span>
                   <span className="text-red-700">Severe (10)</span>
                 </div>
               </div>

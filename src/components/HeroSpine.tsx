@@ -115,7 +115,7 @@ const HeroSpine: React.FC<HeroSpineProps> = ({ region, onRegion, still, answerId
               aria-expanded={chosen}
               aria-controls={answerId}
               onClick={() => onRegion(chosen ? null : place.id)}
-              className="group/point absolute left-0 top-0 flex items-center min-h-11 pr-1 text-left rounded-full"
+              className="group/point absolute left-0 top-0 -ml-3 pl-3 flex items-center min-h-11 pr-1 text-left rounded-full"
               style={{ transform: `translate(40cqw, ${FALLBACK[place.id]}cqh) translateY(-50%)` }}
             >
               {/* the point on the bone */}
