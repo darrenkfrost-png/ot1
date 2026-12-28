@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useIsPresent } from 'motion/react';
 import { SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useInertBehind } from './IntroPage';
+import EntranceCover from './EntranceCover';
 import { useSettings } from '../context/SettingsContext';
 import { CLINIC } from '../constants';
 
@@ -146,12 +147,16 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (skipFilm) return null;
+  // The splash stays for the moment it takes to hand over to the door: an empty
+  // frame here showed the site for an instant.
+  if (skipFilm) return <EntranceCover />;
 
   return (
     <motion.div
       ref={filmRef}
-      initial={{ opacity: 0 }}
+      /* The opening film is solid from its first frame; fading in let the site
+         show through it. A film asked for later fades in over the page. */
+      initial={requested ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5 }}

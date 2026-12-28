@@ -229,6 +229,113 @@ for (const [path, tab] of [['/treatments', 'Massage'], ['/practitioners', 'Sport
   const again = await cards();
   check(`Back to ${path} keeps "${tab}" chosen`, chosen.length > 0 && chosen.length < all && again.join() === chosen.join(), `${all} in all, ${chosen.length} chosen, ${again.length} after Back`);
 }
+// 6c. (Fix 1) A first visit never sees the site before the film or the door
+//     covers it. Every frame from the first paint is looked at. Nobody can press
+//     anything yet, so any frame with the page on show is a flash of the wrong page.
+const firstVisit = async ({ still = false, slow = false, hang = null, until }) => {
+  const context = await browser.newContext({
+    viewport: MOBILE ? { width: 375, height: 812 } : { width: 1440, height: 960 },
+    reducedMotion: still ? 'reduce' : 'no-preference',
+    serviceWorkers: 'block',
+  });
+  const p = await context.newPage();
+  p.on('pageerror', (e) => pageErrors.push(String(e).slice(0, 140)));
+  if (hang) await p.route(hang, () => { /* never answered: a download that hangs */ });
+  if (slow) {
+    const cdp = await context.newCDPSession(p);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 400000, uploadThroughput: 100000 });
+  }
+  await p.addInitScript(() => {
+    window.__frames = { seen: 0, bare: 0, first: 0, last: 0 };
+    const solid = (el) => { for (let o = 1; el; el = el.parentElement) if ((o *= +getComputedStyle(el).opacity) < 0.99) return false; return true; };
+    const look = () => {
+      const f = window.__frames;
+      const site = document.querySelector('main h1, [data-frame="header"]');
+      if (site) {
+        f.seen += 1;
+        const covered = [...document.querySelectorAll('[data-keep-live]')].some((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width >= innerWidth && r.height >= innerHeight && solid(el);
+        });
+        if (!covered) { f.bare += 1; f.first ||= Math.round(performance.now()); f.last = Math.round(performance.now()); }
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  const began = Date.now();
+  await p.goto(BASE + '/', { waitUntil: 'commit' });
+  const reached = await p.waitForFunction(until, null, { timeout: 25000, polling: 100 }).then(() => true, () => false);
+  const took = Date.now() - began;
+  await p.waitForTimeout(700); // the film used to fade in, and the site showed through it
+  const frames = await p.evaluate(() => window.__frames);
+  await context.close();
+  return { reached, took, frames };
+};
+{
+  const film = () => !!document.querySelector('[aria-label="Introduction film"] video');
+  const door = () => !!document.querySelector('[aria-labelledby="ct6-door-title"]');
+  const open = () => !document.querySelector('[data-keep-live]') && !!document.querySelector('main h1')?.checkVisibility({ opacityProperty: true });
+  for (const [what, how] of [
+    ['full speed', { until: film }],
+    ['a slow phone', { until: film, slow: true }],
+    ['less movement asked for', { until: door, still: true, slow: true }],
+  ]) {
+    const { reached, frames } = await firstVisit(how);
+    check(`first visit, ${what}: the site never shows before the entrance`, reached && frames.seen > 0 && frames.bare === 0,
+      !reached ? 'the entrance never came' : frames.bare ? `${frames.bare} of ${frames.seen} frames bare, ${frames.first} to ${frames.last}ms` : `${frames.seen} frames, all covered`);
+  }
+  const stuck = await firstVisit({ hang: /Intro(Video|Page)-[^/]*\.js/, until: open });
+  check('a download that hangs never traps anyone', stuck.reached && stuck.took < 12000, stuck.reached ? `the site opened after ${(stuck.took / 1000).toFixed(1)}s` : 'still covered after 25s');
+}
+
+// 6d. (Fix 2) The header search answers in a patient's own words. "Nothing
+//     matches" was the reply to every word here until December 2026.
+const searchBox = page.getByRole('textbox', { name: /^Search/ });
+const lookFor = async (words) => {
+  const opener = page.locator('header button[aria-label^="Search"]');
+  if (MOBILE && (await opener.count())) await opener.click();
+  await searchBox.fill(words);
+  await page.waitForFunction(() => document.querySelector('[data-result]') || /Nothing here mentions/.test(document.querySelector('header')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(150);
+  return page.locator('[data-result]').evaluateAll((els) => els.map((e) => ({ to: e.getAttribute('href') ?? '', says: e.innerText.replace(/\s+/g, ' ') })));
+};
+{
+  await enter('/');
+  for (const [words, to, says] of [
+    ['bad back', '/treatments/osteopathy', /Lower back pain/],
+    ['shoulder pain', '/treatments/osteopathy', /Shoulder/],
+    ['siatica', '/treatments/osteopathy', /Sciatica/],
+    ['opening hours', '/locations', /8am/],
+    ['parking', '/contact', /Not on the website yet: ring/],
+    ['pregnant', '/faq#', /while pregnant/],
+    ['rugby', '/practitioners/leon-benning', /Leon/],
+  ]) {
+    const rows = await lookFor(words);
+    const hit = rows.some((r) => r.to.startsWith(to) && says.test(r.says));
+    check(`search "${words}" finds an answer`, hit, hit ? `${rows.length} results` : rows.map((r) => r.says.slice(0, 40)).join(' | ') || 'nothing');
+  }
+  for (const words of ['bladder', 'numbness']) {
+    const rows = await lookFor(words);
+    check(`search "${words}" leads with urgent help`, /999/.test(rows[0]?.says ?? ''), rows[0]?.says.slice(0, 60) ?? 'nothing');
+  }
+  // These are only in the pages' safety warnings. A treatment under them would read as a claim.
+  for (const words of ['infection', 'swelling']) {
+    const rows = await lookFor(words);
+    const claims = rows.filter((r) => r.to.startsWith('/treatments/'));
+    check(`search "${words}" names no treatment`, claims.length === 0, claims.map((r) => r.says).join(' | ') || 'none');
+  }
+  await lookFor('numbness');
+  await searchBox.press('Enter');
+  const there = await page.waitForFunction(() => {
+    const d = document.querySelector('#main-content details[open]');
+    const top = d?.getBoundingClientRect().top ?? -1;
+    return top > 0 && top < innerHeight / 2 && /999/.test(d.innerText);
+  }, null, { timeout: 10000, polling: 100 }).then(() => true, () => false);
+  check('Enter opens that very question, in view', there, there ? await page.evaluate(() => location.hash) : 'not opened, or off screen');
+}
 
 // 7. A wrong address must not strand anyone.
 {

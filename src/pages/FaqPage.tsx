@@ -1,12 +1,14 @@
 import PageTop from '../components/PageTop';
+import { useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Home, ChevronRight, HelpCircle, ShieldCheck, Calendar, ExternalLink, AlertTriangle } from 'lucide-react';
 import { FAQS, FaqItem } from '../data/faq';
 import { SpineMotif } from '../components/AnatomyMotif';
 import { BOOKING_URL } from '../constants';
 import { useAnalytics } from '../context/AnalyticsContext';
 import PrintButton from '../components/PrintButton';
+import { faqId } from '../utils/careSearch';
 
 const CATEGORY_ORDER: FaqItem['category'][] = [
   'Getting started',
@@ -17,6 +19,23 @@ const CATEGORY_ORDER: FaqItem['category'][] = [
 
 export default function FaqPage() {
   const { trackClick } = useAnalytics();
+
+  /*
+   * A link to one question (/faq#will-treatment-hurt, from the header search)
+   * opens that question and puts the visitor on it. usePageChange scrolls when
+   * the page itself changes; this also covers choosing another question while
+   * already here, and arriving straight from a saved link.
+   */
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    const asked = hash && document.getElementById(hash.slice(1));
+    if (!(asked instanceof HTMLDetailsElement)) return;
+    asked.open = true;
+    asked.scrollIntoView({ block: 'start', behavior: 'instant' });
+    // After the frame has moved focus to the new page, move it on to the question.
+    const timer = setTimeout(() => asked.querySelector('summary')?.focus({ preventScroll: true }), 0);
+    return () => clearTimeout(timer);
+  }, [hash, key]);
 
   /*
    * Search engines read this to show questions directly in results. It is built
@@ -88,7 +107,8 @@ export default function FaqPage() {
                    gives keyboard and screen-reader behaviour for free. */
                 <details
                   key={item.q}
-                  className="group bg-white rounded-[1.75rem] border border-slate-100 shadow-sm hover:shadow-premium transition-shadow overflow-hidden"
+                  id={faqId(item.q)}
+                  className="group scroll-mt-[calc(var(--layout-header-height)+1rem)] bg-white rounded-[1.75rem] border border-slate-100 shadow-sm hover:shadow-premium transition-shadow overflow-hidden"
                   onToggle={(e) => {
                     if ((e.currentTarget as HTMLDetailsElement).open) trackClick(`FAQ: ${item.q}`);
                   }}
@@ -101,7 +121,7 @@ export default function FaqPage() {
                       aria-hidden="true"
                     />
                   </summary>
-                  <div className="px-7 pb-7 -mt-1">
+                  <div className="px-7 pb-7 pt-1.5">
                     <p className="text-slate-600 leading-relaxed font-light">{item.a}</p>
                   </div>
                 </details>
