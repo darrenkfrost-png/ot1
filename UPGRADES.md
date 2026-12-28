@@ -4,15 +4,16 @@ The "wow" upgrade, December 2026. One idea runs through all of it, taken from th
 clinic's own film: **the line of the logo unwinds into a ribbon of light, and
 becomes a spine.** Sea and chalk, instead of grey and black.
 
-Everything here is on the `wow` branch. Nothing is published until Darren says so.
+Version `fe03e06` went live on the test site on 27 December, with Darren's yes. Everything
+marked **new** below is on the `wow` branch only, and waits for his next yes.
 A safe copy of the site before any of this: tag `safe-copy-2026-12-23`.
 
 ## Done
 **The site can be seen again (23 December).** On the live test site a first-time
 visitor who pressed "Skip intro" stayed looking at the film for good, with the real
-site hidden behind it. Fixed here, not yet live. Checked on computer, tablet and phone.
+site hidden behind it. Fixed and live. Checked on computer, tablet and phone.
 **The menu works from the front page.** Pressing a menu link there changed the address
-but left the front page on screen (also on the live site). Fixed here, not yet live.
+but left the front page on screen too. Fixed and live.
 **Pages arrive like a tide,** and a treatment's or a person's photo travels from its
 card to its place on the new page. Back returns you to the same place in a list.
 Anyone who asks for less movement gets a plain, instant change.
@@ -29,7 +30,27 @@ Anyone who asks for less movement gets a plain, instant change.
    designer's own notes ("Headline:", "Goal:", "Hero Illustration") are gone. Two
    guides that were lying on their side are the right way up. The originals are kept.
 
-## Doing (built and looked at; the full test run is still to come)
+## New since the live version (28 December)
+**A real body in place of the spine alone.** The front page shows a whole figure made
+from real scanned bones, with a proper head, jaw and teeth at the top. Twelve places can
+be pressed: head, jaw and teeth, neck, shoulders, upper back, arms and elbows, tummy,
+lower back, wrists and hands, hips and pelvis, knees, feet and ankles. The picture
+travels in close, the bones warm, and the treatments the clinic lists for it appear.
+**The same body across the site:**
+- **Treatments:** press a place and the treatments for it come to the front. None are hidden.
+- **Each treatment with places on its own list:** those places are lit. Somebody who pressed "Knees" on the way
+  arrives with the knees showing.
+- **Patient Guides:** the figure shows the part each group of guides is about.
+- **Recovery Tools:** the head turns and bends with the neck sliders.
+**The site no longer flashes up before the opening film.**
+**Search answers in a patient's own words** ("bad back", "numbness", "parking").
+**Back keeps the tab you chose** on Treatments and Our Team.
+**Recovery Tools:** the visit sheet on screen and on paper now match, the recovery-stage
+pop-up is no longer cut off, and pain has its own scale on the chart.
+The bones are BodyParts3D, © The Database Center for Life Science (CC BY 4.0). The credit
+is in the footer and beside every figure.
+
+## Doing (live, and still being improved)
 3. **A living spine of light** on the front page, with Book in view.
 4. **"Where does it hurt?"** Touch the spine and see what helps.
 5. **Phone top and bottom bars that fit**, with Settings and search inside the menu.
