@@ -1,5 +1,5 @@
 import PageTop, { TopFact } from '../components/PageTop';
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { TREATMENTS, PRACTITIONERS, type Treatment } from '../data';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -25,6 +25,7 @@ import {
   X
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { inAddress, useAddressFilters } from '../hooks/useAddressFilters';
 import { Logo } from '../components/Logo';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { REVIEWS, REVIEWS_SOURCE } from '../data/reviews';
@@ -55,8 +56,10 @@ const CATEGORIES = ['All', 'Osteopathy', 'Massage', 'Acupuncture', 'Hypnotherapy
   .filter((cat) => TREATMENTS.some((t) => inCategory(t, cat)));
 
 export default function TreatmentsPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('All');
+  // Kept in the address, so Back from a treatment brings back the same list.
+  const { params, text: searchQuery, type: setSearchQuery, settle, change } = useAddressFilters();
+  const activeCategory = CATEGORIES.find((cat) => inAddress(cat) === params.get('show')) ?? 'All';
+  const setActiveCategory = (cat: string) => change({ show: cat === 'All' ? null : inAddress(cat) });
   const { showToast } = useToast();
 
   // The header photograph is the osteopathy treatment's own image, read from the
@@ -82,8 +85,7 @@ export default function TreatmentsPage() {
   // One place to recover a no-match search: clears both the search box and the
   // active category chip, as the Practitioners page does.
   const clearFilters = () => {
-    setSearchQuery('');
-    setActiveCategory('All');
+    change({ show: null, q: null });
   };
 
   // 14 treatments in three columns leave the last row two cards wide and a
@@ -153,6 +155,7 @@ export default function TreatmentsPage() {
               placeholder="Search treatments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onBlur={settle}
               className="w-full pl-14 pr-14 py-4 rounded-2xl bg-white focus:bg-white border-2 border-slate-200 focus:border-teal-600 outline-none transition-all shadow-sm text-sm text-slate-900 placeholder:text-slate-500 focus:ring-8 focus:ring-teal-500/5 [&::-webkit-search-cancel-button]:appearance-none"
             />
             {searchQuery && (
@@ -170,6 +173,7 @@ export default function TreatmentsPage() {
 
         <motion.div
           layout
+          onPointerDownCapture={settle}
           className="grid grid-cols-1 md:max-[1360px]:grid-cols-2 min-[1360px]:grid-cols-3 gap-8"
         >
           {filteredTreatments.map((t) => (

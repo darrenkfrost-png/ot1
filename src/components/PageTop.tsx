@@ -26,13 +26,17 @@ interface PageTopProps {
 }
 
 const PageTop: React.FC<PageTopProps> = ({ icon: Icon, eyebrow, title, lead, image, children }) => (
-  <header className="hero-sea sea-top relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] text-white px-6 py-9 sm:p-12 lg:px-16 lg:py-16">
+  <header className="hero-sea sea-top @container relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] text-white px-6 py-9 sm:p-12 lg:px-16 lg:py-16">
     <div aria-hidden="true" className="absolute inset-0 -z-10 pointer-events-none">
       {image && (
-        <div className="absolute inset-y-0 right-0 w-full md:w-3/5">
-          <img src={image} alt="" fetchPriority="high" decoding="async" className="w-full h-full object-cover opacity-20 md:opacity-60" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07333e] via-[#07333e]/60 to-transparent max-md:hidden" />
-        </div>
+        /* The picture itself fades to nothing, so there is no edge to see where it begins. */
+        <img
+          src={image}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-y-0 right-0 h-full w-full object-cover opacity-25 [mask-image:linear-gradient(180deg,#000,transparent_85%)] @min-[600px]:w-3/5 @min-[600px]:opacity-40 @min-[600px]:[mask-image:linear-gradient(90deg,transparent,#000_60%)] @min-[960px]:w-[54%] @min-[960px]:opacity-75"
+        />
       )}
       {!image && (
         <svg viewBox="0 0 620 360" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="var(--sea-light)" strokeLinecap="round" className="absolute inset-y-0 right-0 h-full w-full sm:w-3/4 lg:w-3/5 max-sm:opacity-50 [mask-image:linear-gradient(90deg,transparent,#000_45%)]">

@@ -212,6 +212,24 @@ check('contact page shows the phone as an alternative',
   await go('Home', () => link('/').click(), '/');
 }
 
+// 6c. Back brings back the chosen list, not the full one (the filter lives in the address).
+for (const [path, tab] of [['/treatments', 'Massage'], ['/practitioners', 'Sports']]) {
+  await enter(path);
+  const cards = () => page.locator(`#main-content a[href^="${path}/"] h3`).allInnerTexts();
+  const all = (await cards()).length;
+  await page.locator('#main-content button[aria-pressed]', { hasText: new RegExp(`^${tab}$`) }).click();
+  await page.waitForTimeout(700);
+  const chosen = await cards();
+  await page.locator(`#main-content a[href^="${path}/"]`).last().click();
+  await page.waitForFunction((p) => location.pathname.startsWith(p + '/') && !document.querySelector('#main-content button[aria-pressed]'), path, { timeout: 12000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector('#main-content button[aria-pressed]'), null, { timeout: 12000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  const again = await cards();
+  check(`Back to ${path} keeps "${tab}" chosen`, chosen.length > 0 && chosen.length < all && again.join() === chosen.join(), `${all} in all, ${chosen.length} chosen, ${again.length} after Back`);
+}
+
 // 7. A wrong address must not strand anyone.
 {
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });
