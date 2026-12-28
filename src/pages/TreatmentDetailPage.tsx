@@ -309,7 +309,7 @@ export default function TreatmentDetailPage() {
                   </ul>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     Not on the list, or not sure? Ring the clinic on{' '}
-                    <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-800">
+                    <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
                       {CLINIC.telephone}
                     </a>
                     .
@@ -318,7 +318,7 @@ export default function TreatmentDetailPage() {
               ) : (
                 <p className="text-slate-600 font-light leading-relaxed">
                   Not sure whether {t.title} suits you? Ring the clinic on{' '}
-                  <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-800">
+                  <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
                     {CLINIC.telephone}
                   </a>
                   {' '}and talk it through before you book.
@@ -420,7 +420,7 @@ export default function TreatmentDetailPage() {
             {providers.length === 0 ? (
               <p className="p-6 bg-white rounded-[2rem] border border-slate-100 text-slate-700 leading-relaxed">
                 Ring the clinic on{' '}
-                <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-700 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-800">
+                <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
                   {CLINIC.telephone}
                 </a>{' '}
                 to ask who offers this treatment.
