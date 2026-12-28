@@ -49,6 +49,7 @@ const waitFor = async (url, ms = 20000) => {
 
 let ok = run('typecheck', 'npx', ['tsc', '--noEmit'])
   && run('build', 'npm', ['run', 'build'])
+  && run('search safety', 'node', ['scripts/audit-search.mjs'])
   && run('honesty audit', 'node', ['scripts/audit-honesty.mjs'])
   && run('performance budget', 'node', ['scripts/audit-perf.mjs']);
 // The design-drift ratchet (scripts/audit-drift.mjs) is NOT wired here yet: its

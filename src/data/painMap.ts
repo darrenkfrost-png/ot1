@@ -49,8 +49,6 @@ const POINTS: Record<BodyPlace, { label: string; from: [string, string[]][] }> =
     label: 'Upper back',
     from: [
       ['osteopathy', ['Muscle spasm', 'Trapped nerves', 'General aches & pains']],
-      ['hot-stone-massage', ['Reduces muscle spasms', 'Improves flexibility']],
-      ['swedish-massage', ['Eases stress and pain']],
     ],
   },
   arms: {
@@ -58,7 +56,6 @@ const POINTS: Record<BodyPlace, { label: string; from: [string, string[]][] }> =
     from: [
       ['osteopathy', ['Shoulder, arm, elbow & wrist pain', 'Trapped nerves', 'Sports injuries']],
       ['acupuncture', ['Joint pain']],
-      ['sports-massage', ['Reduces muscle fatigue', 'Prevents tendon injuries']],
     ],
   },
   tummy: {

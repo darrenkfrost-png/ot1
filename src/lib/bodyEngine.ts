@@ -96,9 +96,9 @@ const PLACES: Record<BodyPlace, Place> = {
   chest: { at: [0, 2.5, -1.4], side: 1, areas: [Area.Chest], view: { at: [0, 2.3, 0], tall: 13.5, yaw: -2.25 } },
   tummy: { at: [0, -4.4, 2.2], side: -1, areas: [], near: 0, view: { at: [0, -3.2, 0.4], tall: 15, yaw: -0.5 } },
   back: { at: [0, -4.3, -0.6], side: 1, areas: [Area.Back, Area.Sacrum], view: { at: [0, -5.2, 0], tall: 12, yaw: -1.95 } },
-  hips: { at: [3.6, -9.0, -0.2], side: -1, areas: [Area.Pelvis], view: { at: [0, -8.4, 0], tall: 13, yaw: -0.42 } },
+  hips: { at: [2.5, -8.6, 0.2], side: -1, areas: [Area.Pelvis], view: { at: [0, -8.4, 0], tall: 13, yaw: -0.42 } },
   knees: { at: [2.3, -20.9, 0.9], side: 1, areas: [Area.Knee], near: 3.4, view: { at: [0, -20.4, 0], tall: 15, yaw: -0.5 } },
-  feet: { at: [2.5, -32.3, 0.6], side: -1, areas: [Area.Foot], view: { at: [0, -30.9, 1], tall: 13, yaw: -0.7, pitch: 0.42 } },
+  feet: { at: [2.5, -32.3, 0.6], side: -1, areas: [Area.Foot], view: { at: [0, -30.7, 1], tall: 16.5, yaw: -0.7, pitch: 0.42 } },
 };
 
 /** Forward (+) and backward (-) place of the spine at a height: measured from the bones. */
@@ -527,7 +527,8 @@ export async function startBody(canvas: HTMLCanvasElement, options: Options): Pr
     const real = last ? Math.min(0.5, (now - last) / 1000) : 0.016;
     const dt = Math.min(0.06, real);
     // a struggling device gets a softer picture, not a stuttering one
-    if (last && now - last > 30) slow++; else if (slow > 0) slow -= 0.5;
+    // (45ms: a phone saving its battery holds itself to 30 frames a second, 33ms apart, and is not struggling)
+    if (last && now - last > 45) slow++; else if (slow > 0) slow -= 0.5;
     if (slow > 24 && sharp > 0.55) { sharp *= 0.78; slow = 0; }
     last = now;
     clock += dt;

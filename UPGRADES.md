@@ -43,6 +43,10 @@ travels in close, the bones warm, and the treatments the clinic lists for it app
 - **Patient Guides:** the figure shows the part each group of guides is about.
 - **Recovery Tools:** the head turns and bends with the neck sliders.
 **The site no longer flashes up before the opening film.**
+**Emergencies come first in the search.** Words like "face drooping", "can't pee" or "chest
+pain" lead with the clinic's own A&E and 999 answer, with no treatment beside it. 76 such
+phrases are now checked before every release.
+**Larger text fits.** With text at 150% the front page and the figure's names stay on the screen.
 **Search answers in a patient's own words** ("bad back", "numbness", "parking").
 **Back keeps the tab you chose** on Treatments and Our Team.
 **Recovery Tools:** the visit sheet on screen and on paper now match, the recovery-stage

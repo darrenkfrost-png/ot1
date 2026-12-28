@@ -211,7 +211,7 @@ export default function TreatmentDetailPage() {
           {helps.length > 0 && (
             <BodyPicker
               title="Where on the body"
-              intro={helps.length > 1 ? `The places ${t.title} is listed for. Press one to look closer.` : `The place ${t.title} is listed for.`}
+              intro={helps.length > 1 ? 'Press a place to see the words on this page that fit it.' : 'The words on this page that fit here.'}
               options={placeOptions(helps.map((h) => h.place))}
               value={place}
               onChange={(next) => setChosen({ on: t.id, place: next })}
@@ -219,7 +219,7 @@ export default function TreatmentDetailPage() {
               className="rounded-[2rem] sm:rounded-[3rem] scroll-mt-24"
             >
               <p role="status" className="min-h-14 text-lg leading-snug text-white">
-                {here ? <><span className="block text-base font-semibold text-[#ffd9cb]">{here.label}</span>{here.words.join(' · ')}</> : 'Press a place to see what the clinic lists for it.'}
+                {here ? <><span className="block text-base font-semibold text-[#ffd9cb]">{here.label}</span>{here.words.join(' · ')}</> : 'Not sure which place fits? Ring the clinic and ask.'}
               </p>
             </BodyPicker>
           )}

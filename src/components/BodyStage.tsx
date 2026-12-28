@@ -50,9 +50,12 @@ const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, st
     box.appendChild(canvas);
     const now = (s: 'live' | 'picture') => { if (!gone) { setState(s); latest.current.onState?.(s); } };
     const usePicture = () => now('picture');
+    // A download that stalls must not leave a hole: the picture stands in until the figure arrives.
+    let waiting = 0;
     canvas.addEventListener('body-lost', usePicture);
 
     const begin = async () => {
+      waiting = window.setTimeout(usePicture, 6000);
       try {
         const { startBody } = await import('../lib/bodyEngine');
         if (gone) return;
@@ -67,8 +70,10 @@ const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, st
         engine.current = handle;
         handle.show(latest.current.lit, latest.current.look);
         handle.setHead(latest.current.headTurn, latest.current.headNod);
+        window.clearTimeout(waiting);
         now('live');
       } catch {
+        window.clearTimeout(waiting);
         usePicture();
       }
     };
@@ -82,6 +87,7 @@ const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, st
 
     return () => {
       gone = true;
+      window.clearTimeout(waiting);
       near.disconnect();
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);

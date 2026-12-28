@@ -10,6 +10,7 @@ import {
   NEVER_GUESS, askFrom, faqId, matchLines, matchPeople, matchTreatments, personLines, respell, treatmentLines, wordsIn,
   type Ask, type Line,
 } from '../utils/careSearch';
+import { isEmergency } from '../utils/urgentWords';
 
 /*
  * EVERYTHING THE HEADER SEARCH CAN ANSWER WITH, in one place and fetched only
@@ -43,8 +44,9 @@ export interface SearchAnswer {
 const URGENT_FAQ = FAQS.find((f) => /urgent medical help/i.test(f.q));
 const URGENT = ('bladder bowel bowels numb numbness saddle fever weakness weak sudden suddenly severe emergency urgent urgently 999 ae ' +
   '111 ambulance hospital chest stroke heart breathless collapse collapsed unconscious paralysed paralysis bleeding overdose suicide suicidal ' +
-  'accident crash fracture fractured broken incontinence incontinent').split(' ');
+  'accident crash fracture fractured incontinence incontinent urine urinate seizure convulsion thrombosis clot slurred meningitis sepsis concussion dislocated').split(' ');
 const isUrgent = (query: string) => {
+  if (isEmergency(query)) return true;
   const typed = wordsIn(query);
   return /\b(weight loss|los(t|ing) weight|cant breathe|not breathing)\b/.test(typed.join(' '))
     || typed.some((w, i) => URGENT.includes(w) || (i === typed.length - 1 && w.length >= 4 && URGENT.some((u) => u.length > 5 && u.startsWith(w))));
@@ -175,12 +177,32 @@ function look(query: string): SearchRow[] {
   return found.sort((a, b) => b.score - a.score).map((x) => x.row);
 }
 
+/**
+ * The warnings inside a treatment's long text ("if you are taking
+ * anticoagulants, talk to your GP"). Shown as the whole sentence and named a
+ * safety note, so it can never read as something the clinic treats.
+ */
+const WARNING = /\b(your (GP|midwife|doctor)|if you (have|think|are taking)|do not|avoid)\b/i;
+const safetyNotes = (query: string): SearchRow[] => {
+  const ask = askFrom(query);
+  if (!ask.must.length) return [];
+  return TREATMENTS.flatMap((t): SearchRow[] => {
+    const note = t.content.split(/(?<=[.!?])\s+/).find((line) => WARNING.test(line) && matchLines([{ text: line, where: 'page' }], ask));
+    return note ? [{ kind: 'answer', label: `Safety note on the ${t.title} page`, hint: 'Please read', note, href: `/treatments/${t.id}` }] : [];
+  });
+};
+
+/** Words that are asking for a kind of treatment, rather than naming a part of the body or a symptom. */
+const ASKS_FOR_TREATMENT = /^(massage|osteopath|acupunct|hypno|footcare|reflexolog|thai|swedish|aromatherap)/;
+
 export function searchSite(typed: string): SearchAnswer {
   const query = plain(typed);
   let rows = look(query);
   let say: string | undefined;
   let urgent = isUrgent(query);
+  let respelt = '';
 
+  if (!rows.length && !urgent) rows = safetyNotes(query);
   if (!rows.length && !urgent) {
     const ask = askFrom(query);
     const put = respell(ask, known());
@@ -188,6 +210,7 @@ export function searchSite(typed: string): SearchAnswer {
       const again = [...put.must, ...put.soft].join(' ');
       rows = look(again);
       urgent = isUrgent(again);
+      respelt = again;
       if (rows.length || urgent) say = `Showing results for “${[...put.must, ...put.soft].join(' ')}”.`;
     }
     // Still nothing: leave out a word no page has, and say which.
@@ -197,13 +220,16 @@ export function searchSite(typed: string): SearchAnswer {
       const missing = ask.must.filter((w) => !has(w));
       if (kept.length && missing.length) {
         rows = look([...kept, ...ask.soft].join(' '));
-        if (rows.length) say = `No page here mentions “${missing.join(' ')}”. These mention “${kept.join(' ')}”.`;
+        // The word left out may be the one that matters, so "face" alone must not offer a face massage.
+        if (!kept.some((w) => ASKS_FOR_TREATMENT.test(w))) rows = rows.filter((r) => r.kind !== 'treatment' && r.kind !== 'person');
+        if (rows.length) say = `The search did not find “${missing.join(' ')}”. These mention “${kept.join(' ')}”.`;
       }
     }
   }
   if (urgent && URGENT_FAQ) {
     const first = questionRow(URGENT_FAQ, 'urgent');
-    rows = [first, ...rows.filter((r) => r.href !== first.href)];
+    const alone = isEmergency(typed) || isEmergency(query) || (!!say && !!respelt && isEmergency(respelt));
+    rows = [first, ...rows.filter((r) => r.href !== first.href && !(alone && (r.kind === 'treatment' || r.kind === 'person')))];
   }
   return { rows: rows.slice(0, 9), say };
 }

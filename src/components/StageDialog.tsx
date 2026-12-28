@@ -18,7 +18,7 @@ interface StageDialogProps {
 }
 
 const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
-  <div className="flex items-baseline justify-between gap-4">
+  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
     <span>{label}</span>
     <span className="shrink-0 font-bold tabular-nums text-slate-900">{children}</span>
   </div>

@@ -8,7 +8,8 @@ import { useMemo, useState, useCallback, useEffect, useRef, type RefObject } fro
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, Download, Home, Play, Sparkles, Maximize2, RotateCw } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useAddressFilters } from '../hooks/useAddressFilters';
 import { useToast } from '../components/ToastSystem';
 import { useAnalytics } from '../context/AnalyticsContext';
 import { CLINIC } from '../data/clinic';
@@ -211,13 +212,10 @@ export default function GalleryPage() {
    * words above, read off the guides themselves), a guide can sit under two of
    * them, and a button is only offered when a guide stands behind it.
    */
-  const [params] = useSearchParams();
+  // The choice lives in the address, so Back, a refresh and the search box all agree about it.
+  const { params, change } = useAddressFilters();
   const asked = params.get('part');
-  const [place, setPlace] = useState(ALL);
-  // The search box can send someone straight to one part of the body.
-  useEffect(() => {
-    if (asked && GUIDE_PLACES.some((g) => g.label === asked)) setPlace(asked);
-  }, [asked]);
+  const place = GUIDE_PLACES.some((g) => g.label === asked) ? asked! : ALL;
   const filteredImages = useMemo(() => {
     const words = GUIDE_PLACES.find((g) => g.label === place)?.words;
     return words ? GALLERY_IMAGES.filter((src) => words.test(GUIDE_TOPICS[src] ?? '')) : GALLERY_IMAGES;
@@ -317,7 +315,7 @@ export default function GalleryPage() {
           intro="Press one to see only those guides."
           options={GUIDE_CHOICES}
           value={place}
-          onChange={(next) => { setPlace(next ?? ALL); trackClick(`Guides: ${next ?? ALL}`); }}
+          onChange={(next) => { change({ part: next && next !== ALL ? next : null }); trackClick(`Guides: ${next ?? ALL}`); }}
           className="rounded-[2rem] sm:rounded-[3rem]"
         >
           <p role="status" className="text-lg text-white">

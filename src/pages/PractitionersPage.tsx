@@ -1,3 +1,4 @@
+import { matchPeople } from '../utils/careSearch';
 import PageTop, { TopFact } from '../components/PageTop';
 import { PRACTITIONERS } from '../data';
 import { CLINIC } from '../data/clinic';
@@ -112,15 +113,7 @@ export default function PractitionersPage() {
 
   const filteredPractitioners = useMemo(() => {
     const stem = SPECIALTY_STEMS.find(s => s.label === activeSpecialty)?.stem;
-    return PRACTITIONERS.filter(p => {
-      const matchesSearch = !query ||
-        p.name.toLowerCase().includes(query) ||
-        p.role.toLowerCase().includes(query) ||
-        [...(p.specialisations ?? []), ...(p.services ?? [])].some(s => s.toLowerCase().includes(query));
-
-      if (activeSpecialty === 'All' || !stem) return matchesSearch;
-      return matchesSearch && describes(p, stem);
-    });
+    return matchPeople(query, PRACTITIONERS).map((m) => m.item).filter((p) => activeSpecialty === 'All' || !stem || describes(p, stem));
   }, [query, activeSpecialty]);
 
   // Said aloud (politely) after a tab or the search changes the list. It

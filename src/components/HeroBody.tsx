@@ -77,7 +77,7 @@ const HeroBody: React.FC<HeroBodyProps> = ({ place, onPlace, still, answerId, cl
     const y = e.clientY - r.top;
     let best = -1;
     let near = Math.max(46, r.width * 0.12);
-    BODY_PLACES.forEach((_, i) => { const d = Math.hypot(xy[i * 2] - x, xy[i * 2 + 1] - y); if (d < near) { near = d; best = i; } });
+    BODY_PLACES.forEach((_, i) => { const d = Math.hypot(xy[i * 2] - x, Math.min(xy[i * 2 + 1], r.height - 40) - y); if (d < near) { near = d; best = i; } });
     if (best >= 0) onPlace(BODY_PLACES[best]);
   };
 

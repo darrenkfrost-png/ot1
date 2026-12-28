@@ -7,7 +7,7 @@ import { PAIN_MAP, type BodyPlace } from '../data/painMap';
 import type { BodyView } from '../lib/bodyEngine';
 
 const WHOLE: BodyView = { at: [0, -1.2, 0], tall: 33, yaw: -0.62 };
-const HEAD_TO_FOOT: BodyView = { at: [0, -9.8, 0], tall: 51, yaw: -0.62 };
+const HEAD_TO_FOOT: BodyView = { at: [0, -11.2, 0], tall: 57, yaw: -0.62 };
 
 export interface BodyOption<T extends string = string> {
   id: T;
@@ -47,16 +47,16 @@ const BodyPicker = <T extends string,>({ title, intro, options, value, onChange,
   const legs = lightAll && (all.includes('feet') || all.includes('knees'));
   return (
     <section ref={ref} aria-labelledby={heading} className={cn('sea-quiet @container relative overflow-hidden text-white', className)}>
-      <div className="grid @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="grid grid-cols-1 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="relative h-72 @lg:h-96 @3xl:h-auto @3xl:min-h-[30rem]">
-          <div className="body-stage absolute inset-0">
+          <div className="body-stage absolute inset-0 [--stage-top:2rem]">
             <BodyStage lit={chosen ? chosen.lit : lightAll ? all : undefined} look={chosen?.look ?? null} home={legs ? HEAD_TO_FOOT : WHOLE} still={still} />
           </div>
           <p className="absolute inset-x-0 bottom-1.5 text-center text-xs text-teal-50">
             Real bones: <a href={BODY_CREDIT.source} target="_blank" rel="noopener noreferrer" title={BODY_CREDIT.text} className="underline underline-offset-2 hover:text-white">BodyParts3D, CC BY 4.0</a>
           </p>
         </div>
-        <div className="flex flex-col justify-center px-5 pb-6 pt-4 @lg:px-8 @3xl:py-10 @3xl:pl-4 @3xl:pr-10">
+        <div className="min-w-0 flex flex-col justify-center px-5 pb-6 pt-4 @lg:px-8 @3xl:py-10 @3xl:pl-4 @3xl:pr-10">
           <h2 id={heading} className="font-display font-medium text-3xl @lg:text-4xl tracking-tight">{title}</h2>
           <p className="mt-2 text-base @lg:text-lg text-slate-100 leading-relaxed">{intro}</p>
           {options.length > 1 && <div role="group" aria-labelledby={heading} className="mt-5 flex flex-wrap gap-2">

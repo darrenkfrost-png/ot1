@@ -64,15 +64,15 @@ const HomeHero: React.FC<{ still: boolean }> = ({ still }) => {
   }, [region, choose]);
 
   return (
-    <section className="hero-sea @container relative overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] text-white xl:h-[calc(100svh-var(--layout-header-height)-4rem)] xl:min-h-[600px] xl:max-h-[900px]">
-      <div className="relative z-10 h-full grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)]">
+    <section className="hero-sea @container relative overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] text-white xl:flex xl:flex-col xl:min-h-[clamp(600px,calc(100svh-var(--layout-header-height)-4rem),900px)]">
+      <div className="relative z-10 xl:flex-1 grid grid-cols-1 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:grid-rows-[1fr]">
         <div className="xl:col-start-1 xl:row-start-1 self-center px-6 pt-10 sm:px-12 sm:pt-14 xl:py-10 xl:pl-16 xl:pr-0">
           {/* The clinic's line. Steps aside (but stays in the page) while an answer is open on a wide screen. */}
           <div
             className={`max-w-2xl transition-opacity duration-300 ${answer ? 'xl:opacity-0 xl:invisible' : ''}`}
           >
             <p className="text-base font-semibold text-teal-200">Herne Bay, since {CLINIC.establishedYear}</p>
-            <h1 className="mt-4 font-display font-medium tracking-tight leading-[0.98] text-[clamp(2.6rem,11cqw,5rem)] xl:text-[clamp(2.75rem,6.3cqw,5.5rem)]">
+            <h1 className="mt-4 font-display font-medium tracking-tight leading-[0.98] text-[clamp(1.75rem,12cqw,5rem)] xl:text-[clamp(2.75rem,6.3cqw,5.5rem)]">
               Precise. Clinical. <br />
               <span className="text-teal-300">Transformative.</span>
             </h1>
@@ -92,7 +92,7 @@ const HomeHero: React.FC<{ still: boolean }> = ({ still }) => {
         </div>
 
         {/* On a phone, choosing a place draws the picture in close, so the bones and the answer share the screen. */}
-        <div data-stage="" className={`relative ${region ? 'h-[19rem] sm:h-[26rem]' : 'h-[38rem] sm:h-[44rem]'} xl:h-full xl:col-start-2 xl:row-start-1 scroll-mt-24`}>
+        <div data-stage="" className={`relative ${region ? 'h-[19rem] sm:h-[26rem]' : 'h-[38rem] sm:h-[44rem]'} xl:h-auto xl:col-start-2 xl:row-start-1 scroll-mt-24`}>
           <p className={`absolute z-10 top-4 xl:top-6 inset-x-0 transition-opacity duration-300 ${region ? 'opacity-0' : ''} text-center font-display font-medium text-2xl sm:text-3xl tracking-tight text-white pointer-events-none`}>
             Where does it hurt?
           </p>

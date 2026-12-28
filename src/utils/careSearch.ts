@@ -29,7 +29,7 @@ const FILLER = new Set(
 const SOFT = new Set(
   ('bad sore pain pains painful ache aches aching achy hurt hurts hurting problem problems trouble issue issues stiff tight tense severe constant chronic ' +
     'awful terrible left right side upper lower treatment treatments treat treated treats therapy cure fix relief best good clinic loss lose losing lost ' +
-    'old new long term').split(' ')
+    'old new long term broken').split(' ')
 );
 
 /** Of those, the ones that say something hurts: then what the clinic lists as treating comes before a matching name. */
@@ -68,6 +68,8 @@ same('privacy private', 'privat');
 same('verruca verrucas verucca veruca verucas', 'verruca');
 same('bupa axa aviva vitality insurer insurers insured', 'insur');
 same('nhs', 'referral');
+same('swollen swelling', 'swell', 'swollen');
+same('thinner thinners warfarin', 'thinning', 'anticoag');
 
 /** Words that must never be "corrected" into another: a guess here would mislead. */
 export const NEVER_GUESS = new Set(

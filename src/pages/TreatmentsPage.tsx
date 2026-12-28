@@ -1,3 +1,4 @@
+import { matchTreatments } from '../utils/careSearch';
 import PageTop, { TopFact } from '../components/PageTop';
 import { useMemo, useRef } from 'react';
 import { TREATMENTS, PRACTITIONERS, type Treatment } from '../data';
@@ -90,14 +91,8 @@ export default function TreatmentsPage() {
     // The search reads each treatment's own lists from the clinic too, as the
     // header search does: "sciatica" used to find nothing here while the
     // header found Osteopathy.
-    const q = searchQuery.trim().toLowerCase();
-    return TREATMENTS.filter(t => {
-      const matchesSearch = !q
-        || t.title.toLowerCase().includes(q)
-        || t.desc.toLowerCase().includes(q)
-        || [...(t.conditions ?? []), ...(t.whoFor ?? [])].some((c) => c.toLowerCase().includes(q));
-      return matchesSearch && inCategory(t, activeCategory);
-    });
+    // The same patient's-own-words matching as the header search, best match first.
+    return matchTreatments(searchQuery, TREATMENTS).map((m) => m.item).filter((t) => inCategory(t, activeCategory));
   }, [searchQuery, activeCategory]);
 
   // Nothing is hidden: the treatments the clinic names for that place come first, the rest follow as before.
@@ -106,7 +101,7 @@ export default function TreatmentsPage() {
     const first = hurts.options.map((o) => o.treatment).filter((t) => filteredTreatments.includes(t));
     return [...first, ...filteredTreatments.filter((t) => !first.includes(t))];
   }, [filteredTreatments, hurts]);
-  const namesFirst = hurts?.options.map((o) => o.treatment.title) ?? [];
+  const namesFirst = hurts?.options.filter((o) => filteredTreatments.includes(o.treatment)).map((o) => o.treatment.title) ?? [];
 
   // One place to recover a no-match search: clears both the search box and the
   // active category chip, as the Practitioners page does.
@@ -157,25 +152,33 @@ export default function TreatmentsPage() {
         <BodyPicker
           ref={bodyPanel}
           title="Where does it hurt?"
-          intro="Press a place to bring the treatments the clinic lists for it to the front."
+          intro="Press a place, and the treatments that fit it come to the front."
           options={HURTS}
           value={hurts?.id ?? null}
           onChange={choosePlace}
           className="rounded-[1.6rem] sm:rounded-[2.35rem] scroll-mt-24"
         >
           <p role="status" className="text-base sm:text-lg text-white">
-            {hurts && (
+            {hurts && namesFirst.length === 0 && (
+              <><span className="font-semibold text-[#ffd9cb]">{hurts.label}:</span> your tab or search below is hiding the treatments that fit.</>
+            )}
+            {hurts && namesFirst.length > 0 && (
               <><span className="font-semibold text-[#ffd9cb]">{hurts.label}:</span> {namesFirst.length > 1 ? `${namesFirst.slice(0, -1).join(', ')} and ${namesFirst[namesFirst.length - 1]} now come first.` : `${namesFirst[0]} now comes first.`}</>
             )}
             {!hurts && 'All the treatments are listed below.'}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-6">
-            {hurts && (
+            {hurts && namesFirst.length === 0 && (
+              <button type="button" onClick={() => change({ show: null, q: null })} className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-teal-200 hover:text-white underline underline-offset-4 decoration-teal-300/60">
+                Show them all
+              </button>
+            )}
+            {hurts && namesFirst.length > 0 && (
               <button type="button" onClick={() => glideTo(listTop.current)} className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-teal-200 hover:text-white underline underline-offset-4 decoration-teal-300/60">
                 See them <ArrowDown size={17} aria-hidden="true" />
               </button>
             )}
-            <a href={`tel:${CLINIC.telephoneLink}`} className="inline-flex items-center gap-2 min-h-11 whitespace-nowrap text-base font-semibold text-teal-200 hover:text-white underline underline-offset-4 decoration-teal-300/60">
+            <a href={`tel:${CLINIC.telephoneLink}`} className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-teal-200 hover:text-white underline underline-offset-4 decoration-teal-300/60">
               <Phone size={16} aria-hidden="true" /> Not sure? Ring {CLINIC.telephone}
             </a>
           </div>

@@ -560,7 +560,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             group and the Book button never shrink or wrap. Measured with
             every control inside the screen at 320, 375, 414, 640, 768, 900,
             1024, 1100, 1180, 1280, 1440 and 1920px. */}
-        <div className="flex items-center flex-1 gap-1 sm:gap-3 xl:gap-6 max-w-2xl relative">
+        <div className="flex items-center flex-1 min-w-0 gap-1 sm:gap-3 xl:gap-6 max-w-2xl relative">
           {isMobile && (
             <>
               <button
@@ -583,7 +583,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               >
                 <Logo size={32} still />
               </Link>
-              <div className="sm:hidden flex-1 min-w-0">
+              <div className="sm:hidden flex-1 min-w-0 overflow-hidden">
                 <BrandLockup layout="horizontal" size={36} tone="panel" still />
               </div>
             </>
@@ -765,7 +765,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
                         'Looking…'
                       ) : (
                         <>
-                          {searchFailed ? 'The search did not open. ' : `Nothing here mentions “${asked}”. `}
+                          {searchFailed ? 'The search did not open. ' : `The search did not find “${asked}”. `}
                           Ring{' '}
                           <a href={`tel:${CLINIC.telephoneLink}`} className="inline-flex min-h-11 items-center whitespace-nowrap font-bold text-teal-800 underline underline-offset-4">
                             {CLINIC.telephone}

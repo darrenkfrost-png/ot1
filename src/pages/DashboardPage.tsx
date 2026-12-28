@@ -4,7 +4,7 @@ import type { BodyPlace } from '../data/painMap';
 import { BODY_CREDIT } from '../constants';
 import type { BodyView } from '../lib/bodyEngine';
 import PageTop from '../components/PageTop';
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Activity, 
@@ -120,6 +120,7 @@ export default function DashboardPage() {
      where the slider happens to start, never shown or printed as their reading. */
   const UNTOUCHED = { down: false, turn: false, pain: false };
   const [touched, setTouched] = useState(UNTOUCHED);
+  const [figureMoves, setFigureMoves] = useState(false); // not on a device that shows its still picture
   const touch = (which: 'down' | 'turn' | 'pain') => setTouched((t) => (t[which] ? t : { ...t, [which]: true }));
   const allTouched = touched.down && touched.turn && touched.pain;
   const mine = {
@@ -127,11 +128,32 @@ export default function DashboardPage() {
     turn: touched.turn ? romNeckRotation : null,
     pain: touched.pain ? painLevel : null,
   };
+  /*
+   * A finger that lands on a slider while scrolling moves it before the browser
+   * takes the gesture for scrolling. That was never a reading, so it is undone.
+   */
+  const before = useRef<{ value: number; set: boolean } | null>(null);
+  const slides = (which: 'down' | 'turn' | 'pain', value: number, set: (value: number) => void) => ({
+    value,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => { set(Number(e.target.value)); touch(which); },
+    onPointerDown: () => { before.current = { value, set: touched[which] }; },
+    onPointerUp: () => { before.current = null; touch(which); },
+    onPointerCancel: () => {
+      const was = before.current;
+      before.current = null;
+      if (!was) return;
+      set(was.value);
+      setTouched((t) => ({ ...t, [which]: was.set }));
+    },
+  });
   const clearReadings = () => {
     setRomNeckFlexion(65);
     setRomNeckRotation(55);
     setPainLevel(4);
     setTouched(UNTOUCHED);
+    setSaid('Your readings are cleared.');
+    // The button that was pressed has just gone, so the keyboard goes back to the first slider.
+    document.getElementById('neck-looking-down')?.focus();
   };
 
   // UPGRADE 1: Interactive Milestone States
@@ -250,8 +272,11 @@ export default function DashboardPage() {
     if (bioScoreLimit < 55) {
       return { status: "Some stiffness", desc: "Your neck is not moving as far as it could. Keep to the movements your practitioner gave you, and mention these numbers at your next appointment.", color: "text-amber-700", border: "border-amber-500/20", bg: "bg-amber-500/5" };
     }
+    if (painLevel > 3) {
+      return { status: "Moving well, but sore", desc: "These numbers say your neck moves well and still hurts. Keep to the movements your practitioner gave you, and mention both at your next appointment.", color: "text-amber-700", border: "border-amber-500/20", bg: "bg-amber-500/5" };
+    }
     return { status: "Moving comfortably", desc: "Your neck is moving well and pain is low. Keep up the exercises you were given, and ask before adding anything new.", color: "text-teal-800", border: "border-teal-500/20", bg: "bg-teal-500/5" };
-  }, [highPain, allTouched, bioScoreLimit]);
+  }, [highPain, allTouched, bioScoreLimit, painLevel]);
 
   /*
    * The visitor's own three slider positions, drawn as dials beside the
@@ -644,13 +669,13 @@ export default function DashboardPage() {
             {/* The clinic's figure copies the two sliders. Until a slider is touched it looks straight ahead. */}
             <div className="sea-quiet relative overflow-hidden rounded-[1.5rem] h-64 sm:h-80 text-white">
               <div className="body-stage absolute inset-0">
-                <BodyStage home={NECK_VIEW} still={calm} ribbon={false} lit={touched.pain && painLevel > 0 ? NECK : undefined} headTurn={touched.turn ? romNeckRotation : 0} headNod={touched.down ? romNeckFlexion * NOD : 0} />
+                <BodyStage home={NECK_VIEW} still={calm} ribbon={false} lit={touched.pain && painLevel > 0 ? NECK : undefined} headTurn={touched.turn ? romNeckRotation : 0} headNod={touched.down ? romNeckFlexion * NOD : 0} onState={(s) => setFigureMoves(s === 'live')} />
               </div>
-              <p className="absolute left-4 top-3 text-sm font-semibold">{touched.down || touched.turn ? 'Moving as you set it' : 'Move a slider and watch'}</p>
-              <p className="absolute right-4 bottom-2 text-xs text-teal-50">
-                Real bones: <a href={BODY_CREDIT.source} target="_blank" rel="noopener noreferrer" title={BODY_CREDIT.text} className="underline underline-offset-2 hover:text-white">BodyParts3D, CC BY 4.0</a>
-              </p>
+              {figureMoves && <p className="absolute left-4 top-3 text-sm font-semibold">{touched.down || touched.turn ? 'Moving as you set it' : 'Move a slider and watch'}</p>}
             </div>
+            <p className="!mt-2 text-right text-xs text-slate-700">
+              Real bones: <a href={BODY_CREDIT.source} target="_blank" rel="noopener noreferrer" title={BODY_CREDIT.text} className="underline underline-offset-2 hover:text-teal-800">BodyParts3D, CC BY 4.0</a>
+            </p>
 
             {/* Slider Interfaces */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -665,9 +690,7 @@ export default function DashboardPage() {
                   aria-valuetext={touched.down ? `${romNeckFlexion} degrees of 80` : 'not set yet'}
                   min="20"
                   max="80"
-                  value={romNeckFlexion}
-                  onChange={(e) => { setRomNeckFlexion(Number(e.target.value)); touch('down'); }}
-                  onPointerUp={() => touch('down')}
+                  {...slides('down', romNeckFlexion, setRomNeckFlexion)}
                   className={cn("w-full h-2 bg-slate-100 rounded-lg cursor-pointer", touched.down ? "accent-teal-700" : "accent-slate-500")}
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
@@ -687,9 +710,7 @@ export default function DashboardPage() {
                   aria-valuetext={touched.turn ? `${romNeckRotation} degrees of 90` : 'not set yet'}
                   min="30"
                   max="90"
-                  value={romNeckRotation}
-                  onChange={(e) => { setRomNeckRotation(Number(e.target.value)); touch('turn'); }}
-                  onPointerUp={() => touch('turn')}
+                  {...slides('turn', romNeckRotation, setRomNeckRotation)}
                   className={cn("w-full h-2 bg-slate-100 rounded-lg cursor-pointer", touched.turn ? "accent-teal-700" : "accent-slate-500")}
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
@@ -709,9 +730,7 @@ export default function DashboardPage() {
                   aria-valuetext={touched.pain ? `${painLevel} out of 10` : 'not set yet'}
                   min="0"
                   max="10"
-                  value={painLevel}
-                  onChange={(e) => { setPainLevel(Number(e.target.value)); touch('pain'); }}
-                  onPointerUp={() => touch('pain')}
+                  {...slides('pain', painLevel, setPainLevel)}
                   className={cn("w-full h-2 bg-slate-100 rounded-lg cursor-pointer", touched.pain ? "accent-red-500" : "accent-slate-500")}
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">

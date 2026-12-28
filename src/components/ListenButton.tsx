@@ -151,7 +151,7 @@ export default function ListenButton() {
       style={{ left: pos.x, top: pos.y, transform: 'translate(-100%, -50%)' }}
     >
       {hint && !speaking && (
-        <span className="order-first px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[0.8125rem] font-medium shadow-lg whitespace-nowrap">
+        <span style={{ maxWidth: Math.max(120, pos.x - 64) }} className="order-first w-max px-3 py-1.5 rounded-xl bg-slate-900 text-white text-[0.8125rem] font-medium shadow-lg">
           Tap to hear this read aloud — free, no sign-up
         </span>
       )}

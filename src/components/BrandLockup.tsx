@@ -114,7 +114,10 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({
           font-display (Outfit) bold, the practice trademark. */}
       <span
         className={cn(
-          'font-display font-bold tracking-tight text-[0.9375rem] whitespace-nowrap group-hover/brand:underline decoration-2 underline-offset-2',
+          'font-display font-bold tracking-tight whitespace-nowrap',
+          // Beside the emblem there is a fixed width to fill, so the name stops growing where it would be cut.
+          stacked ? 'text-[0.9375rem]' : 'text-[min(0.9375rem,15px,4vw)]',
+          'group-hover/brand:underline decoration-2 underline-offset-2',
           PRIMARY_TONE[tone]
         )}
       >
@@ -123,7 +126,8 @@ export const BrandLockup: React.FC<BrandLockupProps> = ({
       {/* Calmed from 10px/900/0.35em caps to 12px/600/0.12em. Allowed to wrap. */}
       <span
         className={cn(
-          'text-xs font-semibold tracking-[0.12em]',
+          'font-semibold tracking-[0.12em]',
+          stacked ? 'text-xs' : 'text-[min(0.75rem,12px,3.2vw)] whitespace-nowrap',
           SECOND_TONE[tone]
         )}
       >

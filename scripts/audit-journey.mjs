@@ -298,7 +298,7 @@ const lookFor = async (words) => {
   const opener = page.locator('header button[aria-label^="Search"]');
   if (MOBILE && (await opener.count())) await opener.click();
   await searchBox.fill(words);
-  await page.waitForFunction(() => document.querySelector('[data-result]') || /Nothing here mentions/.test(document.querySelector('header')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector('[data-result]') || /The search did not find/.test(document.querySelector('header')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(150);
   return page.locator('[data-result]').evaluateAll((els) => els.map((e) => ({ to: e.getAttribute('href') ?? '', says: e.innerText.replace(/\s+/g, ' ') })));
 };
@@ -317,6 +317,11 @@ const lookFor = async (words) => {
     const hit = rows.some((r) => r.to.startsWith(to) && says.test(r.says));
     check(`search "${words}" finds an answer`, hit, hit ? `${rows.length} results` : rows.map((r) => r.says.slice(0, 40)).join(' | ') || 'nothing');
   }
+  for (const words of ['face drooping', "can't feel my legs"]) {
+    const rows = await lookFor(words);
+    const offers = rows.filter((r) => /^\/(treatments|practitioners)\//.test(r.to));
+    check(`search "${words}" gives urgent help and offers no treatment`, /999/.test(rows[0]?.says ?? '') && !offers.length, rows.map((r) => r.says.slice(0, 40)).join(' | ') || 'nothing');
+  }
   for (const words of ['bladder', 'numbness']) {
     const rows = await lookFor(words);
     check(`search "${words}" leads with urgent help`, /999/.test(rows[0]?.says ?? ''), rows[0]?.says.slice(0, 60) ?? 'nothing');
@@ -324,7 +329,7 @@ const lookFor = async (words) => {
   // These are only in the pages' safety warnings. A treatment under them would read as a claim.
   for (const words of ['infection', 'swelling']) {
     const rows = await lookFor(words);
-    const claims = rows.filter((r) => r.to.startsWith('/treatments/'));
+    const claims = rows.filter((r) => r.to.startsWith('/treatments/') && !/^Safety note on/.test(r.says));
     check(`search "${words}" names no treatment`, claims.length === 0, claims.map((r) => r.says).join(' | ') || 'none');
   }
   await lookFor('numbness');
