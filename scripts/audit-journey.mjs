@@ -337,6 +337,58 @@ const lookFor = async (words) => {
   check('Enter opens that very question, in view', there, there ? await page.evaluate(() => location.hash) : 'not opened, or off screen');
 }
 
+// 6e. (Fix 22) Escape puts the search away: the words first, then the box.
+{
+  await enter('/');
+  const gone = () => page.waitForFunction(() => !document.querySelector('[data-result]'), null, { timeout: 3000 }).catch(() => {});
+  await lookFor('knee');
+  await searchBox.press('Escape');
+  await gone();
+  const list = () => page.locator('[data-result]').count();
+  check('Escape in the search box clears the list', (await list()) === 0 && (await searchBox.inputValue()) === '', `${await list()} left`);
+  await searchBox.fill('knee');
+  await page.waitForSelector('[data-result]');
+  await searchBox.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  await gone();
+  const inBox = await searchBox.evaluate((e) => document.activeElement === e);
+  check('Escape inside the list clears it and goes back to the box', (await list()) === 0 && inBox, `${await list()} left, focus ${inBox ? 'in the box' : 'lost'}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  const after = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName);
+  check('a second Escape leaves the search', MOBILE ? !(await searchBox.isVisible()) && /^Search/.test(after) : after === 'BODY', `focus on ${after}`);
+}
+
+// 6f. The 3D figure: a place pressed on the front page is still the one showing on the treatment's own page.
+{
+  const pressed = () => page.locator('#main-content button[aria-pressed="true"]').allInnerTexts();
+  const press = async (name) => { await page.getByRole('button', { name, exact: true }).first().click(); await page.waitForTimeout(900); };
+  await enter('/');
+  await press('Knees');
+  const answer = page.locator('[data-answer] a[href^="/treatments/"]');
+  const offered = await answer.count();
+  check('pressing "Knees" on the figure offers treatments', offered > 0, `${offered} offered`);
+  if (offered) {
+    await answer.first().click();
+    await page.waitForFunction(() => location.pathname.startsWith('/treatments/') && document.querySelector('.body-stage'), null, { timeout: 12000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    const showing = await pressed();
+    check('the treatment page opens on the knees', showing.includes('Knees'), showing.join(', ') || 'nothing chosen');
+  }
+  await enter('/treatments');
+  const titles = () => page.locator('#main-content a[href^="/treatments/"] h3').allInnerTexts();
+  const before = await titles();
+  await press('Tummy');
+  const after = await titles();
+  check('a place on Treatments reorders the list and hides none',
+    after.length === before.length && after[0] !== before[0] && /hurts=tummy/.test(page.url()), `first is now ${after[0]}`);
+  await enter('/gallery');
+  await press('Foot and ankle');
+  const told = await page.locator('#main-content [role="status"]').first().innerText();
+  check('the figure on Patient Guides filters them', /^\d+ guides? about: foot and ankle$/.test(told), told);
+}
+
 // 7. A wrong address must not strand anyone.
 {
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });

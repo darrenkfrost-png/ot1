@@ -49,3 +49,9 @@ export const GOVERNANCE_DOCS: { title: string; url: string }[] = [
   { title: 'Cookie Policy', url: CLINIC.policies.cookies },
   { title: 'Disclaimer', url: CLINIC.policies.disclaimer },
 ];
+
+/** Whose bones these are. Their licence asks for this line wherever the figure is shown. */
+export const BODY_CREDIT = {
+  text: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
+  source: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
+};

@@ -1,4 +1,5 @@
 import { GALLERY_IMAGES } from './images';
+import type { BodyPlace } from './painMap';
 
 /*
  * WHAT EACH GUIDE IS ABOUT, IN WORDS.
@@ -60,13 +61,14 @@ export const GUIDE_TOPICS: Record<string, string> = {
   '/images/gallery-57b.webp': 'Sciatica: similar symptoms, different causes',
 };
 
-export const GUIDE_PLACES = [
-  { label: 'Back and sciatica', words: /sciati|spine|spinal|disc\b|\bback\b/i },
-  { label: 'Neck and headaches', words: /neck|headache/i },
-  { label: 'Hip and knee', words: /\bhip\b|knee|pelvi/i },
-  { label: 'Foot and ankle', words: /heel|arch|ankle|plantar/i },
-  { label: 'Arm, jaw and ribs', words: /elbow|jaw|\brib\b/i },
-  { label: 'Long-lasting pain', words: /long-lasting/i },
-  { label: 'Everyday life', words: /desk|sleep|sitting|pregnancy|stress|active people|athletes/i },
-  { label: 'Your treatment', words: /treatment is chosen|approach|massage/i },
-].filter(({ words }) => GALLERY_IMAGES.some((src) => words.test(GUIDE_TOPICS[src] ?? '')));
+/** `lit` and `look` say which bones of the 3D figure go with each choice; none means the whole figure. */
+export const GUIDE_PLACES = ([
+  { label: 'Back and sciatica', words: /sciati|spine|spinal|disc\b|\bback\b/i, lit: ['back', 'hips'], look: 'back' },
+  { label: 'Neck and headaches', words: /neck|headache/i, lit: ['neck', 'head'], look: 'neck' },
+  { label: 'Hip and knee', words: /\bhip\b|knee|pelvi/i, lit: ['hips', 'knees'], look: 'hips' },
+  { label: 'Foot and ankle', words: /heel|arch|ankle|plantar/i, lit: ['feet'], look: 'feet' },
+  { label: 'Arm, jaw and ribs', words: /elbow|jaw|\brib\b/i, lit: ['arms', 'jaw', 'chest'], look: null },
+  { label: 'Long-lasting pain', words: /long-lasting/i, lit: [], look: null },
+  { label: 'Everyday life', words: /desk|sleep|sitting|pregnancy|stress|active people|athletes/i, lit: [], look: null },
+  { label: 'Your treatment', words: /treatment is chosen|approach|massage/i, lit: [], look: null },
+] satisfies { label: string; words: RegExp; lit: BodyPlace[]; look: BodyPlace | null }[]).filter(({ words }) => GALLERY_IMAGES.some((src) => words.test(GUIDE_TOPICS[src] ?? '')));

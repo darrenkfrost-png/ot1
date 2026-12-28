@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { cn } from '../lib/utils';
 import BodyStage from './BodyStage';
-import { BODY_CREDIT, BODY_PLACES, PAIN_MAP, type BodyPlace } from '../data/painMap';
+import { BODY_CREDIT } from '../constants';
+import { BODY_PLACES, PAIN_MAP, type BodyPlace } from '../data/painMap';
 import type { BodyView } from '../lib/bodyEngine';
 
 interface HeroBodyProps {

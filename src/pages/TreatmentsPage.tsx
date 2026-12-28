@@ -1,5 +1,5 @@
 import PageTop, { TopFact } from '../components/PageTop';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { TREATMENTS, PRACTITIONERS, type Treatment } from '../data';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
@@ -20,6 +20,7 @@ import {
   Users,
   Star,
   ExternalLink,
+  ArrowDown,
   ArrowRight,
   Phone,
   X
@@ -31,6 +32,8 @@ import { BOOKING_URL, CLINIC } from '../constants';
 import { REVIEWS, REVIEWS_SOURCE } from '../data/reviews';
 import { TreatmentMotif } from '../components/AnatomyMotif';
 import { Photo } from '../components/Photo';
+import BodyPicker, { placeOptions } from '../components/BodyPicker';
+import { BODY_PLACES, PAIN_MAP, type BodyPlace } from '../data/painMap';
 import { EmptyState } from '../components/ui/EmptyState';
 
 // The treatment cards' fade-in. Each card animates itself when it scrolls into
@@ -55,12 +58,27 @@ const inCategory = (t: Treatment, cat: string) => {
 const CATEGORIES = ['All', 'Osteopathy', 'Massage', 'Acupuncture', 'Hypnotherapy', 'Footcare']
   .filter((cat) => TREATMENTS.some((t) => inCategory(t, cat)));
 
+const HURTS = placeOptions(BODY_PLACES);
+
 export default function TreatmentsPage() {
   // Kept in the address, so Back from a treatment brings back the same list.
   const { params, text: searchQuery, type: setSearchQuery, settle, change } = useAddressFilters();
   const activeCategory = CATEGORIES.find((cat) => inAddress(cat) === params.get('show')) ?? 'All';
   const setActiveCategory = (cat: string) => change({ show: cat === 'All' ? null : inAddress(cat) });
   const { showToast } = useToast();
+
+  // "Where does it hurt?" - the front page can send somebody here with the place already chosen.
+  const hurts = PAIN_MAP.find((place) => place.id === params.get('hurts')) ?? null;
+  const bodyPanel = useRef<HTMLElement>(null);
+  const listTop = useRef<HTMLDivElement>(null);
+  const glideTo = (el: HTMLElement | null) => el?.scrollIntoView({
+    block: 'start',
+    behavior: document.documentElement.classList.contains('still-pages') || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  });
+  const choosePlace = (place: BodyPlace | null) => {
+    // A new question to the whole list, so an earlier tab or search cannot hide its answer.
+    change(place ? { hurts: place, show: null, q: null } : { hurts: null });
+  };
 
   // The header photograph is the osteopathy treatment's own image, read from the
   // data rather than repeated as a URL here — so when that photo is self-hosted
@@ -82,10 +100,18 @@ export default function TreatmentsPage() {
     });
   }, [searchQuery, activeCategory]);
 
+  // Nothing is hidden: the treatments the clinic names for that place come first, the rest follow as before.
+  const shownTreatments = useMemo(() => {
+    if (!hurts) return filteredTreatments;
+    const first = hurts.options.map((o) => o.treatment).filter((t) => filteredTreatments.includes(t));
+    return [...first, ...filteredTreatments.filter((t) => !first.includes(t))];
+  }, [filteredTreatments, hurts]);
+  const namesFirst = hurts?.options.map((o) => o.treatment.title) ?? [];
+
   // One place to recover a no-match search: clears both the search box and the
   // active category chip, as the Practitioners page does.
   const clearFilters = () => {
-    change({ show: null, q: null });
+    change({ show: null, q: null, hurts: null });
   };
 
   // 14 treatments in three columns leave the last row two cards wide and a
@@ -121,13 +147,40 @@ export default function TreatmentsPage() {
         <TopFact icon={Zap}>Book online any time</TopFact>
       </PageTop>
 
-      <div className="space-y-12">
+      <div className="space-y-8">
         {/* The tabs and the search box are stacked, tabs first. Side by side
             they never fitted: six tabs need ~920px and the 400px search box
             another 430, and the content column (beside the sidebar) is never
             wider than ~1280px, so the last tab or two always dropped onto a
             second line of their own. Stacked, the tabs have the whole row. */}
-        <div className="flex flex-col gap-5 bg-[#fbfdfc] p-5 sm:p-6 rounded-[2rem] sm:rounded-[3rem] shadow-lg">
+        <div className="bg-[#fbfdfc] p-2 sm:p-3 rounded-[2rem] sm:rounded-[3rem] shadow-lg">
+        <BodyPicker
+          ref={bodyPanel}
+          title="Where does it hurt?"
+          intro="Press a place to bring the treatments the clinic lists for it to the front."
+          options={HURTS}
+          value={hurts?.id ?? null}
+          onChange={choosePlace}
+          className="rounded-[1.6rem] sm:rounded-[2.35rem] scroll-mt-24"
+        >
+          <p role="status" className="text-base sm:text-lg text-white">
+            {hurts && (
+              <><span className="font-semibold text-[#ffd9cb]">{hurts.label}:</span> {namesFirst.length > 1 ? `${namesFirst.slice(0, -1).join(', ')} and ${namesFirst[namesFirst.length - 1]} now come first.` : `${namesFirst[0]} now comes first.`}</>
+            )}
+            {!hurts && 'All the treatments are listed below.'}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-6">
+            {hurts && (
+              <button type="button" onClick={() => glideTo(listTop.current)} className="inline-flex items-center gap-2 min-h-11 text-base font-semibold text-teal-200 hover:text-white underline underline-offset-4 decoration-teal-300/60">
+                See them <ArrowDown size={17} aria-hidden="true" />
+              </button>
+            )}
+            <a href={`tel:${CLINIC.telephoneLink}`} className="inline-flex items-center gap-2 min-h-11 whitespace-nowrap text-base font-semibold text-teal-200 hover:text-white underline underline-offset-4 decoration-teal-300/60">
+              <Phone size={16} aria-hidden="true" /> Not sure? Ring {CLINIC.telephone}
+            </a>
+          </div>
+        </BodyPicker>
+        <div className="flex flex-col gap-5 px-3 pt-5 pb-4 sm:px-4 sm:pb-4">
           <div className="flex items-center flex-wrap gap-2.5 sm:gap-3">
             {CATEGORIES.map((cat) => (
               <button
@@ -170,13 +223,17 @@ export default function TreatmentsPage() {
             )}
           </div>
         </div>
+        </div>
 
         <motion.div
           layout
+          ref={listTop}
           onPointerDownCapture={settle}
-          className="grid grid-cols-1 md:max-[1360px]:grid-cols-2 min-[1360px]:grid-cols-3 gap-8"
+          className="grid grid-cols-1 md:max-[1360px]:grid-cols-2 min-[1360px]:grid-cols-3 gap-8 scroll-mt-28"
         >
-          {filteredTreatments.map((t) => (
+          {shownTreatments.map((t) => {
+            const words = hurts?.options.find((o) => o.treatment === t)?.words;
+            return (
             <motion.div
               layout
               key={t.id}
@@ -185,7 +242,7 @@ export default function TreatmentsPage() {
               whileInView={CARD_SHOWN}
               viewport={CARD_VIEWPORT}
             >
-              <Link to={`/treatments/${t.id}`} className="block group h-full">
+              <Link to={`/treatments/${t.id}`} state={hurts ? { place: hurts.id } : undefined} className="block group h-full">
                 <div className="relative bg-white rounded-[2.5rem] p-7 border border-slate-100 shadow-sm shadow-slate-200/50 hover:shadow-2xl hover:shadow-teal-900/10 hover:-translate-y-2 hover:border-teal-100 transition-all duration-500 h-full flex flex-col overflow-hidden">
                   {/* The region this treatment concerns, faint behind the card
                       and a little clearer when you hover it. */}
@@ -194,6 +251,13 @@ export default function TreatmentsPage() {
                     className="absolute -right-4 bottom-2 w-40 h-52 text-teal-900 opacity-100 group-hover:scale-105 transition-transform duration-700"
                     opacity={6}
                   />
+                  {/* The clinic's own words for the place that was pressed, across the top of the card. */}
+                  {words && hurts && (
+                    <p className="relative -mx-7 -mt-7 mb-6 px-7 pt-5 pb-4 bg-[#ffeee6] border-b border-[#ffcdb9] text-base leading-snug text-slate-900">
+                      <span className="block text-sm font-semibold text-[#8a3517]">{hurts.label}</span>
+                      {words.join(' · ')}
+                    </p>
+                  )}
                   <div className="aspect-[16/10] rounded-[2rem] overflow-hidden mb-8 relative">
                     <Photo src={t.image} alt={t.title} label={t.title} className="group-hover:scale-110 transition-transform duration-1000 ease-out" />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
@@ -233,7 +297,8 @@ export default function TreatmentsPage() {
                 </div>
               </Link>
             </motion.div>
-          ))}
+            );
+          })}
           {filteredTreatments.length > 0 && (
             <motion.div
               layout

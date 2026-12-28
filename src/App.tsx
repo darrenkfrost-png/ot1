@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, Suspense, useMemo, useCallback } from 'react';
-import { BOOKING_URL, SOCIAL_LINKS, GOVERNANCE_DOCS, CLINIC } from './constants';
+import { BOOKING_URL, SOCIAL_LINKS, GOVERNANCE_DOCS, BODY_CREDIT, CLINIC } from './constants';
 import { BrowserRouter, Routes, Route, Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Home, 
@@ -503,6 +503,20 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
     [searchSite, asked]
   );
 
+  /* Escape clears the words first, which puts the list away; with nothing
+     typed it closes the phone's search bar. From the box or from the list. */
+  const escapeSearch = () => {
+    if (searchQuery) {
+      setSearchQuery('');
+      searchInputRef.current?.focus();
+    } else if (isSearchOpen) {
+      setIsSearchOpen(false);
+      searchToggleRef.current?.focus();
+    } else {
+      searchInputRef.current?.blur();
+    }
+  };
+
   /*
    * Commands match on their LABEL only, and only from two characters up.
    * Matching descriptions too meant a patient typing "back" - as in back pain -
@@ -594,7 +608,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             list the moment it tries to reach the second result.
           */}
           <div
-            className={cn("relative group min-w-0 md:w-[200px] xl:w-[400px] flex-1 z-50", isSearchOpen ? "max-sm:absolute max-sm:inset-x-0 max-sm:top-1/2 max-sm:-translate-y-1/2 max-sm:bg-[var(--panel-bg)] max-sm:pr-12" : "max-sm:hidden")}
+            className={cn("relative group min-w-0 md:w-[200px] xl:w-[400px] flex-1 z-50", isSearchOpen ? "max-sm:absolute max-sm:inset-x-0 max-sm:top-1/2 max-sm:-translate-y-1/2 max-sm:bg-[var(--panel-bg)]" : "max-sm:hidden")}
             onFocus={() => { setIsSearchFocused(true); fetchSearch(); }}
             onPointerEnter={fetchSearch}
             onBlur={(e) => {
@@ -607,14 +621,14 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             <input
               ref={searchInputRef}
               type="text"
-              aria-label="Search treatments or type a command"
-              placeholder="Search treatments or type a command..."
+              aria-label="Search the site or type a command"
+              // The longer prompt was cut off in the middle on a phone and a tablet.
+              placeholder={isMobile ? 'Search the site' : 'Search the site or type a command…'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
-                  setIsSearchOpen(false);
-                  searchToggleRef.current?.focus();
+                  escapeSearch();
                 } else if (e.key === 'Enter') {
                   // Enter takes the first row the dropdown is SHOWING, whatever it is.
                   const first = resultsRef.current?.querySelector<HTMLElement>('[data-result]');
@@ -648,9 +662,13 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
                   ref={resultsRef}
                   initial={{ opacity: 0, y: 10, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 5, scale: 0.98 }}
+                  exit={{ opacity: 0, transition: { duration: 0.1 } }}
                   className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 z-50 py-2 max-h-[min(60dvh,30rem)] overflow-y-auto overscroll-contain"
                   onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      escapeSearch();
+                      return;
+                    }
                     // Arrow keys walk the list; Up from the first row hands
                     // the keyboard back to the box.
                     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -773,7 +791,7 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               else setSearchQuery('');
             }}
             aria-expanded={isSearchOpen}
-            aria-label={isSearchOpen ? 'Close search' : 'Search treatments'}
+            aria-label={isSearchOpen ? 'Close search' : 'Search the site'}
             className="sm:hidden relative z-50 w-12 h-12 -mr-2 rounded-xl flex items-center justify-center text-[var(--panel-text)] hover:bg-[var(--panel-hover)]"
           >
             {isSearchOpen ? <X size={22} aria-hidden="true" /> : <Search size={22} aria-hidden="true" />}
@@ -1233,6 +1251,11 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
                   )
                 )}
               </div>
+              {/* The licence of the 3D skeleton asks for this line, in these words. */}
+              <p className="lg:col-span-2 font-normal">
+                3D skeleton made from{' '}
+                <a href={BODY_CREDIT.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-teal-800">{BODY_CREDIT.text}</a>.
+              </p>
             </div>
           </div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500/5 rounded-full blur-[100px] -mr-32 -mb-32" />

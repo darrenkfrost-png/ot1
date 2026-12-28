@@ -1,3 +1,4 @@
+import BodyPicker, { type BodyOption } from '../components/BodyPicker';
 import PageTop from '../components/PageTop';
 import { GALLERY_IMAGES, isWideGuide, smallImage } from '../data/images';
 import { GUIDE_PLACES, GUIDE_TOPICS } from '../data/guideTopics';
@@ -197,6 +198,9 @@ function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>) {
   }, [open, ref]);
 }
 
+const ALL = 'All guides';
+const GUIDE_CHOICES: BodyOption[] = [{ label: ALL, lit: [], look: null }, ...GUIDE_PLACES].map(({ label, lit, look }) => ({ id: label, label, lit, look }));
+
 export default function GalleryPage() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const { showToast } = useToast();
@@ -209,7 +213,7 @@ export default function GalleryPage() {
    */
   const [params] = useSearchParams();
   const asked = params.get('part');
-  const [place, setPlace] = useState('All guides');
+  const [place, setPlace] = useState(ALL);
   // The search box can send someone straight to one part of the body.
   useEffect(() => {
     if (asked && GUIDE_PLACES.some((g) => g.label === asked)) setPlace(asked);
@@ -308,25 +312,18 @@ export default function GalleryPage() {
       />
 
       <div className="space-y-8">
-        <div className="rounded-[2rem] bg-[#fbfdfc] p-5 sm:p-7 shadow-lg">
-          <h2 className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-slate-950">Which part of you is it about?</h2>
-          <div role="group" aria-label="Show guides by part of the body" className="mt-4 flex flex-wrap gap-2.5">
-            {['All guides', ...GUIDE_PLACES.map((g) => g.label)].map((label) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={place === label}
-                onClick={() => { setPlace(label); trackClick(`Guides: ${label}`); }}
-                className={`min-h-11 px-4 rounded-xl text-base font-semibold transition-colors ${place === label ? 'bg-teal-700 text-white' : 'bg-white text-slate-800 border border-slate-300 hover:border-teal-600 hover:text-teal-800'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <p role="status" className="mt-4 text-base text-slate-700">
-            {filteredImages.length === 1 ? '1 guide' : `${filteredImages.length} guides`}{place === 'All guides' ? '' : ` about: ${place.toLowerCase()}`}
+        <BodyPicker
+          title="Which part of you is it about?"
+          intro="Press one to see only those guides."
+          options={GUIDE_CHOICES}
+          value={place}
+          onChange={(next) => { setPlace(next ?? ALL); trackClick(`Guides: ${next ?? ALL}`); }}
+          className="rounded-[2rem] sm:rounded-[3rem]"
+        >
+          <p role="status" className="text-lg text-white">
+            {filteredImages.length === 1 ? '1 guide' : `${filteredImages.length} guides`}{place === ALL ? '' : ` about: ${place.toLowerCase()}`}
           </p>
-        </div>
+        </BodyPicker>
 
         <motion.div 
           layout

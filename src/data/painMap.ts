@@ -4,12 +4,6 @@ import { TREATMENTS, type Treatment } from './index';
 export const BODY_PLACES = ['head', 'jaw', 'neck', 'shoulders', 'chest', 'arms', 'tummy', 'back', 'hands', 'hips', 'knees', 'feet'] as const;
 export type BodyPlace = (typeof BODY_PLACES)[number];
 
-/** Whose bones these are. Their licence asks for this line wherever the figure is shown. */
-export const BODY_CREDIT = {
-  text: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International',
-  source: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html',
-};
-
 /**
  * "WHERE DOES IT HURT?" - the front page's answers.
  *

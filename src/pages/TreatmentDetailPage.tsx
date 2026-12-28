@@ -1,4 +1,4 @@
-﻿import { useParams, Link } from 'react-router-dom';
+﻿import { useParams, useLocation, Link } from 'react-router-dom';
 import { TREATMENTS, practitionersFor } from '../data';
 import { BOOKING_URL, CLINIC } from '../constants';
 import {
@@ -26,6 +26,8 @@ import { useAnalytics } from '../context/AnalyticsContext';
 import { TreatmentMotif } from '../components/AnatomyMotif';
 import { useToast } from '../components/ToastSystem';
 import { Photo } from '../components/Photo';
+import BodyPicker, { placeOptions } from '../components/BodyPicker';
+import { PAIN_MAP, type BodyPlace } from '../data/painMap';
 
 const FAQItem = ({ question, answer }: { question: string, answer: string }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -66,9 +68,12 @@ const FAQItem = ({ question, answer }: { question: string, answer: string }) => 
 
 export default function TreatmentDetailPage() {
   const { id } = useParams();
+  const cameFor = (useLocation().state as { place?: BodyPlace } | null)?.place;
   const { trackClick } = useAnalytics();
   const { showToast } = useToast();
   const t = TREATMENTS.find(item => item.id === id);
+  // Kept with the treatment it was pressed on, so moving to another one starts with the whole body.
+  const [chosen, setChosen] = useState<{ on: string; place: BodyPlace | null } | null>(null);
 
   if (!t) {
     return (
@@ -112,6 +117,12 @@ export default function TreatmentDetailPage() {
   const clinicList = t.conditions ?? t.whoFor;
   const providers = practitionersFor(t.id);
   const isOsteopathy = t.id === 'osteopathy';
+  // Only the places whose words are on this treatment's own list (see painMap).
+  const helps = PAIN_MAP.flatMap(({ id: place, label, options }) => options.filter((o) => o.treatment.id === t.id).map((o) => ({ place, label, words: o.words })));
+  // Somebody who pressed "Knees" on the way here finds the knees already showing.
+  const only = helps.length === 1 ? helps[0].place : null;
+  const place = only ?? (chosen?.on === t.id ? chosen.place : helps.find((h) => h.place === cameFor)?.place ?? null);
+  const here = helps.find((h) => h.place === place);
 
   return (
     <motion.div
@@ -196,6 +207,22 @@ export default function TreatmentDetailPage() {
               <Phone size={16} aria-hidden="true" /> Call
             </a>
           </div>
+
+          {helps.length > 0 && (
+            <BodyPicker
+              title="Where on the body"
+              intro={helps.length > 1 ? `The places ${t.title} is listed for. Press one to look closer.` : `The place ${t.title} is listed for.`}
+              options={placeOptions(helps.map((h) => h.place))}
+              value={place}
+              onChange={(next) => setChosen({ on: t.id, place: next })}
+              lightAll
+              className="rounded-[2rem] sm:rounded-[3rem] scroll-mt-24"
+            >
+              <p role="status" className="min-h-14 text-lg leading-snug text-white">
+                {here ? <><span className="block text-base font-semibold text-[#ffd9cb]">{here.label}</span>{here.words.join(' · ')}</> : 'Press a place to see what the clinic lists for it.'}
+              </p>
+            </BodyPicker>
+          )}
 
           {t.techniques && (
             <section className="space-y-6 bg-slate-900 rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-10">

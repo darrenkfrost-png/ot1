@@ -1,3 +1,8 @@
+import BodyStage from '../components/BodyStage';
+import { useCalm } from '../hooks/useCalm';
+import type { BodyPlace } from '../data/painMap';
+import { BODY_CREDIT } from '../constants';
+import type { BodyView } from '../lib/bodyEngine';
 import PageTop from '../components/PageTop';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -59,7 +64,13 @@ interface AuditData {
   upgradeReview: string;
 }
 
+const NECK_VIEW: BodyView = { at: [0, 9.1, 0.6], tall: 12, yaw: -0.75 };
+// The figure's chin meets its chest at about 52 degrees; the rest of a full look down comes from the back, which stays still here.
+const NOD = 0.65;
+const NECK: readonly BodyPlace[] = ['neck'];
+
 export default function DashboardPage() {
+  const calm = useCalm();
   const { trackClick } = useAnalytics();
   const { showToast } = useToast();
 
@@ -191,7 +202,7 @@ export default function DashboardPage() {
       { id: 'ex4', title: 'Decompression Breathwork Cycle', sets: '5 slow minutes', completed: false },
     ]);
     setIsAiPrescribedMode(false);
-    showToast("Reverted to standard baseline clinical exercise plan.", "success");
+    setSaid('The example routine is back.');
   };
 
   /** Both buttons open the same sheet; "Tidy up" also sets the words out as a list. */
@@ -216,10 +227,12 @@ export default function DashboardPage() {
     trackClick("Toggle Rehab Exercise Checkbox");
     const willBeTicked = !exercises.find(ex => ex.id === id)?.completed;
     setExercises(prev => prev.map(ex => ex.id === id ? { ...ex, completed: !ex.completed } : ex));
-    if (willBeTicked) {
-      showToast("Ticked off. The last week of the sample chart moves with your ticks. Nothing is saved.", "success");
-    }
-  }, [exercises, trackClick, showToast]);
+    // Said, not shown: the tick is already in front of whoever pressed it, and
+    // on a phone the message covered the very rows being ticked.
+    setSaid(willBeTicked
+      ? "Ticked off. The last week of the sample chart moves with your ticks. Nothing is saved."
+      : "Tick taken off.");
+  }, [exercises, trackClick]);
 
   // Musculoskeletal rating formulas
   const calculatedBioScore = useMemo(() => Math.round(((romNeckFlexion / 80) * 45) + ((romNeckRotation / 90) * 45) - (painLevel * 5) + 10), [romNeckFlexion, romNeckRotation, painLevel]);
@@ -348,7 +361,7 @@ export default function DashboardPage() {
         : `Something above said No. The page will still work, but if anything looks wrong, call the clinic on ${CLINIC.telephone}.`,
     });
     setIsAuditing(false);
-    showToast("Check finished.", "success");
+    setSaid(`Check finished. ${checks.filter(([, ok]) => ok).length} of ${checks.length} checks passed.`);
   };
 
   return (
@@ -420,9 +433,23 @@ export default function DashboardPage() {
                </div>
 
                {/* Right Chart */}
-               <div className="text-slate-600 lg:col-span-3 h-[400px] w-full">
+               <div className="lg:col-span-3 min-w-0">
+                   {/* The key says which side of the chart each line is read from. */}
+                   <ul aria-label="Key to the sample chart" className="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-base text-slate-800">
+                      {[
+                        { name: 'Movement', scale: '%, left', colour: '#0f766e', dash: undefined },
+                        { name: 'Strength', scale: '%, left', colour: '#2563eb', dash: undefined },
+                        { name: 'Pain', scale: '0 to 10, right', colour: '#dc2626', dash: '5 4' },
+                      ].map((k) => (
+                        <li key={k.name} className="flex items-center gap-2.5">
+                          <svg width="28" height="8" aria-hidden="true" className="shrink-0"><line x1="2" x2="26" y1="4" y2="4" stroke={k.colour} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={k.dash} /></svg>
+                          <span><span className="font-semibold">{k.name}</span> <span className="text-slate-600">({k.scale})</span></span>
+                        </li>
+                      ))}
+                   </ul>
+                   <div className="text-slate-600 h-[320px] sm:h-[380px] w-full">
                    <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={chartData} margin={{ top: 20, right: 20, left: -20, bottom: 0 }}>
+                        <AreaChart data={chartData} margin={{ top: 12, right: 0, left: 0, bottom: 4 }}>
                             <defs>
                                 <linearGradient id="colorMobility" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="5%" stopColor="#14b8a6" stopOpacity={0.3}/>
@@ -433,20 +460,23 @@ export default function DashboardPage() {
                                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#cbd5e1" />
+                            <CartesianGrid yAxisId="percent" strokeDasharray="3 3" vertical={false} stroke="#cbd5e1" />
                             {/* Tick labels are slate-700 (#334155). They were slate-500, which
                                 read 4.0 to 4.4 to 1 on the pale teal wash behind the chart. */}
-                            <XAxis dataKey="week" stroke="#94a3b8" tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} dy={10} />
-                            <YAxis stroke="#94a3b8" tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                            <XAxis dataKey="week" stroke="#94a3b8" tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} dy={8} />
+                            <YAxis yAxisId="percent" width={40} domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} stroke="#94a3b8" tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                            {/* Pain is scored out of 10. On the percent scale its line lay flat along the floor. */}
+                            <YAxis yAxisId="pain" orientation="right" width={32} domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} stroke="#dc2626" tick={{ fill: '#b91c1c', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
                             <Tooltip 
                                 contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)', fontWeight: 'bold' }}
                                 itemStyle={{ fontWeight: 600, color: '#334155' }}
                             />
-                            <Area type="monotone" dataKey="mobility" stroke="#14b8a6" strokeWidth={3} fillOpacity={1} fill="url(#colorMobility)" name="Movement, sample (%)" activeDot={{ r: 6, fill: "#14b8a6", stroke: "#fff", strokeWidth: 2 }} />
-                            <Area type="monotone" dataKey="strength" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorStrength)" name="Strength, sample (%)" activeDot={{ r: 6, fill: "#3b82f6", stroke: "#fff", strokeWidth: 2 }} />
-                            <Line type="monotone" dataKey="painLevel" stroke="#ef4444" strokeWidth={2} strokeDasharray="5 5" name="Pain, sample (0-10)" dot={false} activeDot={{ r: 4 }} />
+                            <Area type="monotone" yAxisId="percent" dataKey="mobility" stroke="#0f766e" strokeWidth={3} fillOpacity={1} fill="url(#colorMobility)" name="Movement, sample (%)" activeDot={{ r: 6, fill: "#0f766e", stroke: "#fff", strokeWidth: 2 }} />
+                            <Area type="monotone" yAxisId="percent" dataKey="strength" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorStrength)" name="Strength, sample (%)" activeDot={{ r: 6, fill: "#2563eb", stroke: "#fff", strokeWidth: 2 }} />
+                            <Line type="monotone" yAxisId="pain" dataKey="painLevel" stroke="#dc2626" strokeWidth={3} strokeLinecap="round" strokeDasharray="5 6" name="Pain, sample (0-10)" dot={false} activeDot={{ r: 4 }} />
                         </AreaChart>
                    </ResponsiveContainer>
+                   </div>
                </div>
             </div>
                       {/* Treatment Milestones */}
@@ -610,6 +640,17 @@ export default function DashboardPage() {
             <p className="text-sm text-slate-600 font-light leading-relaxed">
               Move the sliders to show roughly how far your neck moves and how much it hurts today. This is not a test, and nothing is sent to the clinic.
             </p>
+
+            {/* The clinic's figure copies the two sliders. Until a slider is touched it looks straight ahead. */}
+            <div className="sea-quiet relative overflow-hidden rounded-[1.5rem] h-64 sm:h-80 text-white">
+              <div className="body-stage absolute inset-0">
+                <BodyStage home={NECK_VIEW} still={calm} ribbon={false} lit={touched.pain && painLevel > 0 ? NECK : undefined} headTurn={touched.turn ? romNeckRotation : 0} headNod={touched.down ? romNeckFlexion * NOD : 0} />
+              </div>
+              <p className="absolute left-4 top-3 text-sm font-semibold">{touched.down || touched.turn ? 'Moving as you set it' : 'Move a slider and watch'}</p>
+              <p className="absolute right-4 bottom-2 text-xs text-teal-50">
+                Real bones: <a href={BODY_CREDIT.source} target="_blank" rel="noopener noreferrer" title={BODY_CREDIT.text} className="underline underline-offset-2 hover:text-white">BodyParts3D, CC BY 4.0</a>
+              </p>
+            </div>
 
             {/* Slider Interfaces */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

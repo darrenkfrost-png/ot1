@@ -136,7 +136,7 @@ const Answer: React.FC<AnswerProps> = ({ answer, heading, onClose, still }) => (
         <ul role="list" className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
           {answer.options.map(({ treatment, words }) => (
             <li key={treatment.id}>
-              <Link to={`/treatments/${treatment.id}`} className="group focus-inset flex items-center gap-4 py-3 rounded-lg">
+              <Link to={`/treatments/${treatment.id}`} state={{ place: answer.id }} className="group focus-inset flex items-center gap-4 py-3 rounded-lg">
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-semibold text-teal-800 group-hover:underline underline-offset-4">{treatment.title}</span>
                   <span className="block text-base leading-snug text-slate-700">{words.join(' · ')}</span>

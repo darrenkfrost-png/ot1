@@ -16,6 +16,8 @@ export interface BodyStageProps {
   headroom?: number;
   /** Degrees the head is turned, to the figure's left (+) or right (-). */
   headTurn?: number;
+  /** Degrees the head is bent, looking down (+). */
+  headNod?: number;
   onAnchors?: (xy: Float32Array) => void;
   /** Told once whether the live figure is showing, or its still picture instead. */
   onState?: (state: 'live' | 'picture') => void;
@@ -29,12 +31,12 @@ const NONE: readonly BodyPlace[] = [];
  * their own words and buttons around it. It loads after the page has settled,
  * and a device that cannot draw it gets a still photograph of it instead.
  */
-const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, still, ribbon = true, headroom = 0, headTurn = 0, onAnchors, onState, className }) => {
+const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, still, ribbon = true, headroom = 0, headTurn = 0, headNod = 0, onAnchors, onState, className }) => {
   const holder = useRef<HTMLDivElement>(null);
   const engine = useRef<BodyHandle | null>(null);
   const [state, setState] = useState<'waiting' | 'live' | 'picture'>('waiting');
-  const latest = useRef({ lit, look, home, still, headroom, headTurn, onAnchors, onState });
-  latest.current = { lit, look, home, still, headroom, headTurn, onAnchors, onState };
+  const latest = useRef({ lit, look, home, still, headroom, headTurn, headNod, onAnchors, onState });
+  latest.current = { lit, look, home, still, headroom, headTurn, headNod, onAnchors, onState };
 
   useEffect(() => {
     let gone = false;
@@ -64,7 +66,7 @@ const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, st
         if (gone) { handle.destroy(); return; }
         engine.current = handle;
         handle.show(latest.current.lit, latest.current.look);
-        handle.setHead(latest.current.headTurn);
+        handle.setHead(latest.current.headTurn, latest.current.headNod);
         now('live');
       } catch {
         usePicture();
@@ -93,7 +95,7 @@ const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, st
   const litKey = lit.join();
   useEffect(() => { engine.current?.show(latest.current.lit, look); }, [litKey, look]);
   useEffect(() => { engine.current?.setStill(still); }, [still]);
-  useEffect(() => { engine.current?.setHead(headTurn); }, [headTurn]);
+  useEffect(() => { engine.current?.setHead(headTurn, headNod); }, [headTurn, headNod]);
 
   /* Turns a little towards the pointer. A finger only scrolls, so touch is left alone. */
   useEffect(() => {

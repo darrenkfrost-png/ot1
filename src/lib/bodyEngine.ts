@@ -132,8 +132,11 @@ void main(){
   // the head turns on the neck, each neck bone taking its share
   float w = area < 2 ? 1.0 : smoothstep(6.4, 9.6, p.y) * (area == 2 || area == 6 ? 1.0 : 0.0);
   if (w > 0.0) {
-    vec3 c = vec3(0.0, 8.0, -0.15); p = turnX(p - c, uHead.y * w) + c; n = turnX(n, uHead.y * w);
-    c = vec3(0.0, 0.0, -0.35); p = turnY(p - c, uHead.x * w) + c; n = turnY(n, uHead.x * w);
+    // looking down curls the neck along an arc of its own length, so it bends and never folds
+    float A = max(abs(uHead.y), 0.0005) * (uHead.y < 0.0 ? -1.0 : 1.0), t = area < 2 ? 1.0 : clamp((p.y - 6.4) / 3.4, 0.0, 1.0), a = A * t;
+    vec3 along = vec3(0.0, 6.4 + 3.4 * t, -0.35), bent = vec3(0.0, 6.4 + 3.4 / A * sin(a), -0.35 + 3.4 / A * (1.0 - cos(a)));
+    p = turnX(p - along, a) + bent; n = turnX(n, a);
+    vec3 c = vec3(0.0, 0.0, -0.35); p = turnY(p - c, uHead.x * w) + c; n = turnY(n, uHead.x * w);
   }
   if (area == 7) p.xz *= 1.0 + uBreath * 0.016;
   float s = (14.0 - aPos.y * uSize) / 26.0;
