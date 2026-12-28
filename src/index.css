@@ -551,10 +551,12 @@
   .hide-scrollbar { scrollbar-width: none; }
   .hide-scrollbar::-webkit-scrollbar { display: none; }
 
-  /* The ribbon fades out at the edges of its stage instead of being cut off. */
-  .spine-stage {
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 72px, #000 calc(100% - 28px), transparent 100%);
-    mask-image: linear-gradient(180deg, transparent 0, #000 72px, #000 calc(100% - 28px), transparent 100%);
+  /* The figure fades out at the edges of its stage instead of being cut off. */
+  .body-stage {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 88px, #000 calc(100% - 28px), transparent 100%), linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 88px, #000 calc(100% - 28px), transparent 100%), linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   /* The front page's opening: the turquoise of the clinic's film, brightest
@@ -566,7 +568,7 @@
       linear-gradient(100deg, #06343f 0%, #07424e 42%, #0d7383 78%, #0a5f6e 100%);
     box-shadow: 0 40px 90px -40px rgba(2, 24, 30, 0.8);
   }
-  @media (max-width: 1023px) {
+  @media (max-width: 1279px) {
     .hero-sea {
       background-image:
         radial-gradient(75% 34% at 42% 72%, rgba(120, 236, 236, 0.42), rgba(60, 190, 200, 0.18) 50%, transparent 80%),
