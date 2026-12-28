@@ -23,7 +23,8 @@ import {
   Info,
   Brain,
   Sparkles,
-  ClipboardList
+  ClipboardList,
+  Copy
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -46,9 +47,10 @@ import { PRACTITIONERS } from '../data';
 import { BOOKING_URL } from '../constants';
 import { GALLERY_IMAGES } from '../data/images';
 import { VIDEOS } from '../data/resources';
+import StageDialog, { STAGE_TITLES } from '../components/StageDialog';
+import VisitSheet, { VISIT_PRINT_CSS, visitSheetText, type VisitSheetData } from '../components/VisitSheet';
 
-/** The four example stages - the card titles and the dialog titles. */
-const MILESTONE_TITLES = ['Settling down', 'Moving more easily', 'Getting stronger', 'Finishing treatment'];
+const URGENT_ADVICE = 'If pain is severe or getting worse, or comes with numbness, weakness or a fever, call the clinic or NHS 111 rather than waiting for your next visit.';
 
 interface AuditData {
   overallHealth: number;
@@ -103,39 +105,28 @@ export default function DashboardPage() {
   const [romNeckFlexion, setRomNeckFlexion] = useState(65); // degrees (optimal ~45-80)
   const [romNeckRotation, setRomNeckRotation] = useState(55); // degrees (optimal ~70-90)
   const [painLevel, setPainLevel] = useState(4); // 0-10 scale
+  /* Which sliders the visitor has really moved. Until then the position is only
+     where the slider happens to start, never shown or printed as their reading. */
+  const UNTOUCHED = { down: false, turn: false, pain: false };
+  const [touched, setTouched] = useState(UNTOUCHED);
+  const touch = (which: 'down' | 'turn' | 'pain') => setTouched((t) => (t[which] ? t : { ...t, [which]: true }));
+  const allTouched = touched.down && touched.turn && touched.pain;
+  const mine = {
+    down: touched.down ? romNeckFlexion : null,
+    turn: touched.turn ? romNeckRotation : null,
+    pain: touched.pain ? painLevel : null,
+  };
+  const clearReadings = () => {
+    setRomNeckFlexion(65);
+    setRomNeckRotation(55);
+    setPainLevel(4);
+    setTouched(UNTOUCHED);
+  };
 
   // UPGRADE 1: Interactive Milestone States
   const [selectedMilestone, setSelectedMilestone] = useState<number | null>(null);
-  const milestoneDialogRef = React.useRef<HTMLDivElement | null>(null);
-  // The card that opened the dialog, so focus can go back to it on close.
-  const milestoneOpenerRef = React.useRef<HTMLButtonElement | null>(null);
-
-  // Keyboard and screen-reader users must land inside the dialog when it
-  // opens; Escape closes it, and focus returns to the card that opened it.
-  // Tab stays inside it too: its Close button is its only control, so Tab
-  // goes there rather than to the page hidden behind the dimmed backdrop.
-  useEffect(() => {
-    if (selectedMilestone === null) return;
-    milestoneDialogRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        setSelectedMilestone(null);
-      } else if (e.key === 'Tab') {
-        const close = milestoneDialogRef.current?.querySelector<HTMLButtonElement>('button');
-        if (close) {
-          e.preventDefault();
-          close.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      const opener = milestoneOpenerRef.current;
-      if (opener && document.contains(opener)) opener.focus();
-    };
-  }, [selectedMilestone]);
+  // One steady function: the pop-up's Back button hangs on it.
+  const closeMilestone = useCallback(() => setSelectedMilestone(null), []);
 
   // UPGRADE 5: Sound Synthesizer function
   const playAcousticPing = useCallback((freq: number, duration: number, type: 'sine' | 'square' | 'triangle' | 'sawtooth' = 'sine') => {
@@ -158,13 +149,28 @@ export default function DashboardPage() {
     }
   }, []);
 
-  // The printable visit summary. Built on this device only; it holds the
-  // date it was made, nothing else - the readings on it are always live.
-  const [triageReport, setTriageReport] = useState<{ date: string } | null>(null);
-  // A stable callback ref: moves keyboard focus onto the summary when it
-  // appears (the button that made it disappears), and only then - an inline
-  // arrow would re-run on every slider move and steal focus back.
-  const focusOnMount = useCallback((el: HTMLElement | null) => { el?.focus(); }, []);
+  /*
+   * THE VISIT SHEET. State holds only the date it was made and the patient's
+   * own words. Readings and ticks are always read live, so the sheet on screen,
+   * the printed one and the copied note cannot say different things.
+   */
+  const [sheetDate, setSheetDate] = useState<string | null>(null);
+  const [words, setWords] = useState('');
+  const [tidy, setTidy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  // What a screen reader hears when the result is already beside the button.
+  const [said, setSaid] = useState('');
+  const sheetTitle = React.useRef<HTMLHeadingElement>(null);
+  const makeButton = React.useRef<HTMLButtonElement>(null);
+  const [showSheet, setShowSheet] = useState(0);
+  // Take the visitor to the sheet: on a phone it opens below the buttons.
+  useEffect(() => {
+    if (!showSheet || !sheetTitle.current) return;
+    sheetTitle.current.focus({ preventScroll: true });
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('still-pages');
+    sheetTitle.current.closest('[data-visit-sheet]')?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  }, [showSheet]);
 
   // System Audit Live State
   const [isAuditing, setIsAuditing] = useState(false);
@@ -175,10 +181,6 @@ export default function DashboardPage() {
   // ==========================================
   const [isPrescribing, setIsPrescribing] = useState(false);
   const [isAiPrescribedMode, setIsAiPrescribedMode] = useState(false);
-
-  const [soapSymptoms, setSoapSymptoms] = useState("");
-  const [isGeneratingSoap, setIsGeneratingSoap] = useState(false);
-  const [soapNoteResult, setSoapNoteResult] = useState<string | null>(null);
 
   const handleRestoreDefaultExercises = () => {
     trackClick("Restore Default Exercises");
@@ -192,27 +194,20 @@ export default function DashboardPage() {
     showToast("Reverted to standard baseline clinical exercise plan.", "success");
   };
 
-  const handleGenerateSoapNote = async () => {
-    trackClick("Draft AI SOAP Note");
-    setIsGeneratingSoap(true);
-
-
-    /* Built here, from what the visitor typed and the sliders on this page.
-       The AI service this once called was removed from the server, so every
-       press ended in an error. No AI now, and nothing leaves the device. */
-    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    const noticed = soapSymptoms.trim() || '(nothing written yet)';
-    setSoapNoteResult(
-      `Notes for my appointment, ${today}\n\n` +
-      `What I have noticed:\n${noticed}\n\n` +
-      `My own readings from the Recovery Tools page:\n` +
-      `- Looking down: ${romNeckFlexion}°\n` +
-      `- Turning my head: ${romNeckRotation}°\n` +
-      `- Pain: ${painLevel} out of 10\n\n` +
-      `Questions I want to ask:\n- `
-    );
-    setIsGeneratingSoap(false);
-    showToast("Your note is ready below. Check it, then copy or print it.", "success");
+  /** Both buttons open the same sheet; "Tidy up" also sets the words out as a list. */
+  const openSheet = (asList: boolean) => {
+    trackClick(asList ? "Tidy up my notes" : "Make visit summary");
+    setTidy(asList);
+    setCopied(false);
+    setSheetDate(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+    setShowSheet((n) => n + 1);
+    setSaid('Your summary is ready. It stays on this device, and nothing has been sent anywhere.');
+  };
+  const clearSheet = () => {
+    setSheetDate(null);
+    setCopied(false);
+    setSaid("Summary cleared. Press 'Make my summary' to build it again.");
+    makeButton.current?.focus();
   };
 
   // Ticking a row. The sample chart follows from `exercises` (see chartData),
@@ -230,15 +225,20 @@ export default function DashboardPage() {
   const calculatedBioScore = useMemo(() => Math.round(((romNeckFlexion / 80) * 45) + ((romNeckRotation / 90) * 45) - (painLevel * 5) + 10), [romNeckFlexion, romNeckRotation, painLevel]);
   const bioScoreLimit = useMemo(() => Math.max(10, Math.min(calculatedBioScore, 100)), [calculatedBioScore]);
 
+  // The advice to ring does not wait for the other two sliders.
+  const highPain = touched.pain && painLevel >= 7;
   const advice = useMemo(() => {
-    if (painLevel >= 7) {
-      return { status: "High discomfort", desc: "That is a high score. If pain is severe or getting worse, or comes with numbness, weakness or a fever, call the clinic or NHS 111 rather than waiting for your next visit.", color: "text-red-700", border: "border-red-500/20", bg: "bg-red-500/5" };
+    if (highPain) {
+      return { status: "High discomfort", desc: `That is a high score. ${URGENT_ADVICE}`, color: "text-red-700", border: "border-red-500/20", bg: "bg-red-500/5" };
+    }
+    if (!allTouched) {
+      return { status: "Not set yet", desc: "Move all three sliders to see your score. If a slider already sits in the right place, just press it.", color: "text-slate-700", border: "border-slate-200", bg: "bg-white" };
     }
     if (bioScoreLimit < 55) {
       return { status: "Some stiffness", desc: "Your neck is not moving as far as it could. Keep to the movements your practitioner gave you, and mention these numbers at your next appointment.", color: "text-amber-700", border: "border-amber-500/20", bg: "bg-amber-500/5" };
     }
     return { status: "Moving comfortably", desc: "Your neck is moving well and pain is low. Keep up the exercises you were given, and ask before adding anything new.", color: "text-teal-800", border: "border-teal-500/20", bg: "bg-teal-500/5" };
-  }, [painLevel, bioScoreLimit]);
+  }, [highPain, allTouched, bioScoreLimit]);
 
   /*
    * The visitor's own three slider positions, drawn as dials beside the
@@ -248,23 +248,33 @@ export default function DashboardPage() {
    * written out whole (never built from a variable) so Tailwind keeps them.
    */
   const readingDials = [
-    { key: 'down', label: 'Looking down', shown: `${romNeckFlexion}°`, scale: 'of 80°', pct: (romNeckFlexion / 80) * 100, ring: 'stroke-teal-700', text: 'text-teal-800' },
-    { key: 'turn', label: 'Turning your head', shown: `${romNeckRotation}°`, scale: 'of 90°', pct: (romNeckRotation / 90) * 100, ring: 'stroke-teal-700', text: 'text-teal-800' },
-    { key: 'pain', label: 'How much it hurts', shown: `${painLevel}`, scale: 'of 10', pct: (painLevel / 10) * 100, ring: 'stroke-red-600', text: 'text-red-700' },
+    { key: 'down', label: 'Looking down', shown: `${romNeckFlexion}°`, scale: 'of 80°', pct: (romNeckFlexion / 80) * 100, ring: 'stroke-teal-700', text: 'text-teal-800', set: touched.down },
+    { key: 'turn', label: 'Turning your head', shown: `${romNeckRotation}°`, scale: 'of 90°', pct: (romNeckRotation / 90) * 100, ring: 'stroke-teal-700', text: 'text-teal-800', set: touched.turn },
+    { key: 'pain', label: 'How much it hurts', shown: `${painLevel}`, scale: 'of 10', pct: (painLevel / 10) * 100, ring: 'stroke-red-600', text: 'text-red-700', set: touched.pain },
   ];
-
-  /*
-   * The visit summary. This used to wait 1.8 seconds, play beeps and show a
-   * random "CT6-REHAB-######" number beside claims of encryption and a
-   * therapist "pre-briefed" - none of which happened. It is built at once,
-   * here, and dated; nothing is sent to the clinic.
-   */
-  const handleGenerateTriage = () => {
-    trackClick("Make visit summary");
-    setTriageReport({
-      date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-    });
-    showToast("Your summary is ready. It stays on this device, and nothing has been sent anywhere.", "success");
+  const sheet: VisitSheetData | null = sheetDate
+    ? { date: sheetDate, ...mine, ticked: exercises.filter((ex) => ex.completed), exercises: exercises.length, words, tidy }
+    : null;
+  const copySheet = async () => {
+    if (!sheet) return;
+    trackClick('Copy visit note');
+    const text = visitSheetText(sheet);
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Older browsers, and pages not on https.
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.appendChild(box);
+      box.select();
+      ok = document.execCommand('copy');
+      box.remove();
+    }
+    setCopied(ok);
+    if (ok) setSaid('Your note is copied. Paste it into an email or a message.');
+    else showToast('This browser would not copy the note. You can still print it, or select the words on the sheet.', 'error');
   };
 
   /*
@@ -456,11 +466,12 @@ export default function DashboardPage() {
                   * real buttons, so a keyboard can open them too.
                   */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                   {MILESTONE_TITLES.map((m, i) => (
+                   {STAGE_TITLES.map((m, i) => (
                          <button
                            type="button"
                            key={i}
-                           onClick={(e) => { milestoneOpenerRef.current = e.currentTarget; setSelectedMilestone(i); playAcousticPing(440, 0.08, 'triangle'); }}
+                           aria-haspopup="dialog"
+                           onClick={() => { setSelectedMilestone(i); playAcousticPing(440, 0.08, 'triangle'); }}
                            className="w-full text-left flex flex-col gap-3 p-4 rounded-2xl bg-slate-50 hover:bg-teal-50/30 border border-transparent hover:border-teal-100 hover:shadow-md cursor-pointer transition-all duration-300 relative group"
                          >
                             <span className="flex items-center gap-3 w-full">
@@ -479,121 +490,13 @@ export default function DashboardPage() {
                    ))}
                 </div>
 
-                {/* MIL_DETAIL OVERLAY (Upgrade 1 Modal dialog) */}
-                <AnimatePresence>
-                  {selectedMilestone !== null && (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
-                      onClick={() => setSelectedMilestone(null)}
-                    >
-                      <motion.div
-                        ref={milestoneDialogRef}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="milestone-title"
-                        tabIndex={-1}
-                        initial={{ scale: 0.95, y: 15 }}
-                        animate={{ scale: 1, y: 0 }}
-                        exit={{ scale: 0.95, y: 15 }}
-                        className="bg-white rounded-[2.5rem] p-5 sm:p-8 max-w-md w-full border border-slate-100 shadow-2xl relative space-y-6"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {/* Brackets */}
-                        <div className="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-slate-200"></div>
-                        <div className="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-slate-200"></div>
-
-                        <div className="space-y-2">
-                          <span className="text-[0.8125rem] font-semibold text-teal-800 ">Example stage {selectedMilestone + 1}</span>
-                          <h3 id="milestone-title" className="text-2xl font-bold font-display text-slate-900 tracking-tight">
-                            {MILESTONE_TITLES[selectedMilestone]}
-                          </h3>
-                        </div>
-
-                        {/*
-                          * Every verdict that stood here is gone: "Physiological
-                          * discharge approved", "(Discharge Ready)", named therapies
-                          * "required", and a request to push the neck past 85° and
-                          * 75° "to approve this milestone". The visitor's own
-                          * readings are shown as they are, never graded.
-                          */}
-                        <div className="space-y-4 text-xs leading-relaxed text-slate-600">
-                          {selectedMilestone === 0 && (
-                            <>
-                              <p>Sample: the first sore, tender stage has settled. Your practitioner decides when you are ready to move on.</p>
-                              <div className="p-3.5 bg-emerald-50 rounded-xl border border-emerald-100 text-emerald-800 font-medium">
-                                {/* This line named a clinician who does not work here,
-                                    and dated a verification that never happened. */}
-                                Status: <span className="font-bold">Sample milestone</span> — your practitioner sets real targets with you in clinic.
-                              </div>
-                            </>
-                          )}
-                          {selectedMilestone === 1 && (
-                            <>
-                              <p>Being able to look down and turn your head both ways without your shoulders joining in.</p>
-                              <div className="space-y-2.5 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                                <div className="flex justify-between items-center">
-                                  <span>Looking down (your slider):</span>
-                                  <span className="font-mono font-bold text-slate-800">{romNeckFlexion}°</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                  <span>Turning your head (your slider):</span>
-                                  <span className="font-mono font-bold text-slate-800">{romNeckRotation}°</span>
-                                </div>
-                              </div>
-                              <div className="p-3.5 bg-slate-50 text-slate-700 rounded-xl border border-slate-100 font-medium leading-relaxed space-y-2">
-                                <p>Your practitioner decides when you have reached this stage.</p>
-                                <p>There is no number to reach here. Do not push your neck further to change these readings. Your practitioner will set targets that suit you.</p>
-                              </div>
-                            </>
-                          )}
-                          {selectedMilestone === 2 && (
-                            <>
-                              <p>Gentle strengthening, when your practitioner says you are ready.</p>
-                              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                                <div className="flex justify-between">
-                                  <span>Ticked on the practice list:</span>
-                                  <span className="font-bold text-slate-800">{completedCount} of {exercises.length}</span>
-                                </div>
-                                <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden" aria-hidden="true">
-                                  <div className="bg-teal-600 h-full" style={{ width: `${Math.round((completedCount / exercises.length) * 100)}%` }}></div>
-                                </div>
-                              </div>
-                              <div className="p-3.5 bg-slate-50 text-slate-700 rounded-xl border border-slate-100 leading-relaxed">
-                                This stage is an example. Your practitioner will tell you when to start strengthening work.
-                              </div>
-                            </>
-                          )}
-                          {selectedMilestone === 3 && (
-                            <>
-                              <p>Getting ready to finish treatment is a decision you and your practitioner make together.</p>
-                              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-center">
-                                <span>Your pain score (your slider):</span>
-                                <span className="font-mono font-bold text-slate-800">
-                                  {painLevel} out of 10
-                                </span>
-                              </div>
-                              <div className="p-3.5 bg-slate-50 text-slate-700 rounded-xl border border-slate-100 leading-relaxed space-y-2">
-                                <p>Only your practitioner can say when treatment can finish.</p>
-                                <p>If your pain is not settling, tell your practitioner. If it is severe or getting worse, call the clinic or NHS 111.</p>
-                              </div>
-                            </>
-                          )}
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => setSelectedMilestone(null)}
-                          className="w-full py-4 bg-slate-950 hover:bg-slate-800 text-white rounded-2xl text-[0.8125rem] font-semibold transition-colors cursor-pointer"
-                        >
-                          Close
-                        </button>
-                      </motion.div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <StageDialog
+                  stage={selectedMilestone}
+                  onClose={closeMilestone}
+                  readings={mine}
+                  ticked={completedCount}
+                  exercises={exercises.length}
+                />
              </div>
         </div>
       </section>
@@ -713,17 +616,18 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 <div className="flex justify-between items-center text-sm">
                   <label htmlFor="neck-looking-down" className="font-bold text-slate-700">Looking down</label>
-                  <span className="font-mono text-teal-700 font-bold whitespace-nowrap shrink-0">{romNeckFlexion}° <span className="text-xs text-slate-600">/ 80°</span></span>
+                  <span className="text-base tabular-nums text-teal-800 font-bold whitespace-nowrap shrink-0">{touched.down ? <>{romNeckFlexion}° <span className="text-sm text-slate-600">/ 80°</span></> : <span className="text-slate-600">Not set yet</span>}</span>
                 </div>
                 <input
                   type="range"
                   id="neck-looking-down"
-                  aria-valuetext={`${romNeckFlexion} degrees of 80`}
+                  aria-valuetext={touched.down ? `${romNeckFlexion} degrees of 80` : 'not set yet'}
                   min="20"
                   max="80"
                   value={romNeckFlexion}
-                  onChange={(e) => setRomNeckFlexion(Number(e.target.value))}
-                  className="w-full accent-teal-700 h-2 bg-slate-100 rounded-lg cursor-pointer"
+                  onChange={(e) => { setRomNeckFlexion(Number(e.target.value)); touch('down'); }}
+                  onPointerUp={() => touch('down')}
+                  className={cn("w-full h-2 bg-slate-100 rounded-lg cursor-pointer", touched.down ? "accent-teal-700" : "accent-slate-500")}
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span>Stiff (20°)</span>
@@ -734,17 +638,18 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 <div className="flex justify-between items-center text-sm">
                   <label htmlFor="neck-turning" className="font-bold text-slate-700">Turning your head</label>
-                  <span className="font-mono text-teal-700 font-bold whitespace-nowrap shrink-0">{romNeckRotation}° <span className="text-xs text-slate-600">/ 90°</span></span>
+                  <span className="text-base tabular-nums text-teal-800 font-bold whitespace-nowrap shrink-0">{touched.turn ? <>{romNeckRotation}° <span className="text-sm text-slate-600">/ 90°</span></> : <span className="text-slate-600">Not set yet</span>}</span>
                 </div>
                 <input
                   type="range"
                   id="neck-turning"
-                  aria-valuetext={`${romNeckRotation} degrees of 90`}
+                  aria-valuetext={touched.turn ? `${romNeckRotation} degrees of 90` : 'not set yet'}
                   min="30"
                   max="90"
                   value={romNeckRotation}
-                  onChange={(e) => setRomNeckRotation(Number(e.target.value))}
-                  className="w-full accent-teal-700 h-2 bg-slate-100 rounded-lg cursor-pointer"
+                  onChange={(e) => { setRomNeckRotation(Number(e.target.value)); touch('turn'); }}
+                  onPointerUp={() => touch('turn')}
+                  className={cn("w-full h-2 bg-slate-100 rounded-lg cursor-pointer", touched.turn ? "accent-teal-700" : "accent-slate-500")}
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span>Stiff (30°)</span>
@@ -755,17 +660,18 @@ export default function DashboardPage() {
               <div className="md:col-span-2 space-y-4 pt-2">
                 <div className="flex justify-between items-center text-sm">
                   <label htmlFor="pain-score" className="font-bold text-slate-700">How much it hurts (0-10)</label>
-                  <span className="font-mono text-red-700 font-bold">{painLevel} <span className="text-xs text-slate-600">/ 10</span></span>
+                  <span className="text-base tabular-nums text-red-700 font-bold whitespace-nowrap shrink-0">{touched.pain ? <>{painLevel} <span className="text-sm text-slate-600">/ 10</span></> : <span className="text-slate-600">Not set yet</span>}</span>
                 </div>
                 <input
                   type="range"
                   id="pain-score"
-                  aria-valuetext={`${painLevel} out of 10`}
+                  aria-valuetext={touched.pain ? `${painLevel} out of 10` : 'not set yet'}
                   min="0"
                   max="10"
                   value={painLevel}
-                  onChange={(e) => setPainLevel(Number(e.target.value))}
-                  className="w-full accent-red-500 h-2 bg-slate-100 rounded-lg cursor-pointer"
+                  onChange={(e) => { setPainLevel(Number(e.target.value)); touch('pain'); }}
+                  onPointerUp={() => touch('pain')}
+                  className={cn("w-full h-2 bg-slate-100 rounded-lg cursor-pointer", touched.pain ? "accent-red-500" : "accent-slate-500")}
                 />
                 <div className="flex justify-between text-[0.8125rem] font-bold text-slate-600 ">
                   <span className="text-teal-700">None (0)</span>
@@ -803,11 +709,17 @@ export default function DashboardPage() {
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h4 className="text-sm font-semibold text-slate-800">Your readings at a glance</h4>
-              <p className="text-xs font-medium text-slate-600">Your sliders, drawn as dials. Not saved.</p>
+              {touched.down || touched.turn || touched.pain ? (
+                <button type="button" onClick={clearReadings} className="min-h-11 -my-2 sm:px-3 sm:-mr-3 rounded-lg text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">
+                  Clear my readings
+                </button>
+              ) : (
+                <p className="text-sm font-medium text-slate-600">Your sliders, drawn as dials. Not saved.</p>
+              )}
             </div>
             <div className="grid grid-cols-3 gap-3 sm:gap-6">
               {readingDials.map((d) => {
-                const fill = Math.max(0, Math.min(100, d.pct));
+                const fill = d.set ? Math.max(0, Math.min(100, d.pct)) : 0;
                 return (
                   <div key={d.key} className="flex flex-col items-center text-center">
                     <div className="relative w-full max-w-[96px] aspect-square">
@@ -829,8 +741,14 @@ export default function DashboardPage() {
                         )}
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className={cn("font-display font-black text-xl sm:text-2xl leading-none", d.text)}>{d.shown}</span>
-                        <span className="mt-0.5 text-[0.8125rem] font-bold leading-none text-slate-600">{d.scale}</span>
+                        {d.set ? (
+                          <>
+                            <span className={cn("font-display font-black text-xl sm:text-2xl leading-none", d.text)}>{d.shown}</span>
+                            <span className="mt-0.5 text-[0.8125rem] font-bold leading-none text-slate-600">{d.scale}</span>
+                          </>
+                        ) : (
+                          <span className="text-[0.8125rem] font-semibold text-slate-600">Not set</span>
+                        )}
                       </div>
                     </div>
                     <span className="mt-2 text-xs font-bold leading-snug text-slate-700">{d.label}</span>
@@ -844,9 +762,13 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 @lg:grid-cols-12 gap-6 items-center p-6 bg-slate-50 border border-slate-100 rounded-2xl shadow-inner font-sans">
             <div className="@lg:col-span-5 flex flex-col justify-center items-center text-center p-3 border-b @lg:border-b-0 @lg:border-r border-slate-200">
               <span className="text-[0.8125rem] font-semibold text-slate-600 ">Movement score</span>
-              <span className={cn("text-5xl font-display font-black my-2", bioScoreLimit > 70 ? "text-emerald-700" : bioScoreLimit > 45 ? "text-amber-700" : "text-red-700")}>
-                {bioScoreLimit}%
-              </span>
+              {allTouched ? (
+                <span className={cn("text-5xl font-display font-black my-2", bioScoreLimit > 70 ? "text-emerald-700" : bioScoreLimit > 45 ? "text-amber-700" : "text-red-700")}>
+                  {bioScoreLimit}%
+                </span>
+              ) : (
+                <span className="my-3 text-base font-semibold text-slate-700">Shown once all three are set</span>
+              )}
               <span className="text-sm font-bold text-slate-600 ">A guide, not a diagnosis</span>
             </div>
 
@@ -855,12 +777,18 @@ export default function DashboardPage() {
               * discomfort", a screen reader hears the call-the-clinic-or-111
               * line too, not just a sighted visitor.
               */}
-            <div className="@lg:col-span-7 space-y-2 pl-3" role="status" aria-live="polite">
-              <div className="flex items-center gap-2">
-                <AlertTriangle size={15} aria-hidden="true" className={cn(painLevel >= 7 ? "text-red-700" : "text-amber-700")} />
-                <span className={cn("text-sm font-semibold  ", advice.color)}>{advice.status}</span>
+            <div className="@lg:col-span-7 @lg:pl-3">
+              <div className="space-y-2" role="status" aria-live="polite">
+                <div className="flex items-center gap-2">
+                  {(highPain || allTouched)
+                    ? <AlertTriangle size={18} aria-hidden="true" className={cn("shrink-0", highPain ? "text-red-700" : "text-amber-700")} />
+                    : <Info size={18} aria-hidden="true" className="shrink-0 text-teal-700" />}
+                  <span className={cn("text-base font-semibold", advice.color)}>{advice.status}</span>
+                </div>
+                <p className="text-sm text-slate-700 leading-relaxed">{advice.desc}</p>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">{advice.desc}</p>
+              {/* Always on show; with a high score it moves into the advice above. */}
+              {!highPain && <p className="mt-2 text-sm text-slate-700 leading-relaxed">{URGENT_ADVICE}</p>}
             </div>
           </div>
         </div>
@@ -874,200 +802,102 @@ export default function DashboardPage() {
         * random reference number. None of that was true - the clinic offers no
         * telehealth and nothing here is ever sent. It now says what it does.
         */}
-      <section className="bg-slate-950 rounded-[2rem] sm:rounded-[3rem] text-white p-6 sm:p-12 lg:p-16 relative overflow-hidden group holographic-border">
-          <div className="absolute inset-0 neural-grid opacity-[0.08]" />
-          <div className="absolute top-0 left-1/3 w-[300px] h-[300px] bg-teal-500/10 rounded-full blur-[90px] pointer-events-none" />
+      <section className="sea-quiet rounded-[2rem] sm:rounded-[3rem] text-white p-5 sm:p-10 xl:p-14">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 xl:gap-14">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-base font-semibold text-teal-200">
+              <Printer size={18} aria-hidden="true" /> Print for your visit
+            </p>
+            <h3 className="mt-3 text-4xl xl:text-5xl font-display font-medium leading-[1.08] text-white tracking-tight text-balance">
+              A summary to bring to your appointment
+            </h3>
+            <p className="mt-5 text-slate-100 leading-relaxed text-lg">
+              Puts your slider readings, your pain score, the exercises you ticked and your notes on one sheet you can print and bring with you. It stays on this device, and nothing is sent to the clinic.
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-base text-slate-100">
+              <li className="flex items-center gap-2"><CheckCircle2 size={18} className="text-teal-300" aria-hidden="true" /> Stays on this device</li>
+              <li className="flex items-center gap-2"><ShieldCheck size={18} className="text-teal-300" aria-hidden="true" /> Nothing is sent anywhere</li>
+            </ul>
 
-          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
-            <div className="space-y-6 max-w-2xl">
-              <span className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-slate-950/70 text-teal-300 font-bold text-[0.8125rem] border border-teal-300/40">
-                <Printer size={12} /> Print for your visit
-              </span>
-              <h3 className="text-4xl md:text-5xl font-display font-bold leading-tight text-white mb-2 tracking-tight [word-spacing:0.08em]">
-                A summary to bring to <br/>your appointment
-              </h3>
-              <p className="text-slate-300 leading-relaxed text-lg">
-                Puts your slider readings, your pain score, the exercises you ticked and your notes on one sheet you can print and bring with you. It stays on this device, and nothing is sent to the clinic.
+            <div className="mt-8 border-t border-white/20 pt-8">
+              <h4 className="text-2xl font-display font-medium text-white tracking-tight">Notes for your visit</h4>
+              <p className="mt-2 text-base text-slate-100 leading-relaxed">
+                Write down what you have noticed, in your own words. "Tidy up my notes" sets them out as a short, tidy list you can bring to your appointment. It is a draft for you to check, not a medical record.
               </p>
-
-              <div className="flex flex-wrap gap-6 text-sm text-slate-300">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-teal-400" aria-hidden="true" /> Stays on this device
-                </div>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck size={16} className="text-teal-400" aria-hidden="true" /> Nothing is sent anywhere
-                </div>
+              <label htmlFor="soap-symptoms" className="mt-5 mb-2 block text-base font-semibold text-white">What you have noticed</label>
+              <textarea
+                id="soap-symptoms"
+                value={words}
+                onChange={(e) => { setWords(e.target.value); setCopied(false); }}
+                rows={5}
+                className="w-full min-h-36 resize-y rounded-2xl border-2 border-slate-300 bg-[#fbfdfc] p-4 text-[1.0625rem] leading-relaxed text-slate-900 placeholder:text-slate-600"
+                placeholder="For example: stiff neck in the mornings, worse after driving..."
+              />
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => openSheet(true)}
+                  className="min-h-14 rounded-2xl border border-white/40 bg-slate-950/40 px-3 text-base font-semibold whitespace-nowrap text-white transition-colors hover:bg-slate-950/70 flex items-center justify-center gap-2"
+                >
+                  <Sparkles size={18} aria-hidden="true" /> Tidy up my notes
+                </button>
+                <button
+                  type="button"
+                  ref={makeButton}
+                  onClick={() => openSheet(false)}
+                  className="min-h-14 rounded-2xl bg-teal-300 px-3 text-base font-semibold whitespace-nowrap text-slate-950 transition-colors hover:bg-teal-200 flex items-center justify-center gap-2"
+                >
+                  <ClipboardList size={20} aria-hidden="true" /> Make my summary
+                </button>
               </div>
             </div>
+          </div>
 
-            <div className="flex flex-col items-center shrink-0 w-full lg:w-auto">
-              <AnimatePresence mode="wait">
-                {!triageReport ? (
-                  <motion.button
+          <div data-visit-sheet className="min-w-0 scroll-mt-24">
+            {sheet ? (
+              <div className="popup-rise">
+                <div className="mb-4 flex flex-wrap gap-3">
+                  {/* Prints the sheet only: see the print copy at the foot of this page. */}
+                  <button
                     type="button"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={handleGenerateTriage}
-                    className="min-h-16 w-full sm:w-[350px] bg-teal-300 hover:bg-teal-200 text-slate-950 font-semibold text-lg rounded-[2rem] shadow-glow-teal flex items-center justify-center gap-4 transition-all hover:-translate-y-1 active:scale-95 group/btn"
+                    onClick={() => { trackClick("Print visit summary"); window.print(); }}
+                    className="min-h-12 flex-1 rounded-xl bg-teal-300 px-4 text-base font-semibold text-slate-950 transition-colors hover:bg-teal-200 flex items-center justify-center gap-2 whitespace-nowrap"
                   >
-                    <ClipboardList className="group-hover/btn:scale-125 transition-transform text-slate-950" size={20} aria-hidden="true" />
-                    Make my summary
-                  </motion.button>
-                ) : (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    className="p-5 sm:p-8 bg-slate-900 border border-slate-800 rounded-[2rem] sm:rounded-[3rem] w-full sm:w-[390px] shadow-3xl text-slate-300 relative overflow-hidden group font-sans"
+                    <Printer size={18} aria-hidden="true" /> Print my summary
+                  </button>
+                  <button
+                    type="button"
+                    onClick={copySheet}
+                    className="min-h-12 flex-1 rounded-xl border border-white/40 bg-slate-950/40 px-4 text-base font-semibold text-white transition-colors hover:bg-slate-950/70 flex items-center justify-center gap-2 whitespace-nowrap"
                   >
-                    <div className="absolute inset-0 bg-teal-500/5 rounded-[2rem] sm:rounded-[3rem] pointer-events-none" />
-
-                    <div className="space-y-6">
-                      <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-                        <div>
-                          <h4 ref={focusOnMount} tabIndex={-1} className="text-sm font-bold text-white tracking-tight ">Summary for your appointment</h4>
-                          <p className="text-xs text-teal-300 mt-0.5 tabular-nums">Made on {triageReport.date}</p>
-                        </div>
-                        <CheckCircle2 className="text-teal-400" size={28} aria-hidden="true" />
-                      </div>
-
-                      {/*
-                        * PHYSICAL-LIKE SLIP - the visitor's own readings, shown
-                        * as they are. The (OK)/(LIMIT) grades that sat beside
-                        * them are gone: a page may not judge a neck from a
-                        * slider. The page's "movement score" is left off too -
-                        * it is this page's own rough formula, not a reading,
-                        * and does not belong on a sheet for a practitioner.
-                        */}
-                      <div className="bg-slate-950/60 p-3 sm:p-4 rounded-2xl border border-slate-900 text-[0.8125rem] text-slate-300 space-y-3">
-                        <div className="text-sm text-slate-300 font-semibold">Your own notes — not a clinical record</div>
-                        <div className="border-b border-dashed border-slate-700 pb-2">
-                          <div className="flex justify-between gap-3">
-                            <span className="text-slate-400">NAME:</span>
-                            <span className="text-white text-right">write on the printout</span>
-                          </div>
-                          <div className="flex justify-between gap-3">
-                            <span className="text-slate-400">CLINIC:</span>
-                            <span className="text-white text-right">{CLINIC.address.town} ({CLINIC.address.postcode})</span>
-                          </div>
-                        </div>
-
-                        <div className="space-y-1">
-                          <div className="flex justify-between gap-3">
-                            <span className="text-slate-400">LOOKING DOWN:</span>
-                            <span className="text-white tabular-nums">{romNeckFlexion}°</span>
-                          </div>
-                          <div className="flex justify-between gap-3">
-                            <span className="text-slate-400">TURNING YOUR HEAD:</span>
-                            <span className="text-white tabular-nums">{romNeckRotation}°</span>
-                          </div>
-                          <div className="flex justify-between gap-3">
-                            <span className="text-slate-400">PAIN:</span>
-                            <span className="text-white tabular-nums">{painLevel} out of 10</span>
-                          </div>
-                          <div className="flex justify-between gap-3">
-                            <span className="text-slate-400">EXERCISES:</span>
-                            <span className="text-white text-right">{completedCount} of {exercises.length} ticked</span>
-                          </div>
-                          <div className="flex justify-between gap-3">
-                            <span className="text-slate-400">YOUR NOTES:</span>
-                            <span className="text-teal-300">{soapNoteResult ? "Included" : "None yet"}</span>
-                          </div>
-                        </div>
-
-                      </div>
-
-
-                      <div className="flex gap-3">
-                        {/*
-                          * Prints the summary sheet only - see the print copy
-                          * portalled to <body> at the foot of this page.
-                          */}
-                        <button
-                          type="button"
-                          onClick={() => { trackClick("Print visit summary"); window.print(); }}
-                          className="flex-1 py-4 bg-teal-500 text-slate-950 hover:bg-teal-400 rounded-2xl font-semibold text-[0.8125rem] transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Printer size={13} aria-hidden="true" /> Print my summary
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTriageReport(null);
-                            showToast("Summary cleared. Press 'Make my summary' to build it again.", "info");
-                          }}
-                          className="px-4 py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-2xl font-semibold text-[0.8125rem] transition-colors cursor-pointer"
-                        >
-                          Clear
-                        </button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* AI SOAP CLINICAL NOTE GENERATOR (Upgrade) */}
-          <div className="relative z-10 mt-12 pt-12 border-t border-slate-900 grid grid-cols-1 lg:grid-cols-12 gap-8 font-sans">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 text-teal-300 font-bold text-[0.8125rem] border border-teal-500/20">
-                <Brain size={12} className="animate-pulse" /> Notes for your visit
-              </span>
-              <h4 className="text-xl font-display font-bold text-white tracking-tight">Tidy up your notes</h4>
-              <p className="text-sm text-slate-400 font-light leading-relaxed">
-                Write down what you have noticed, in your own words. This turns it into a short, tidy note you can bring to your appointment. It is a draft for you to check, not a medical record.
-              </p>
-
-              <div className="space-y-2">
-                <label htmlFor="soap-symptoms" className="text-[0.8125rem] text-slate-400 font-semibold block">What you have noticed</label>
-                <textarea
-                  id="soap-symptoms"
-                  value={soapSymptoms}
-                  onChange={(e) => setSoapSymptoms(e.target.value)}
-                  rows={3}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 focus:outline-none focus:border-teal-500 font-sans resize-none"
-                  placeholder="For example: stiff neck in the mornings, worse after driving..."
-                />
+                    {copied ? <CheckCircle2 size={18} className="text-teal-300" aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+                    {copied ? 'Copied' : 'Copy my note'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearSheet}
+                    className="min-h-12 rounded-xl border border-white/40 px-5 text-base font-semibold text-white transition-colors hover:bg-slate-950/40"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div id="visit-sheet" className="rounded-2xl bg-[#fbfdfc] p-5 sm:p-8 shadow-2xl">
+                  <VisitSheet data={sheet} titleRef={sheetTitle} />
+                </div>
+                <p className="mt-3 text-base text-slate-100">This is a draft. Check it before you share it. It changes as you move the sliders or edit your notes.</p>
               </div>
-
-              <button
-                type="button"
-                onClick={handleGenerateSoapNote}
-                disabled={isGeneratingSoap}
-                className="focus-inset w-full h-12 bg-white/5 hover:bg-white/10 text-white rounded-xl text-[0.8125rem] font-semibold transition-all cursor-pointer border border-white/10 hover:border-white/20 active:scale-95 flex items-center justify-center gap-2"
-              >
-                {isGeneratingSoap ? <RefreshCw size={13} className="animate-spin text-teal-400" /> : <Sparkles size={13} />}
-                {isGeneratingSoap ? "Tidying..." : "Tidy up my notes"}
-              </button>
-            </div>
-
-            <div className="lg:col-span-7 bg-slate-900/40 border border-slate-900 rounded-3xl p-6 pt-10 relative flex flex-col justify-between text-[0.8125rem] leading-relaxed text-slate-400 overflow-hidden h-full min-h-[250px]">
-              <div className="absolute top-4 right-5 text-[0.8125rem] font-black tracking-widest text-slate-400">DRAFT</div>
-              
-              <div className="space-y-4 overflow-y-auto max-h-[280px] pr-2 scrollbar-thin">
-                {soapNoteResult ? (
-                  <div className="space-y-3 font-sans text-slate-300">
-                    <div className="p-3.5 bg-teal-500/5 border border-teal-500/15 rounded-xl flex items-center justify-between text-[0.8125rem]">
-                      <span className="font-bold text-teal-500">Draft ready. Check it before you share it.</span>
-                      <span className="text-[0.8125rem] font-mono text-slate-500"></span>
-                    </div>
-                    <pre className="whitespace-pre-wrap font-sans text-sm leading-6 text-slate-200 bg-slate-950 p-4 rounded-xl border border-slate-900/80">{soapNoteResult}</pre>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center text-center py-12 space-y-3">
-                    <Brain className="text-slate-700" size={32} />
-                    <p className="text-xs text-slate-400 max-w-sm">
-                      Nothing drafted yet. Write what you have noticed, then press "Tidy up my notes".
-                    </p>
-                  </div>
-                )}
+            ) : (
+              <div className="flex h-full min-h-64 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/30 p-8 text-center">
+                <ClipboardList className="text-teal-200" size={36} strokeWidth={1.5} aria-hidden="true" />
+                <p className="mt-4 max-w-xs text-base text-slate-100 leading-relaxed">
+                  Your sheet will appear here. Write what you have noticed, then press "Make my summary".
+                </p>
               </div>
-            </div>
+            )}
           </div>
+        </div>
       </section>
+      <p role="status" className="sr-only">{said}</p>
 
       {/* NEW SECTION: AI Systems Diagnostic & Technical Audit Hub */}
       <section className="space-y-6">
@@ -1257,56 +1087,10 @@ export default function DashboardPage() {
         * exists only while a summary does, so an ordinary Ctrl+P on this page
         * without a summary still prints the page as before.
         */}
-      {triageReport && typeof document !== 'undefined' && createPortal(
-        <div id="visit-summary-print" className="hidden">
-          <style>{PRINT_CSS}</style>
-
-          {/* Letterhead. The emblem is inline SVG in a single ink so it prints
-              on any printer whether or not "background graphics" is ticked. */}
-          <div className="vs-header">
-            <div className="vs-brand">
-              <div className="vs-brand-name">{CLINIC.name}</div>
-              <div className="vs-title">Notes for my appointment</div>
-            </div>
-            <svg className="vs-emblem" viewBox="0 0 92 92" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-              <rect x="2" y="2" width="88" height="88" rx="26" fill="none" stroke="#000" strokeWidth="3" />
-              <text x="46" y="60" fontFamily="Georgia, 'Times New Roman', serif" fontSize="34" fontWeight="700" fill="#000" textAnchor="middle" letterSpacing="-1">CT6</text>
-            </svg>
-          </div>
-
-          <p>Made on {triageReport.date} with the Recovery Tools page on the clinic's website. These are my own notes, not a clinical record.</p>
-          <p className="vs-name">Name: <span className="vs-line" /></p>
-
-          <div className="vs-head">My readings</div>
-          <ul>
-            <li>Looking down: {romNeckFlexion}°</li>
-            <li>Turning my head: {romNeckRotation}°</li>
-            <li>Pain: {painLevel} out of 10</li>
-          </ul>
-
-          <div className="vs-head">Practice exercises I ticked ({completedCount} of {exercises.length})</div>
-          {completedCount > 0 ? (
-            <ul>
-              {exercises.filter(ex => ex.completed).map(ex => (
-                <li key={ex.id}>{ex.title} ({ex.sets})</li>
-              ))}
-            </ul>
-          ) : (
-            <p>None ticked.</p>
-          )}
-
-          {soapNoteResult && (
-            <>
-              <div className="vs-head">My notes</div>
-              <pre>{soapNoteResult}</pre>
-            </>
-          )}
-
-          {/* Letterhead footer. Fixed, so it repeats at the foot of every
-              printed sheet. Details come from CLINIC, never typed here. */}
-          <div className="vs-footer">
-            {CLINIC.name} · {CLINIC.addressLine} · {CLINIC.telephone} · {CLINIC.website.replace(/^https?:\/\//, '')}
-          </div>
+      {sheet && typeof document !== 'undefined' && createPortal(
+        <div id="visit-summary-print" className="hidden" aria-hidden="true">
+          <style>{VISIT_PRINT_CSS}</style>
+          <VisitSheet data={sheet} />
         </div>,
         document.body
       )}
@@ -1314,34 +1098,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-/**
- * Print rules for the visit summary. Rendered inside the print copy itself,
- * so they exist only while a summary does. Unlayered, so they beat every
- * Tailwind layer (the `hidden` utility and preflight's list and heading
- * resets). Points, not rem: the site's text-size setting scales the root
- * font, and a printed sheet should not depend on it. Black on white, so it
- * reads the same whether or not "background graphics" is ticked.
- */
-const PRINT_CSS = `
-#visit-summary-print { display: none; }
-@media print {
-  @page { margin: 15mm; }
-  html, body { background: #fff !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
-  body > :not(#visit-summary-print) { display: none !important; }
-  #visit-summary-print { display: block !important; color: #000 !important; background: #fff !important; font: 12pt/1.5 Arial, Helvetica, sans-serif !important; padding-bottom: 28pt; }
-  #visit-summary-print * { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
-  #visit-summary-print .vs-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16pt; border-bottom: 2pt solid #000; padding-bottom: 8pt; margin-bottom: 12pt; }
-  #visit-summary-print .vs-brand-name { font-family: 'Outfit', Arial, Helvetica, sans-serif; font-size: 12pt; font-weight: 700; letter-spacing: 0.4pt; margin: 0; }
-  #visit-summary-print .vs-emblem { width: 52pt; height: 52pt; flex: none; }
-  #visit-summary-print .vs-title { font-family: 'Outfit', Arial, Helvetica, sans-serif; font-size: 20pt; font-weight: 700; margin: 2pt 0 0; }
-  #visit-summary-print .vs-head { font-family: 'Outfit', Arial, Helvetica, sans-serif; font-size: 13pt; font-weight: bold; margin: 14pt 0 4pt; padding-bottom: 2pt; border-bottom: 1px solid #000; }
-  #visit-summary-print .vs-footer { position: fixed; left: 0; right: 0; bottom: 0; border-top: 1pt solid #000; padding-top: 4pt; font-size: 9pt; line-height: 1.3; text-align: center; }
-  #visit-summary-print p { margin: 0 0 4pt; }
-  #visit-summary-print ul { margin: 0; padding-left: 18pt; list-style: disc; }
-  #visit-summary-print li { margin: 0 0 2pt; }
-  #visit-summary-print pre { white-space: pre-wrap; font: inherit; margin: 0; }
-  #visit-summary-print .vs-name { margin-top: 8pt; }
-  #visit-summary-print .vs-line { display: inline-block; width: 80mm; border-bottom: 1px solid #000; }
-}
-`;

@@ -1474,3 +1474,14 @@ html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
     html:not(.still-pages) .page-arrive { animation: page-arrive 0.25s ease-out; }
   }
 }
+
+/*
+ * POP-UPS ARRIVE (StageDialog, the guide viewer, the film windows).
+ * Only the arrival moves. There is no closing movement, so nothing can be left
+ * covering the page. Put these on wrappers, never on the element that takes
+ * focus: :focus-visible sets animation to none, and it would replay on blur.
+ */
+.popup-shade { animation: popup-shade 0.22s ease-out both; }
+.popup-rise { animation: popup-rise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes popup-shade { from { opacity: 0; } }
+@keyframes popup-rise { from { transform: translateY(18px) scale(0.98); } }
