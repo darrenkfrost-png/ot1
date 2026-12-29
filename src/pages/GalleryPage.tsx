@@ -6,7 +6,7 @@ import { VIDEOS } from '../data/resources';
 import { motion, AnimatePresence } from 'motion/react';
 import { useMemo, useState, useCallback, useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, X, Download, Home, Play, Sparkles, Maximize2, RotateCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Download, Home, Play, Sparkles, Maximize2, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { Link } from 'react-router-dom';
 import { useAddressFilters } from '../hooks/useAddressFilters';
@@ -94,13 +94,20 @@ function downloadWithStrip(href: string, index: number) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(art, 0, 0, w, artH);
-        ctx.fillStyle = '#0f172a'; // slate-900
+        ctx.fillStyle = '#06303a'; // the site's deep sea
         ctx.fillRect(0, artH, w, stripH);
         const pad = Math.round(stripH * 0.16);
         let textX = pad;
         if (mark) {
           const em = stripH - pad * 2;
-          ctx.drawImage(mark, pad, artH + pad, em, em);
+          // The emblem's picture is wide, so its middle square is cut to a circle, never squeezed.
+          const side = Math.min(mark.naturalWidth, mark.naturalHeight);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pad + em / 2, artH + pad + em / 2, em / 2, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(mark, (mark.naturalWidth - side) / 2, (mark.naturalHeight - side) / 2, side, side, pad, artH + pad, em, em);
+          ctx.restore();
           textX = pad * 2 + em;
         }
         ctx.textBaseline = 'top';
@@ -115,7 +122,7 @@ function downloadWithStrip(href: string, index: number) {
         ctx.font = `400 ${f2}px Inter, system-ui, sans-serif`;
         ctx.fillText(CLINIC.addressLine, textX, y);
         y += Math.round(f2 * 1.35);
-        ctx.fillText(`${CLINIC.telephone}  ·  ${CLINIC.website}`, textX, y);
+        ctx.fillText(`${CLINIC.telephone}  ·  ${CLINIC.website.replace(/^https?:\/\//, '')}`, textX, y);
         canvas.toBlob((blob) => {
           if (!blob) { downloadRaw(href, index); return; }
           const url = URL.createObjectURL(blob);
@@ -200,6 +207,7 @@ function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>) {
 }
 
 const ALL = 'All guides';
+const VIEWER_BUTTON = 'flex items-center justify-center shrink-0 w-12 h-12 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-teal-200 transition-colors focus-visible:outline-teal-300';
 const GUIDE_CHOICES: BodyOption[] = [{ label: ALL, lit: [], look: null }, ...GUIDE_PLACES].map(({ label, lit, look }) => ({ id: label, label, lit, look }));
 
 export default function GalleryPage() {
@@ -238,32 +246,70 @@ export default function GalleryPage() {
    * so turning one does not leave the next one crooked.
    */
   const [rotation, setRotation] = useState(0);
+  const [larger, setLarger] = useState(false);
 
   const rotate = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
+    setLarger(false);
     setRotation((current) => (current + 90) % 360);
   }, []);
 
   const close = useCallback(() => {
     setSelectedIndex(null);
     setIsFilmOpen(false);
+    setLarger(false);
     setRotation(0);
   }, []);
 
   useScrollLock(anyDialogOpen);
   useBackToClose(anyDialogOpen, close);
 
-  const next = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
+  /*
+   * Next and Previous walk through the guides on show, so somebody who chose
+   * "Foot and ankle" is never led off into headaches. selectedIndex stays the
+   * guide's place in the full list, because its name and download depend on it.
+   */
+  const step = useCallback((by: 1 | -1) => {
     setRotation(0);
-    setSelectedIndex((prev) => (prev === null ? null : (prev + 1) % GALLERY_IMAGES.length));
-  }, []);
+    setSelectedIndex((now) => {
+      if (now === null) return null;
+      const at = filteredImages.indexOf(GALLERY_IMAGES[now]);
+      return GALLERY_IMAGES.indexOf(filteredImages[(at + by + filteredImages.length) % filteredImages.length]);
+    });
+  }, [filteredImages]);
 
-  const prev = useCallback((e?: React.MouseEvent) => {
-    e?.stopPropagation();
+  /* Larger: the guide at its full size, moved about by scrolling. The choice is
+     kept from one guide to the next, for somebody who needs it every time. */
+  const stage = useRef<HTMLDivElement>(null);
+  // The spot that was tapped comes to the middle; from the button it is the top, centred.
+  const spot = useRef({ x: 0.5, y: 0 });
+  const resize = useCallback((e: React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const onGuide = e.currentTarget instanceof HTMLImageElement && r.width > 0 && r.height > 0;
+    spot.current = onGuide ? { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height } : { x: 0.5, y: 0 };
     setRotation(0);
-    setSelectedIndex((prev) => (prev === null ? null : (prev - 1 + GALLERY_IMAGES.length) % GALLERY_IMAGES.length));
+    setLarger((was) => !was);
   }, []);
+  useEffect(() => {
+    const box = stage.current;
+    box?.scrollTo({ left: spot.current.x * box.scrollWidth - box.clientWidth / 2, top: spot.current.y * box.scrollHeight - box.clientHeight / 2, behavior: 'instant' });
+    spot.current = { x: 0.5, y: 0 };
+    if (larger) stage.current?.focus({ preventScroll: true });
+  }, [larger, selectedIndex]);
+
+  // One finger, clearly sideways, and never while a larger guide is being moved about.
+  const finger = useRef<{ x: number; y: number } | null>(null);
+  const swipe = {
+    onTouchStart: (e: React.TouchEvent) => { finger.current = e.touches.length === 1 && !larger ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const from = finger.current;
+      finger.current = null;
+      if (!from || filteredImages.length < 2) return;
+      const x = e.changedTouches[0].clientX - from.x;
+      const y = e.changedTouches[0].clientY - from.y;
+      if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) step(x < 0 ? 1 : -1);
+    },
+  };
 
   const download = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
@@ -282,13 +328,14 @@ export default function GalleryPage() {
         return;
       }
       if (selectedIndex === null) return;
-      if (e.key === 'ArrowRight') next();
-      if (e.key === 'ArrowLeft') prev();
+      // A larger guide uses the arrow keys to move about.
+      if (e.key === 'ArrowRight' && !larger) step(1);
+      if (e.key === 'ArrowLeft' && !larger) step(-1);
       if (e.key === 'r' || e.key === 'R') rotate();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex, isFilmOpen, close, next, prev, rotate]);
+  }, [selectedIndex, isFilmOpen, close, step, rotate, larger]);
 
   return (
     <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6">
@@ -454,67 +501,91 @@ export default function GalleryPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             ref={guideDialogRef}
-            className="fixed inset-0 z-[var(--z-modal)] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4"
-            onClick={close}
+            className="fixed inset-0 z-[var(--z-modal)] bg-slate-950 flex flex-col text-white"
             role="dialog"
             aria-modal="true"
-            aria-label={`Patient guide ${selectedIndex + 1} of ${GALLERY_IMAGES.length}: ${guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
+            aria-label={`Patient guide: ${guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
           >
-            {/* One top bar: the page counter on the left, the controls on the
-                right, clear of a phone's notch via the safe-area inset. */}
+            {/* Rows, not layers: name and controls, then the guide, then (on a
+                phone) the arrows. Nothing lies over the words being read. */}
             <div
-              className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between gap-2 px-4 pb-4 [@media(max-height:480px)]:items-start"
-              style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
+              className="shrink-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 sm:px-6 pb-2"
+              style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
             >
-              <div className="text-white font-mono text-sm tracking-widest bg-slate-950/75 px-3 py-1 rounded-full">
-                {selectedIndex + 1} / {GALLERY_IMAGES.length}
-              </div>
-              <div className="flex items-center gap-1 rounded-full bg-slate-950/75 px-1 [@media(max-height:480px)]:flex-col [@media(max-height:480px)]:gap-0">
-                <button
-                  aria-label={`Rotate this guide (currently ${rotation} degrees)`}
-                  title="Rotate — or press R"
-                  className="text-white hover:text-teal-400 p-2 transition"
-                  onClick={rotate}
-                >
-                  <RotateCw size={28} />
+              <p aria-live="polite" className="min-w-0 flex-1 basis-40 leading-snug">
+                <span className="block font-semibold line-clamp-2">{guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}</span>
+                <span className="block text-sm text-teal-100">
+                  {filteredImages.indexOf(GALLERY_IMAGES[selectedIndex]) + 1} of {filteredImages.length}{place === ALL ? '' : `, ${place}`}
+                </span>
+              </p>
+              <div className="ml-auto flex items-center gap-1 sm:gap-2">
+                <button type="button" aria-pressed={larger} aria-label="Larger" title="Larger" className={cn(VIEWER_BUTTON, 'sm:w-auto sm:px-4 gap-2 font-semibold', larger && 'bg-teal-300 text-slate-950 hover:bg-white hover:text-slate-950')} onClick={resize}>
+                  {larger ? <ZoomOut size={22} aria-hidden="true" /> : <ZoomIn size={22} aria-hidden="true" />}
+                  <span className="hidden sm:inline">Larger</span>
                 </button>
-                <button aria-label="Download this guide" className="text-white hover:text-teal-400 p-2 transition" onClick={download}><Download size={28} /></button>
-                <button aria-label="Close guide" className="text-white hover:text-teal-400 p-2 transition" onClick={close}><X size={28} /></button>
+                <button type="button" aria-label={`Turn this guide (now at ${rotation} degrees)`} title="Turn, or press R" className={VIEWER_BUTTON} onClick={rotate}><RotateCw size={22} aria-hidden="true" /></button>
+                <button type="button" aria-label="Download this guide" title="Download" className={VIEWER_BUTTON} onClick={download}><Download size={22} aria-hidden="true" /></button>
+                <button type="button" aria-label="Close guide" title="Close" className={VIEWER_BUTTON} onClick={close}><X size={24} aria-hidden="true" /></button>
               </div>
             </div>
 
-            <button aria-label="Previous guide" className="absolute z-10 left-3 md:left-6 [@media(max-height:480px)]:left-3 [@media(max-height:480px)]:bottom-4 rounded-full bg-slate-950/75 text-white hover:text-teal-300 p-1 md:p-2 transition-transform hover:scale-110" onClick={prev}><ChevronLeft size={48} /></button>
-            <button aria-label="Next guide" className="absolute z-10 right-3 md:right-6 [@media(max-height:480px)]:right-3 [@media(max-height:480px)]:bottom-4 rounded-full bg-slate-950/75 text-white hover:text-teal-300 p-1 md:p-2 transition-transform hover:scale-110" onClick={next}><ChevronRight size={48} /></button>
-
-            <motion.img
-              key={selectedIndex}
-              initial={{ scale: 0.9, opacity: 0 }}
-              /* Rotation goes through motion, not an inline style: motion owns
-                 the transform on this element and would overwrite it. */
-              animate={{ scale: 1, opacity: 1, rotate: rotation }}
-              transition={{ rotate: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
-              src={GALLERY_IMAGES[selectedIndex]}
-              alt={`${CLINIC.name} patient guide: ${guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
-              width={isWideGuide(GALLERY_IMAGES[selectedIndex]) ? 1400 : 788}
-              height={isWideGuide(GALLERY_IMAGES[selectedIndex]) ? 788 : 1400}
-              /*
-               * A rotated element keeps its original layout box, so at 90 or
-               * 270 degrees the picture would spill off the screen unless the
-               * limits are swapped: its width is now bound by the height of
-               * the viewport, and vice versa.
-               */
-              className={cn(
-                'object-contain shadow-2xl border border-white/5 rounded-lg',
-                rotation % 180 === 0 ? 'max-w-full max-h-full' : 'max-w-[88vh] max-h-[88vw]'
+            <div className="flex-1 min-h-0 flex items-stretch md:gap-4 md:px-4" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+              {filteredImages.length > 1 && (
+                <button type="button" aria-label="Previous guide" className={cn(VIEWER_BUTTON, 'hidden md:flex self-center w-14 h-14')} onClick={() => step(-1)}><ChevronLeft size={32} aria-hidden="true" /></button>
               )}
-              onClick={(e) => e.stopPropagation()}
-            />
-            {/* A wide guide on an upright phone is only as wide as the phone. */}
-            {isWideGuide(GALLERY_IMAGES[selectedIndex]) && rotation % 180 === 0 && (
-              <p className="absolute inset-x-6 bottom-10 text-center text-base text-white md:hidden landscape:hidden">
-                This guide is a wide one. Turn your phone on its side to read it larger.
+              <div
+                ref={stage}
+                tabIndex={larger ? 0 : -1}
+                role={larger ? 'region' : undefined}
+                aria-label={larger ? 'The guide, larger. Scroll to move around it.' : undefined}
+                {...swipe}
+                onClick={(e) => { if (e.target === e.currentTarget && !larger) close(); }}
+                className={cn(
+                  '[container-type:size] flex-1 min-w-0 grid place-items-center focus-visible:outline-teal-300 focus-visible:-outline-offset-4',
+                  larger ? 'overflow-auto overscroll-contain' : 'overflow-hidden place-content-center px-3 md:px-0'
+                )}
+              >
+                <motion.img
+                  key={selectedIndex}
+                  initial={{ scale: 0.96, opacity: 0 }}
+                  /* Rotation goes through motion, not an inline style: motion owns
+                     the transform on this element and would overwrite it. */
+                  animate={{ scale: 1, opacity: 1, rotate: rotation }}
+                  transition={{ rotate: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } }}
+                  src={GALLERY_IMAGES[selectedIndex]}
+                  alt={`${CLINIC.name} patient guide: ${guideLabel(GALLERY_IMAGES[selectedIndex], selectedIndex)}`}
+                  width={isWideGuide(GALLERY_IMAGES[selectedIndex]) ? 1400 : 788}
+                  height={isWideGuide(GALLERY_IMAGES[selectedIndex]) ? 788 : 1400}
+                  /*
+                   * Bound by the room it has (cq units measure the box above). A
+                   * turned picture keeps its original layout box, so at 90 or 270
+                   * degrees its width is bound by the room's height, and vice versa.
+                   */
+                  className={cn(
+                    'rounded-lg',
+                    larger ? 'max-w-none cursor-zoom-out' : 'object-contain cursor-zoom-in',
+                    !larger && (rotation % 180 === 0 ? 'w-auto h-auto max-w-full max-h-[100cqh]' : 'w-auto h-auto max-w-[100cqh] max-h-[100cqw]')
+                  )}
+                  onClick={resize}
+                />
+              </div>
+              {filteredImages.length > 1 && (
+                <button type="button" aria-label="Next guide" className={cn(VIEWER_BUTTON, 'hidden md:flex self-center w-14 h-14')} onClick={() => step(1)}><ChevronRight size={32} aria-hidden="true" /></button>
+              )}
+            </div>
+
+            <div className="shrink-0 flex items-center justify-between gap-3 px-4 pt-2 md:pt-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+              {filteredImages.length > 1 && (
+                <button type="button" aria-label="Previous guide" className={cn(VIEWER_BUTTON, 'md:hidden')} onClick={() => step(-1)}><ChevronLeft size={26} aria-hidden="true" /></button>
+              )}
+              {/* A wide guide on an upright phone is only as wide as the phone. */}
+              <p className="flex-1 text-center text-sm text-teal-50 md:hidden">
+                {larger ? 'Drag to move around the guide.' : isWideGuide(GALLERY_IMAGES[selectedIndex]) ? 'A wide guide. Tap it to read it larger.' : 'Tap the guide to read it larger.'}
               </p>
-            )}
+              {filteredImages.length > 1 && (
+                <button type="button" aria-label="Next guide" className={cn(VIEWER_BUTTON, 'md:hidden')} onClick={() => step(1)}><ChevronRight size={26} aria-hidden="true" /></button>
+              )}
+            </div>
           </motion.div>
         )}
 

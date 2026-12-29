@@ -427,6 +427,40 @@ if (MOBILE) {
   check('the bottom bar fits at every text size', touching.length === 0, touching.join(', '));
 }
 
+// 6i. Next stays inside the chosen part, nothing lies over a guide, and it can be made larger.
+{
+  await enter('/gallery?part=Foot%20and%20ankle');
+  const tiles = page.locator('[aria-label^="Open guide"]');
+  await tiles.first().waitFor({ timeout: 8000 }).catch(() => {});
+  const shown = await tiles.evaluateAll((a) => a.map((e) => e.getAttribute('aria-label').replace('Open guide: ', '')));
+  await tiles.first().click();
+  const viewer = page.getByRole('dialog', { name: /^Patient guide/ });
+  await viewer.waitFor({ timeout: 8000 }).catch(() => {});
+  const seen = [];
+  for (let i = 0; i < shown.length; i++) {
+    seen.push((await viewer.getAttribute('aria-label')).replace('Patient guide: ', ''));
+    await viewer.locator('button[aria-label="Next guide"]:visible').click();
+    await page.waitForTimeout(80);
+  }
+  check('Next in the guides stays with the chosen part', shown.length > 1 && seen.join('|') === shown.join('|'), `${seen.length} guides`);
+  await page.waitForTimeout(400);
+  const measure = () => viewer.evaluate((d) => {
+    const i = d.querySelector('img').getBoundingClientRect();
+    const over = [...d.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width && r.left < i.right - 1 && i.left < r.right - 1 && r.top < i.bottom - 1 && i.top < r.bottom - 1; });
+    return { over: over.map((b) => b.getAttribute('aria-label')), width: Math.round(i.width), off: i.left < -1 || i.right > innerWidth + 1 || i.top < -1 || i.bottom > innerHeight + 1 };
+  });
+  const whole = await measure();
+  await viewer.getByRole('button', { name: /^Turn this guide/ }).click();
+  await page.waitForTimeout(500);
+  const turned = await measure();
+  check('no button lies over a guide, and it fits the screen both ways up', !whole.over.length && !whole.off && !turned.over.length && !turned.off, JSON.stringify([whole, turned]));
+  await viewer.getByRole('button', { name: 'Larger' }).click();
+  await page.waitForTimeout(300);
+  const big = await measure();
+  check('Larger makes a guide larger', big.width > whole.width * 1.3, `${whole.width}px to ${big.width}px`);
+  await page.keyboard.press('Escape');
+}
+
 // 7. A wrong address must not strand anyone.
 {
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });

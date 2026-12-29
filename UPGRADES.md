@@ -30,7 +30,12 @@ Anyone who asks for less movement gets a plain, instant change.
    designer's own notes ("Headline:", "Goal:", "Hero Illustration") are gone. Two
    guides that were lying on their side are the right way up. The originals are kept.
 
-## New since the live version (28 December)
+## New since the live version (29 December)
+**Patient Guides, opened:** Next and Previous stay with the part of the body you chose. A
+"Larger" button, or a tap on the guide, enlarges it. No button lies over the words. On a phone
+you can swipe to the next one. Saved copies carry a round clinic emblem, no longer squashed.
+
+## Went live on 29 December
 **A real body in place of the spine alone.** The front page shows a whole figure made
 from real scanned bones, with a proper head, jaw and teeth at the top. Twelve places can
 be pressed: head, jaw and teeth, neck, shoulders, upper back, arms and elbows, tummy,
