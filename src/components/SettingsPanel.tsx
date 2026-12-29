@@ -267,8 +267,19 @@ export default function SettingsPanel() {
                initial={{ opacity: 0, scale: 0.95, y: 20 }}
                animate={{ opacity: 1, scale: 1, y: 0 }}
                exit={{ opacity: 0, scale: 0.95, y: 20 }}
-               className="relative w-full max-w-5xl max-h-[90vh] glass-premium rounded-[2.5rem] shadow-2xl flex flex-col md:flex-row overflow-hidden border border-white/60 holographic-border outline-none"
+               className="relative w-full max-w-5xl max-h-[92dvh] glass-premium rounded-[2.5rem] shadow-2xl flex flex-col md:flex-row overflow-hidden border border-white/60 holographic-border outline-none"
             >
+               {/* The way out stays put: the title and the X above, Reset and Apply
+                   below, and only the settings themselves scroll between them.
+                   All of it used to scroll away, with no way out in sight. */}
+               <div className="md:hidden flex h-14 shrink-0 items-center px-5 bg-white/60 font-display text-lg font-semibold text-slate-900">Settings</div>
+               <button
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close settings"
+                  className="absolute top-1 right-2 md:top-4 md:right-6 z-20 grid h-12 w-12 place-items-center rounded-full bg-white/80 hover:bg-slate-100 text-slate-700 hover:text-slate-900 transition-all active:scale-90"
+               >
+                  <X size={24} aria-hidden="true" />
+               </button>
                {/* Sidebar Tabs */}
                <div className="w-full md:w-72 bg-white/40 backdrop-blur-3xl border-b md:border-b-0 md:border-r border-white/40 p-3 md:p-8 grid grid-cols-4 md:flex md:flex-col gap-1.5 md:gap-3 md:overflow-y-auto shrink-0 hide-scrollbar z-10">
                   <div className="hidden md:flex items-center gap-4 mb-8 px-2">
@@ -286,15 +297,8 @@ export default function SettingsPanel() {
                </div>
 
                {/* Content Area */}
-               <div className="flex-1 p-5 sm:p-8 md:p-12 overflow-y-auto bg-white/60 backdrop-blur-2xl custom-scrollbar relative z-10">
-                  <button
-                     onClick={() => setIsOpen(false)}
-                     aria-label="Close settings"
-                     className="absolute top-3 right-3 md:top-8 md:right-8 p-3 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition-all active:scale-90"
-                  >
-                     <X size={24} />
-                  </button>
-
+               <div className="flex-1 min-h-0 flex flex-col bg-white/60 backdrop-blur-2xl relative z-10 md:pt-16 short:pt-0!">
+               <div className="flex-1 min-h-0 p-5 sm:p-8 md:px-12 md:pt-2 md:pb-8 overflow-y-auto overscroll-contain custom-scrollbar">
                   <div className="max-w-3xl">
                      {activeTab === 'theme' && (
                         <div className="space-y-12 pb-10 tab-enter">
@@ -865,21 +869,22 @@ export default function SettingsPanel() {
                      )}
                   </div>
 
-                  <div className="mt-8 pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-6 shrink-0 bg-white/50 backdrop-blur-sm -mx-8 -mb-8 px-8 py-8 md:-mx-12 md:-mb-12 md:px-12 md:py-8">
-                      <div className="flex flex-col">
+               </div>
+                  <div className="border-t border-slate-200 flex items-center justify-between gap-6 shrink-0 bg-white/80 px-4 py-3 sm:px-8 lg:px-12 lg:py-5 short:py-2!">
+                      <div className="hidden lg:flex flex-col">
                         <span className="text-sm font-bold text-slate-900">Reset all settings</span>
                         <span className="text-xs text-slate-600">Puts every setting back to how it started.</span>
                       </div>
-                      <div className="flex gap-4 w-full sm:w-auto">
+                      <div className="flex gap-3 w-full lg:w-auto">
                          <button 
                             onClick={handleReset}
-                            className="flex-1 sm:flex-none px-6 py-3.5 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-2xl font-bold text-[0.8125rem] transition-all border border-slate-100"
+                            className="flex-1 lg:flex-none whitespace-nowrap px-4 lg:px-6 py-3.5 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 rounded-2xl font-bold text-[0.8125rem] transition-all border border-slate-100"
                          >
-                            Reset
+                            Reset<span className="lg:hidden"> all</span>
                          </button>
                          <button 
                             onClick={handleClose}
-                            className="flex-1 sm:flex-none px-10 py-3.5 bg-slate-950 text-white hover:bg-slate-800 rounded-2xl font-bold text-[0.8125rem] transition-all shadow-xl shadow-slate-900/20 active:translate-y-0.5"
+                            className="flex-1 lg:flex-none whitespace-nowrap px-4 lg:px-10 py-3.5 bg-slate-950 text-white hover:bg-slate-800 rounded-2xl font-bold text-[0.8125rem] transition-all shadow-xl shadow-slate-900/20 active:translate-y-0.5"
                          >
                             Apply & Close
                          </button>

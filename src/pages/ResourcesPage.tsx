@@ -411,7 +411,7 @@ export default function ResourcesPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             ref={videoDialogRef}
-            className="fixed inset-0 z-[var(--z-modal)] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-8"
+            className="fixed inset-0 z-[var(--z-modal)] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-8"
             onClick={() => closeVideo()}
             role="dialog"
             aria-modal="true"
@@ -421,20 +421,24 @@ export default function ResourcesPage() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white p-10 rounded-[2.5rem] w-full max-w-2xl shadow-2xl relative" 
+              /* As wide as the screen allows, but never so wide that the film is
+                 taller than a phone held sideways. Anything left over scrolls, with
+                 the title and the X staying put. */
+              className="bg-white px-4 pb-4 sm:px-10 sm:pb-10 rounded-[1.75rem] sm:rounded-[2.5rem] w-full max-w-[max(20rem,min(56rem,calc((100dvh-13rem)*16/9)))] short:max-w-[calc((100dvh-5rem)*16/9)]! short:px-4! max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain shadow-2xl relative"
               onClick={(e) => e.stopPropagation()}
             >
-              <button
-                onClick={() => closeVideo()}
-                aria-label="Close video"
-                className="absolute top-6 right-6 p-2 bg-slate-100 hover:bg-slate-200 rounded-full transition"
-              >
-                <X size={20} />
-              </button>
+              <div className="sticky top-0 z-10 -mx-4 sm:-mx-10 px-4 sm:px-10 py-3 sm:pt-8 sm:pb-5 short:-mx-4! short:px-4! short:py-1! bg-white flex items-center justify-between gap-4">
+                <h3 className="text-lg sm:text-2xl leading-snug font-display font-semibold text-slate-900">{activeVideo.title}</h3>
+                <button
+                  onClick={() => closeVideo()}
+                  aria-label="Close video"
+                  className="grid h-12 w-12 shrink-0 place-items-center bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-full transition"
+                >
+                  <X size={22} aria-hidden="true" />
+                </button>
+              </div>
               
-              <h3 className="text-2xl font-display font-semibold text-slate-900 mb-6">{activeVideo.title}</h3>
-              
-              <div className="aspect-video bg-slate-950 rounded-2xl overflow-hidden mb-6 flex items-center justify-center relative">
+              <div className="aspect-video bg-slate-950 -mx-4 sm:mx-0 sm:rounded-2xl short:-mx-4! short:rounded-none! overflow-hidden mb-4 sm:mb-6 flex items-center justify-center relative">
                 {activeVideo.url.includes('youtube') || activeVideo.url.includes('vimeo') || activeVideo.url.includes('drive.google.com') ? (
                   <iframe 
                     src={
@@ -465,7 +469,7 @@ export default function ResourcesPage() {
                 href={activeVideo.url} 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="w-full flex items-center justify-center gap-2 py-3 bg-teal-700 hover:bg-teal-700 text-white rounded-2xl font-semibold transition-all"
+                className="w-full flex items-center justify-center gap-2 py-3 bg-teal-700 hover:bg-teal-800 text-white rounded-2xl font-semibold transition-all"
               >
                 {activeVideo.youtubeId ? 'Watch on YouTube' : 'Watch on external site'}
               </a>

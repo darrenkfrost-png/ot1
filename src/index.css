@@ -6,6 +6,9 @@
  */
 @import "tailwindcss";
 
+/* A phone held sideways: wide, with hardly any height. */
+@custom-variant short (@media (max-height: 500px));
+
 /*
  * Self-hosted typefaces.
  *
@@ -268,7 +271,7 @@
     --space-section: clamp(3rem, 8vw, 8rem);
     --layout-sidebar-width: 280px;
     --layout-sidebar-collapsed-width: 80px;
-    --layout-mobile-sidebar-width: 280px;
+    --layout-mobile-sidebar-width: min(20rem, 88vw);
     --layout-header-height: 80px;
     --layout-header-height-mobile: 72px;
     

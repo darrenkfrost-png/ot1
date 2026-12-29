@@ -279,7 +279,7 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile,
       {/* aria-expanded belongs on the buttons that control this panel (the
           menu button and the collapse button both carry it) — on the
           landmark itself it describes nothing a reader can use. */}
-      <div className="h-[var(--layout-header-height)] flex items-center px-6 border-b border-[var(--panel-border)] flex-none justify-between relative group/header overflow-hidden">
+      <div className="h-[var(--layout-header-height)] flex items-center gap-2 pl-5 pr-6 border-b border-[var(--panel-border)] flex-none justify-between relative group/header overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-r from-teal-500/5 to-transparent -translate-x-full group-hover/header:translate-x-0 transition-transform duration-700"></div>
         <div className="flex items-center relative z-10 min-w-0">
           {/* One brand lockup, shared with the footer (and the spec the door,
@@ -289,12 +289,24 @@ const Sidebar = ({ isCollapsed, onToggle, isMobile, isOpenMobile, onCloseMobile,
               12px/600 so it is no longer the smallest text on the site. */}
           <BrandLockup
             layout={(!isCollapsed || isMobile) ? 'horizontal' : 'mark'}
-            size={42}
+            size={isMobile ? 38 : 42}
             tone="panel"
             replayIntroOnClick
             still={still}
           />
         </div>
+        {isMobile && (
+          <button
+            onClick={() => {
+              onCloseMobile();
+              document.querySelector<HTMLElement>('button[aria-label="Open menu"]')?.focus();
+            }}
+            aria-label="Close menu"
+            className="focus-inset relative z-10 -mr-3 grid h-12 w-12 shrink-0 place-items-center rounded-full text-[var(--panel-text)] hover:bg-[var(--panel-hover)] transition-colors"
+          >
+            <X size={24} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {/* On a screen shorter than about 890px the nine entries plus the ribbon
           and the Collapse button no longer fit, so Questions and Contact sat

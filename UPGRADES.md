@@ -43,6 +43,8 @@ Book button beneath it and open the booking site by accident. The live version s
 grows bone by bone, with a nerve to each of four steps, in the clinic's own words from its Questions page.
 **Body drawings on treatment pages** are redrawn (foot, leg, neck), full size, and draw themselves in.
 **Keyboard outlines appear at once** instead of fading in.
+**The way out is always in reach.** Films fill a phone's width (359px, was 231) and fit whole when it is
+held sideways. Settings keeps its X, Reset and Apply & Close in view while you scroll. The phone menu has an X.
 **To replace:** the Sports Massage photograph has "123RF" watermarks across it, so it is an unpaid
 preview. It is not in the tunnel, but it is still on the treatment's own page and card.
 **Patient Guides, opened:** Next and Previous stay with the part of the body you chose. A
