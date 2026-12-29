@@ -341,8 +341,8 @@ export default function TreatmentDetailPage() {
                   when the card is stretched beside a long list, carries this
                   treatment's own drawing (spine, leg, foot or emblem) instead
                   of nothing. It holds no text, so contrast is unaffected. */}
-              <div className="relative flex-1 min-h-[3rem]" aria-hidden="true">
-                <TreatmentMotif treatmentId={t.id} className="absolute inset-0 m-auto h-full max-h-72 w-auto max-w-full text-white" opacity={18} />
+              <div className="drawn-by-light relative flex-1 min-h-44 xl:min-h-64" aria-hidden="true">
+                <TreatmentMotif treatmentId={t.id} className="absolute inset-0 m-auto h-full max-h-80 w-auto max-w-full text-white" opacity={75} />
               </div>
               {/* "Regulated Practice" used to sit on every treatment, massage,
                   foot care and hypnotherapy included. Only osteopathy is

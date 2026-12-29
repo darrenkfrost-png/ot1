@@ -1250,6 +1250,9 @@
   outline-offset: 2px;
   box-shadow: 0 0 0 7px #ffffff;
   animation: none;
+  /* At once, not faded in with whatever else the control animates: someone
+     tabbing quickly had moved on before it finished appearing. */
+  transition: none;
 }
 
 /*
@@ -1516,3 +1519,50 @@ html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
 }
 @keyframes depth-panel { from { transform: perspective(1500px) translate3d(0, 50px, -190px) rotateX(-9deg); } to { transform: none; } }
 @keyframes depth-card { from { transform: perspective(1100px) translate3d(0, 70px, -260px) rotateX(-22deg) rotateY(var(--lean)); } to { transform: none; } }
+
+/*
+ * DRAWN AS YOU SCROLL. The first visit on Find the Clinic, and the body drawing
+ * on each treatment page. The light keeps level with a line 70% of the way down
+ * the screen, so it always arrives just as you do. Nothing above these may use
+ * overflow: hidden, which would become the scroller they listen to and freeze
+ * them; use overflow-clip.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (update: fast) {
+    html:not(.still-pages) .visit-run { view-timeline: --visit block; }
+    html:not(.still-pages) .visit-line {
+      animation: visit-line linear both;
+      animation-timeline: --visit;
+      animation-range: cover 30vh cover calc(100% - 70vh);
+    }
+    html:not(.still-pages) .visit-bone {
+      animation: visit-bone linear both;
+      animation-timeline: --visit;
+      animation-range: cover calc(30vh + var(--f) * (100% - 100vh) - 30px) cover calc(30vh + var(--f) * (100% - 100vh) + 60px);
+    }
+    html:not(.still-pages) .visit-step { view-timeline: --step block; }
+    html:not(.still-pages) .visit-nerve,
+    html:not(.still-pages) .visit-words {
+      animation: visit-nerve linear both;
+      animation-timeline: --step;
+      animation-range: cover 30vh cover calc(30vh + 70px);
+      transform-origin: 0 50%;
+    }
+    html:not(.still-pages) .visit-words {
+      animation-name: visit-words;
+      animation-range: cover 8vh cover 34vh;
+    }
+    html:not(.still-pages) .drawn-by-light { view-timeline: --drawn block; }
+    html:not(.still-pages) .drawn-by-light :is(rect, line, path, circle) {
+      stroke-dasharray: 1 1.2;
+      animation: drawn-by-light linear both;
+      animation-timeline: --drawn;
+      animation-range: cover 12vh cover 62vh;
+    }
+  }
+}
+@keyframes visit-line { from { clip-path: inset(0 -20px 100% -20px); } to { clip-path: inset(0 -20px 0 -20px); } }
+@keyframes visit-bone { from { opacity: 0.16; transform: translateX(-14px) scale(0.6) rotate(-24deg); } 60% { filter: drop-shadow(0 0 10px #5eead4); } to { opacity: 1; transform: none; filter: drop-shadow(0 0 0 transparent); } }
+@keyframes visit-nerve { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes visit-words { from { transform: perspective(900px) translate3d(min(46px, 6vw), 0, -120px) rotateY(-16deg); } to { transform: none; } }
+@keyframes drawn-by-light { from { stroke-dashoffset: 1.06; } to { stroke-dashoffset: 0; } }

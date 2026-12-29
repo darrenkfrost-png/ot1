@@ -39,6 +39,10 @@ Anyone who asked for less movement gets the same pictures laid out flat.
 Patient Guides tilt up out of the distance as they arrive.
 **Double-tapping Enter is safe.** On a phone, a double tap on the front door used to land on the
 Book button beneath it and open the booking site by accident. The live version still does this.
+**Your first visit, drawn as you scroll** (Find the Clinic). The empty box is now a spine of light that
+grows bone by bone, with a nerve to each of four steps, in the clinic's own words from its Questions page.
+**Body drawings on treatment pages** are redrawn (foot, leg, neck), full size, and draw themselves in.
+**Keyboard outlines appear at once** instead of fading in.
 **To replace:** the Sports Massage photograph has "123RF" watermarks across it, so it is an unpaid
 preview. It is not in the tunnel, but it is still on the treatment's own page and card.
 **Patient Guides, opened:** Next and Previous stay with the part of the body you chose. A

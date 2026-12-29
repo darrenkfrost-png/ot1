@@ -31,12 +31,12 @@ export const SpineMotif: React.FC<MotifProps> = ({ className, opacity = 6 }) => 
       return (
         <g key={i} stroke="currentColor" strokeWidth="2">
           {/* vertebral body */}
-          <rect x={60 - width / 2} y={y} width={width} height="20" rx="7" />
+          <rect pathLength={1} x={60 - width / 2} y={y} width={width} height="20" rx="7" />
           {/* transverse processes */}
-          <line x1={60 - width / 2 - 13} y1={y + 10} x2={60 - width / 2} y2={y + 10} strokeLinecap="round" />
-          <line x1={60 + width / 2} y1={y + 10} x2={60 + width / 2 + 13} y2={y + 10} strokeLinecap="round" />
+          <line pathLength={1} x1={60 - width / 2 - 13} y1={y + 10} x2={60 - width / 2} y2={y + 10} strokeLinecap="round" />
+          <line pathLength={1} x1={60 + width / 2} y1={y + 10} x2={60 + width / 2 + 13} y2={y + 10} strokeLinecap="round" />
           {/* the disc below it */}
-          {i < 10 && <line x1={60 - width / 2 + 4} y1={y + 28} x2={60 + width / 2 - 4} y2={y + 28} strokeLinecap="round" opacity="0.55" />}
+          {i < 10 && <line pathLength={1} x1={60 - width / 2 + 4} y1={y + 28} x2={60 + width / 2 - 4} y2={y + 28} strokeLinecap="round" opacity="0.55" />}
         </g>
       );
     })}
@@ -55,12 +55,23 @@ export const NeckMotif: React.FC<MotifProps> = ({ className, opacity = 6 }) => (
     strokeWidth="2"
     strokeLinecap="round"
   >
-    <path d="M110 18c-15 0-24 10-24 24 0 12 6 18 6 26" />
-    <path d="M110 18c15 0 24 10 24 24 0 12-6 18-6 26" />
-    <path d="M92 68C64 76 34 96 20 128" />
-    <path d="M128 68c28 8 58 28 72 60" />
-    <path d="M110 70v78" opacity="0.5" />
-    <path d="M74 104c22 10 60 10 82 0" opacity="0.5" />
+    {/* the head, down to the jaw */}
+    <path pathLength={1} d="M92 74c-2-8-14-16-16-34C74 18 90 6 110 6s36 12 34 34c-2 18-14 26-16 34" />
+    <path pathLength={1} d="M84 56c6 14 16 20 26 20s20-6 26-20" opacity="0.6" />
+    {/* neck to shoulders */}
+    <path pathLength={1} d="M92 74c0 18-2 26-22 34-24 8-44 14-52 40-3 12-4 24-4 40" />
+    <path pathLength={1} d="M128 74c0 18 2 26 22 34 24 8 44 14 52 40 3 12 4 24 4 40" />
+    {/* the seven bones of the neck, collarbones and spine */}
+    <path pathLength={1} d="M103 84c4.2 4 9.8 4 14 0" opacity="0.75" />
+    <path pathLength={1} d="M102.5 92c4.5 4 10.5 4 15.0 0" opacity="0.75" />
+    <path pathLength={1} d="M102 100c4.8 4 11.2 4 16 0" opacity="0.75" />
+    <path pathLength={1} d="M101 108c5.4 4 12.6 4 18 0" opacity="0.75" />
+    <path pathLength={1} d="M100 116c6.0 4 14.0 4 20 0" opacity="0.75" />
+    <path pathLength={1} d="M99 124c6.6 4 15.4 4 22 0" opacity="0.75" />
+    <path pathLength={1} d="M98 133c7.2 4 16.8 4 24 0" opacity="0.75" />
+    <path pathLength={1} d="M104 146C84 138 60 142 34 132" opacity="0.7" />
+    <path pathLength={1} d="M116 146c20-8 44-4 70-14" opacity="0.7" />
+    <path pathLength={1} d="M110 142v48" opacity="0.5" />
   </svg>
 );
 
@@ -76,12 +87,14 @@ export const LegMotif: React.FC<MotifProps> = ({ className, opacity = 6 }) => (
     strokeWidth="2"
     strokeLinecap="round"
   >
-    <circle cx="70" cy="40" r="22" />
-    <path d="M70 62c-4 46 2 84 6 118" />
-    <circle cx="78" cy="196" r="16" />
-    <path d="M78 212c-2 44-6 82-8 118" />
-    <path d="M70 330c-6 22-10 40-10 56" />
-    <path d="M50 392h40" opacity="0.6" />
+    {/* thigh bone, with its ball and its two knuckles at the knee */}
+    <path pathLength={1} d="M52 26a20 20 0 1 0 14 36c4 40 2 78-2 112-2 12-12 16-12 28 0 10 12 14 20 8 8 6 24 4 24-8 0-12-10-16-12-28-4-36-2-74 6-108 6-12 6-28-6-34-10-4-16-2-22-4Z" />
+    {/* kneecap */}
+    <path pathLength={1} d="M62 206c0-8 6-13 12-13s12 5 12 13-6 14-12 14-12-6-12-14Z" opacity="0.7" />
+    {/* shin bone and the slim one beside it */}
+    <path pathLength={1} d="M52 230c10-6 34-6 44 0 2 10-8 16-12 26-6 34-4 76 0 108 0 10 4 14 2 22-8 4-20 4-26-2 0-34 0-92-2-126 0-10-10-16-6-28Z" />
+    <path pathLength={1} d="M100 240c6 4 4 12 0 18-2 40-2 82-6 118 2 8 0 14-4 18" opacity="0.6" />
+    <path pathLength={1} d="M48 404c18 8 42 8 60 0" opacity="0.5" />
   </svg>
 );
 
@@ -97,17 +110,14 @@ export const FootMotif: React.FC<MotifProps> = ({ className, opacity = 6 }) => (
     strokeWidth="2"
     strokeLinecap="round"
   >
-    {/* ankle down into the heel */}
-    <path d="M74 18c-4 26-2 44 4 58" />
-    <path d="M110 18c2 28 0 46-6 60" />
-    <path d="M78 76c-16 12-26 26-26 44 0 20 16 34 42 34" />
-    {/* the arch, which is the whole point of a foot */}
-    <path d="M94 154c34 0 62-6 88-16" opacity="0.75" />
-    <path d="M78 120c26 14 62 18 104 12" opacity="0.5" />
-    {/* toes */}
-    <path d="M182 138c14-2 26-6 36-12" />
-    <path d="M186 150c12-1 22-4 30-8" opacity="0.7" />
-    <circle cx="226" cy="126" r="7" opacity="0.65" />
+    {/* one outline: shin, heel, sole with its arch, toes and instep */}
+    <path pathLength={1} d="M66 8c2 26-2 44-10 62-10 20-22 40-18 62 3 18 22 26 44 24 26-2 38-20 62-20 24 0 36 16 62 18 20 2 34-4 36-14 2-12-14-20-34-26-34-10-66-24-82-46-8-12-10-34-8-60" />
+    {/* the bones that carry the arch */}
+    <path pathLength={1} d="M52 122c6-16 24-24 42-18 10 4 14 14 8 24-10 14-32 20-44 14-6-4-8-12-6-20Z" opacity="0.7" />
+    <path pathLength={1} d="M80 98c0-14 10-24 24-22 12 2 18 12 14 22" opacity="0.7" />
+    <path pathLength={1} d="M108 122c22-8 48-2 84 16" opacity="0.6" />
+    <path pathLength={1} d="M116 108c26-4 52 8 82 24" opacity="0.6" />
+    <path pathLength={1} d="M200 138c10 2 18 4 26 8" opacity="0.6" />
   </svg>
 );
 
@@ -119,8 +129,8 @@ export const EmblemWatermark: React.FC<MotifProps> = ({ className, opacity = 4 }
     className={cn('pointer-events-none select-none', className)}
     style={{ opacity: opacity / 100 }}
   >
-    <circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="4" />
-    <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" />
+    <circle pathLength={1} cx="50" cy="50" r="42" fill="none" stroke="currentColor" strokeWidth="4" />
+    <circle pathLength={1} cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.6" />
     <text
       x="50"
       y="50"

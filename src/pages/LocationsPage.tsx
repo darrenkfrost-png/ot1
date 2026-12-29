@@ -7,6 +7,7 @@ import { REVIEWS_SOURCE } from '../data/reviews';
 import { useAnalytics } from '../context/AnalyticsContext';
 import OpeningHours from '../components/OpeningHours';
 import PrintButton from '../components/PrintButton';
+import FirstVisit from '../components/FirstVisit';
 
 /*
  * One clinic, because there is one clinic.
@@ -177,7 +178,7 @@ export default function LocationsPage() {
         ))}
       </div>
 
-      <div className="bg-slate-900 rounded-[2.5rem] md:rounded-[4rem] p-6 pb-10 sm:p-12 md:p-16 lg:p-20 relative overflow-hidden group">
+      <div className="bg-slate-900 rounded-[2.5rem] md:rounded-[4rem] p-6 pb-10 sm:p-12 md:p-16 lg:p-20 relative overflow-clip group">
         {/*
           * This panel once promised "AI and voice-guided diagnostic hubs" and a
           * "100% Certified Spaces" figure — none of which exist. What is true:
@@ -233,21 +234,15 @@ export default function LocationsPage() {
                  </Link>
               </div>
            </div>
-           <div className="relative">
-              {/* Decoration only. This was a stock photograph of an empty
-                  operating theatre, and the clinic does no surgery. A quiet
-                  sea panel carries the rating. */}
-              <div className="aspect-[4/3] rounded-[3rem] overflow-hidden border border-white/10">
-                 <div className="hero-sea w-full h-full" />
-                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent"></div>
-              </div>
+           <div>
+              <FirstVisit />
               <a
                 href={REVIEWS_SOURCE.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="absolute -bottom-6 -left-3 sm:-left-6 bg-teal-700 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl text-white block hover:bg-teal-800 transition-colors"
+                className="mt-5 flex items-center gap-5 bg-teal-700 px-6 py-5 sm:px-8 rounded-[2rem] shadow-2xl text-white hover:bg-teal-800 transition-colors"
               >
-                 <div className="text-4xl font-bold mb-1">{REVIEWS_SOURCE.rating}</div>
+                 <div className="text-4xl font-bold">{REVIEWS_SOURCE.rating}</div>
                  {/* Full-strength white: at 80% opacity this small label on
                      teal-700 fell to about 4.1:1. */}
                  <div className="text-[0.8125rem] font-semibold ">{REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
