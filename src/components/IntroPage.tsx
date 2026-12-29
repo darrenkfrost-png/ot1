@@ -1,4 +1,5 @@
 import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'motion/react';
+import { ignoreSecondTap } from '../utils/secondTap';
 import { useState, useEffect, useRef, type RefObject } from 'react';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { GALLERY_IMAGES, smallImage } from '../data/images';
@@ -455,7 +456,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
           initial={{ opacity: 0, scale: calm ? 1 : 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 0.6 }}
-          onClick={onComplete}
+          onClick={(e) => { ignoreSecondTap(e); onComplete(); }}
           /* A held Enter key repeats. Without this, the press that skipped the
              film could carry straight on through the door as well. */
           onKeyDown={(e) => {

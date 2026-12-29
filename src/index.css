@@ -1487,3 +1487,32 @@ html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
 .popup-rise { animation: popup-rise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes popup-shade { from { opacity: 0; } }
 @keyframes popup-rise { from { transform: translateY(18px) scale(0.98); } }
+
+/*
+ * SCROLLING HAS DEPTH. Panels and picture cards lie back in the distance and
+ * stand up as they come onto the screen. The scrollbar itself drives it, inside
+ * the browser's own drawing, so it costs the page no script and always runs
+ * backwards when you scroll back. A browser without scroll timelines, and
+ * anyone who asked for less movement, gets the page flat and complete.
+ * Never put these on an element whose own `transform` something else sets.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (update: fast) {
+    html:not(.still-pages) .depth-panel {
+      animation: depth-panel linear both;
+      animation-timeline: view();
+      animation-range: cover 0px cover 46vh;
+      transform-origin: 50% 0;
+    }
+    html:not(.still-pages) .depth-card {
+      --lean: 9deg;
+      animation: depth-card linear both;
+      animation-timeline: view();
+      animation-range: cover 0px cover 40vh;
+      transform-origin: 50% 100%;
+    }
+    html:not(.still-pages) :nth-child(even) > .depth-card { --lean: -9deg; }
+  }
+}
+@keyframes depth-panel { from { transform: perspective(1500px) translate3d(0, 50px, -190px) rotateX(-9deg); } to { transform: none; } }
+@keyframes depth-card { from { transform: perspective(1100px) translate3d(0, 70px, -260px) rotateX(-22deg) rotateY(var(--lean)); } to { transform: none; } }

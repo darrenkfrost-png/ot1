@@ -245,7 +245,7 @@ export default function TreatmentsPage() {
               whileInView={CARD_SHOWN}
               viewport={CARD_VIEWPORT}
             >
-              <Link to={`/treatments/${t.id}`} state={hurts ? { place: hurts.id } : undefined} className="block group h-full">
+              <Link to={`/treatments/${t.id}`} state={hurts ? { place: hurts.id } : undefined} className="depth-card block group h-full">
                 <div className="relative bg-white rounded-[2.5rem] p-7 border border-slate-100 shadow-sm shadow-slate-200/50 hover:shadow-2xl hover:shadow-teal-900/10 hover:-translate-y-2 hover:border-teal-100 transition-all duration-500 h-full flex flex-col overflow-hidden">
                   {/* The region this treatment concerns, faint behind the card
                       and a little clearer when you hover it. */}
@@ -395,7 +395,7 @@ export default function TreatmentsPage() {
           in places. It now sits on a deliberate dark panel (as the "Need
           assistance choosing?" panel below does), so the ground is known and
           the text can be light. The white review cards are unchanged. */}
-      <section className="relative overflow-hidden bg-slate-950 rounded-[2.5rem] md:rounded-[4rem] p-6 sm:max-[1360px]:p-10 min-[1360px]:p-16 space-y-12 md:space-y-16 text-white">
+      <section className="depth-panel relative overflow-hidden bg-slate-950 rounded-[2.5rem] md:rounded-[4rem] p-6 sm:max-[1360px]:p-10 min-[1360px]:p-16 space-y-12 md:space-y-16 text-white">
         <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[34rem] h-64 rounded-full bg-teal-500/10 blur-[110px] pointer-events-none" aria-hidden="true"></div>
         <div className="relative z-10 text-center space-y-4 max-w-3xl mx-auto">
           <span className="text-teal-300 font-bold text-sm  ">Patient Voices</span>
@@ -459,7 +459,7 @@ export default function TreatmentsPage() {
           squeezed: at p-24 + gap-24 each column was ~400px, the heading broke
           into three lines and the two buttons wrapped their own labels inside
           narrow boxes. */}
-      <section className="sea-quiet p-7 sm:p-12 lg:p-16 rounded-[2rem] md:rounded-[3rem] text-white relative overflow-hidden">
+      <section className="depth-panel sea-quiet p-7 sm:p-12 lg:p-16 rounded-[2rem] md:rounded-[3rem] text-white relative overflow-hidden">
         <div className="relative z-10 grid grid-cols-1 min-[1360px]:grid-cols-[1.1fr_0.9fr] gap-12 min-[1360px]:gap-16 items-center">
           <div className="space-y-10">
             <div className="space-y-6">
@@ -544,7 +544,7 @@ export default function TreatmentsPage() {
           paragraph fell to 1.06:1 where the fixed phone bar's shadow darkens
           the section. Light text on a dark ground can only get better when
           something darkens it. */}
-      <section className="bg-gradient-to-br from-teal-800 via-teal-800 to-teal-700 rounded-[2.5rem] md:rounded-[4rem] p-7 sm:p-12 md:p-20 text-white relative overflow-hidden group">
+      <section className="depth-panel bg-gradient-to-br from-teal-800 via-teal-800 to-teal-700 rounded-[2.5rem] md:rounded-[4rem] p-7 sm:p-12 md:p-20 text-white relative overflow-hidden group">
          {/* Film grain from the shared .noise-tile rule in index.css, a tile
              drawn locally. It used to be fetched from grainy-gradients.vercel.app,
              a stranger's demo site, which sent every visitor's IP address there

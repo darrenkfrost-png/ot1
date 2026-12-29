@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import HomeHero from '../components/HomeHero';
+import FlyThrough from '../components/journey/FlyThrough';
 import { TREATMENTS, PRACTITIONERS } from '../data';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { REVIEWS, REVIEWS_SOURCE } from '../data/reviews';
@@ -162,6 +163,10 @@ export default function HomePage() {
         })}
       </motion.section>
 
+      {/* Scroll and you fly down a tunnel of sea light, past what the clinic
+          offers, who you will see and the guides. */}
+      <FlyThrough still={calm} />
+
       {/* How treatment works. A calm dark panel, like "What we treat" below.
           The heading and the lead paragraph used to sit straight on the
           wallpaper behind a skewed pale polygon, so their ground ran from
@@ -171,7 +176,7 @@ export default function HomePage() {
           text in the top half), with a connector between them on a wide screen
           and a visible "Step n" label everywhere. The big 01/02/03 are
           decoration only, hidden from screen readers. */}
-      <section aria-labelledby="how-treatment-works" className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-slate-950 text-white p-5 sm:p-12 xl:p-16 shadow-2xl holographic-border">
+      <section aria-labelledby="how-treatment-works" className="depth-panel relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-slate-950 text-white p-5 sm:p-12 xl:p-16 shadow-2xl holographic-border">
         <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
           <div className="absolute inset-0 neural-grid opacity-20 mix-blend-screen"></div>
           <div className="absolute -left-40 -top-40 w-[560px] h-[560px] bg-teal-500/15 rounded-full blur-[160px]"></div>
@@ -288,7 +293,7 @@ export default function HomePage() {
       </section>
 
       {/* Real-Time Health Insights - Holographic Frame */}
-      <section className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-6 sm:p-12 xl:p-16 shadow-[0_20px_60px_-15px_rgba(6,48,58,0.1)] border border-white/80 relative overflow-hidden holographic-border">
+      <section className="depth-panel bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-6 sm:p-12 xl:p-16 shadow-[0_20px_60px_-15px_rgba(6,48,58,0.1)] border border-white/80 relative overflow-hidden holographic-border">
         <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-0"></div>
         <div className="absolute -top-[50%] -left-[10%] w-[120%] h-[200%] bg-gradient-to-br from-teal-500/5 via-transparent to-blue-500/5 pointer-events-none z-0 transform -rotate-12 blur-3xl"></div>
         
@@ -419,7 +424,7 @@ export default function HomePage() {
               transition={{ delay: i * 0.15, duration: 0.7, ease: "easeOut" }}
               className="group relative max-md:w-[74%] max-md:max-w-xs max-md:shrink-0 max-md:snap-start"
             >
-               <Link to={`/practitioners/${p.id}`} className="block">
+               <Link to={`/practitioners/${p.id}`} className="depth-card block">
                   <div className="relative aspect-[3/4] rounded-[2rem] md:rounded-[2.5rem] overflow-hidden mb-4 md:mb-6 bg-slate-900 shadow-[0_15px_40px_-10px_rgba(0,0,0,0.15)] group-hover:shadow-[0_25px_50px_-12px_rgba(20,184,166,0.3)] transition-all duration-700">
                       <img src={p.image} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s] ease-out" />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 from-10% via-slate-950/70 via-35% to-transparent to-65%"></div>
@@ -454,7 +459,7 @@ export default function HomePage() {
           column beside its photograph: "OR CALL 01227 366473" and "MONDAY TO
           SATURDAY" were cut off at the card edge. The photograph now sits on
           top of the card and the facts wrap to the card's own width. */}
-      <section className="bg-slate-950 rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-5 sm:p-12 lg:p-16 text-white relative overflow-hidden holographic-border shadow-2xl">
+      <section className="depth-panel bg-slate-950 rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] p-5 sm:p-12 lg:p-16 text-white relative overflow-hidden holographic-border shadow-2xl">
         {/* Animated Background Layers */}
         <div className="absolute inset-0 z-0 opacity-30">
            <div className="absolute inset-0 neural-grid opacity-40 mix-blend-screen pointer-events-none"></div>
@@ -574,7 +579,7 @@ export default function HomePage() {
           now run across the full width of the panel as their own row, so
           each one has room for its words (they were squeezed to ~220px beside
           the heading, five lines of text apiece). */}
-      <section className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(6,48,58,0.12)] border border-white/80 holographic-border">
+      <section className="depth-panel relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] lg:rounded-[4rem] bg-white text-slate-900 p-6 sm:p-12 lg:p-16 shadow-[0_20px_60px_-15px_rgba(6,48,58,0.12)] border border-white/80 holographic-border">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div className="absolute top-1/2 right-1/4 w-[600px] h-[600px] bg-teal-500/5 rounded-full blur-[140px]"></div>
           <div className="absolute -top-32 -left-32 w-[420px] h-[420px] bg-teal-300/15 rounded-full blur-[120px]"></div>

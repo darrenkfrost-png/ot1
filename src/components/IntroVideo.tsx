@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ignoreSecondTap } from '../utils/secondTap';
 import { motion, useIsPresent } from 'motion/react';
 import { SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useInertBehind } from './IntroPage';
@@ -246,7 +247,7 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
         </button>
 
         <button
-          onClick={finish}
+          onClick={(e) => { ignoreSecondTap(e); finish(); }}
           className="group flex items-center gap-3 px-6 h-12 rounded-2xl bg-white/10 hover:bg-teal-700 backdrop-blur-xl border border-white/20 hover:border-teal-500 text-white text-sm font-semibold transition-all active:scale-95 focus-visible:outline-teal-400"
         >
           Skip intro

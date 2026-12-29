@@ -385,8 +385,9 @@ export default function GalleryPage() {
               key={src}
               whileHover={{ scale: 1.03, zIndex: 10 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="flex flex-col rounded-[2rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium transition-shadow border border-white/60 crystal-glass"
+              className="h-full"
             >
+            <div className="depth-card h-full flex flex-col rounded-[2rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium transition-shadow border border-white/60 crystal-glass">
             <div
               /*
                * These are portrait guides, not square photographs. A square
@@ -440,6 +441,7 @@ export default function GalleryPage() {
             <figcaption aria-hidden="true" className="grow rounded-b-[2rem] bg-slate-950 px-4 pt-3 pb-4 text-sm font-medium leading-snug text-white">
               {guideLabel(src, GALLERY_IMAGES.indexOf(src))}
             </figcaption>
+            </div>
             </motion.figure>
           ))}
         </motion.div>

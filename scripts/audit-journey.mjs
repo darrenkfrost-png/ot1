@@ -67,7 +67,10 @@ async function enter(path = '/') {
     let clicked = false;
     for (const label of GATES) {
       const b = page.locator(`button:has-text("${label}")`).first();
-      if (await b.count().catch(() => 0)) {
+      /* Only while it is really there to press. A forced click on a door already
+         fading went through to the Book button beneath, opened the booking site
+         in a new tab, and left every later check measuring a hidden page. */
+      if (await b.count().catch(() => 0) && await b.evaluate((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).catch(() => false)) {
         await b.click({ force: true }).catch(() => {});
         await page.waitForTimeout(800);
         clicked = true;
@@ -460,6 +463,71 @@ if (MOBILE) {
   check('Larger makes a guide larger', big.width > whole.width * 1.3, `${whole.width}px to ${big.width}px`);
   await page.keyboard.press('Escape');
 }
+
+// 6j. The fly-through on the front page: scrolling moves you along it, every picture can be
+// reached and opened, Back returns to the same spot, and there is always a way past it.
+{
+  const FLY = 'section[aria-label^="Fly through"]';
+  await enter('/');
+  await page.locator(FLY).waitFor({ timeout: 8000 }).catch(() => {});
+  const along = (part) => page.evaluate(([sel, f]) => {
+    const e = document.querySelector(sel);
+    scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * f, behavior: 'instant' });
+  }, [FLY, part]);
+  const inView = () => page.evaluate((sel) => [...document.querySelectorAll(`${sel} [data-off="0"] a`)].map((x) => x.getAttribute('href')).join(), FLY);
+  await along(0.15);
+  await page.waitForTimeout(1200);
+  const early = await inView();
+  await along(0.55);
+  await page.waitForTimeout(1200);
+  const later = await inView();
+  check('scrolling flies past different pictures', !!early && !!later && early !== later, `${early.split(',').length} then ${later.split(',').length} in view`);
+
+  const cards = page.locator(`${FLY} a[href^="/practitioners/"]`);
+  await cards.nth(1).evaluate((x) => x.focus({ focusVisible: true }));
+  await page.waitForTimeout(900);
+  const spot = await cards.nth(1).evaluate((x) => { const r = x.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; return { cx, cy, wide: r.width, hit: x.contains(document.elementFromPoint(cx, cy)) }; });
+  check('tabbing to a picture brings it to you, ready to press', spot.hit && spot.wide > 150, `${Math.round(spot.wide)}px wide`);
+  const [stood, href] = await cards.nth(1).evaluate((x) => [scrollY, x.getAttribute('href')]);
+  await page.mouse.click(spot.cx, spot.cy);
+  await page.waitForURL(`**${href}`, { timeout: 8000 }).catch(() => {});
+  const opened = page.url().endsWith(href);
+  await page.waitForTimeout(900);
+  await page.goBack();
+  await page.waitForFunction((y) => Math.abs(scrollY - y) < 4, stood, { timeout: 8000 }).catch(() => {});
+  const home = await page.evaluate(() => scrollY);
+  check('a picture opens its page, and Back returns to that spot', opened && Math.abs(home - stood) < 4, `opened ${opened}, ${stood} then ${home}`);
+
+  await page.locator(`${FLY} button`, { hasText: 'Skip' }).click();
+  await page.waitForTimeout(700);
+  const past = await page.evaluate(() => { const r = document.querySelector('#how-treatment-works').getBoundingClientRect(); return r.top > 0 && r.top < innerHeight; });
+  check('Skip goes straight past the fly-through', past);
+}
+
+// 6k. A double tap on the front door only opens the door, never the booking site beneath it.
+{
+  const context = await browser.newContext({ viewport: MOBILE ? { width: 375, height: 812 } : { width: 1440, height: 960 }, hasTouch: MOBILE, isMobile: MOBILE, serviceWorkers: 'block' });
+  await context.route((u) => u.origin !== new URL(BASE).origin, (r) => r.abort());
+  const p = await context.newPage();
+  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  for (const name of [/^skip intro/i, /^enter/i]) {
+    const b = p.locator('button').filter({ hasText: name }).first();
+    await b.waitFor({ timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(900);
+    const r = await b.boundingBox();
+    if (!r) continue;
+    for (let tap = 0; tap < 2; tap++) {
+      if (MOBILE) await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+      else await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+      await p.waitForTimeout(250);
+    }
+    await p.waitForTimeout(700);
+  }
+  const inside = await p.evaluate(() => { const h = document.querySelector('main h1'); return !!h && !document.querySelector('[role="dialog"]'); });
+  check('a double tap on the front door opens only the door', inside && context.pages().length === 1, `${context.pages().length} tab(s), ${inside ? 'inside' : 'not inside'}`);
+  await context.close();
+}
+check('nothing opened a second tab along the way', page.context().pages().length === 1, page.context().pages().map((x) => x.url().slice(0, 60)).join(' | '));
 
 // 7. A wrong address must not strand anyone.
 {

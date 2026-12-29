@@ -214,7 +214,7 @@ export default function PractitionersPage() {
               viewport={CARD_VIEWPORT}
               transition={CARD_TRANSITIONS[i % 3]}
             >
-              <Link to={`/practitioners/${p.id}`} className="block group h-full">
+              <Link to={`/practitioners/${p.id}`} className="depth-card block group h-full">
                 <div className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] p-7 border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium hover:-translate-y-2 hover:border-teal-300 transition-all duration-500 h-full flex flex-col overflow-hidden holographic-border relative z-0">
                    <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-[-1]"></div>
                    {/* The name sits UNDER the photo. It used to lie over the foot of it
@@ -282,7 +282,7 @@ export default function PractitionersPage() {
           2.6:1 and the grey paragraphs 4.1:1. It is now a deep-teal panel,
           like the dark panels on the home page, so every line has a ground
           that does not change. */}
-      <section className="relative overflow-hidden sea-quiet text-white rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center shadow-2xl">
+      <section className="depth-panel relative overflow-hidden sea-quiet text-white rounded-[2rem] sm:rounded-[3rem] p-6 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center shadow-2xl">
         <div className="order-2 lg:order-1 relative lg:self-stretch">
            <div className="aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[24rem] rounded-[2rem] overflow-hidden shadow-2xl relative group">
               {/* The clinic's own treatment photograph, shown as decoration, so
@@ -334,7 +334,7 @@ export default function PractitionersPage() {
         </div>
       </section>
 
-      <section className="bg-slate-900 rounded-[4rem] p-8 sm:p-12 md:p-20 text-white relative overflow-hidden text-center space-y-12">
+      <section className="depth-panel bg-slate-900 rounded-[4rem] p-8 sm:p-12 md:p-20 text-white relative overflow-hidden text-center space-y-12">
         <div className="relative z-10 max-w-2xl mx-auto space-y-6">
           {/* This said every member of the team was "fully registered with
               their respective clinical bodies". The clinic's site states
@@ -371,7 +371,7 @@ export default function PractitionersPage() {
           suits that light text (a pale one would have hidden it). It is now
           close to solid (it was 40%, so the wallpaper still showed through
           and the ground under the heading changed from line to line). */}
-      <section className="bg-slate-950/90 backdrop-blur-xl border border-white/10 rounded-[3rem] p-6 sm:p-8 md:p-16 space-y-12 shadow-inner">
+      <section className="depth-panel bg-slate-950/90 backdrop-blur-xl border border-white/10 rounded-[3rem] p-6 sm:p-8 md:p-16 space-y-12 shadow-inner">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pb-6 border-b border-white/15">
           <div className="space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 border border-teal-100 rounded-full text-[0.8125rem] font-semibold text-teal-800 ">

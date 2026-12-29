@@ -31,6 +31,16 @@ Anyone who asks for less movement gets a plain, instant change.
    guides that were lying on their side are the right way up. The originals are kept.
 
 ## New since the live version (29 December)
+**Fly through the clinic.** Scroll down the front page and you fly along a bending tunnel of
+sea light, past nine treatments, all six people and seven guides, to a Book button at the end.
+Press any picture to open it. Buttons jump to Treatments, People or Guides, or skip it.
+Anyone who asked for less movement gets the same pictures laid out flat.
+**Scrolling has depth.** Panels and picture cards on the front page, Treatments, Our Team and
+Patient Guides tilt up out of the distance as they arrive.
+**Double-tapping Enter is safe.** On a phone, a double tap on the front door used to land on the
+Book button beneath it and open the booking site by accident. The live version still does this.
+**To replace:** the Sports Massage photograph has "123RF" watermarks across it, so it is an unpaid
+preview. It is not in the tunnel, but it is still on the treatment's own page and card.
 **Patient Guides, opened:** Next and Previous stay with the part of the body you chose. A
 "Larger" button, or a tap on the guide, enlarges it. No button lies over the words. On a phone
 you can swipe to the next one. Saved copies carry a round clinic emblem, no longer squashed.
