@@ -95,7 +95,9 @@ export function usePageChange(preloaderFor: (path: string) => Preloader | undefi
     places.current.set(shown.key, window.scrollY);
 
     const backTo = how === 'POP' ? places.current.get(location.key) ?? 0 : 0;
-    const picture = pictureFor(location.pathname) ?? pictureFor(shown.pathname);
+    // Going back, the photo being left shrinks home to the place it was pressed.
+    const leaving = pictureFor(shown.pathname);
+    const picture = how === 'POP' && onScreen(leaving) ? leaving : pictureFor(location.pathname) ?? leaving;
     const isLatest = () => latest.current === location;
 
     const swap = async () => {

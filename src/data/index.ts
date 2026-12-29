@@ -428,6 +428,11 @@ export function practitionersFor(treatmentId: string): Practitioner[] {
   );
 }
 
+/** The same matches read the other way: what the clinic's pages say this person gives. Never add to it by hand. */
+export function treatmentsFor(practitionerId: string): Treatment[] {
+  return TREATMENTS.filter((t) => practitionersFor(t.id).some((p) => p.id === practitionerId));
+}
+
 /**
  * Parked, not deleted. Physiotherapy has a page on the clinic's own site but no
  * physiotherapist is named there or here, so it is not offered on this site.

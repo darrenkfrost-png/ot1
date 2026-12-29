@@ -394,6 +394,39 @@ const lookFor = async (words) => {
   check('the figure on Patient Guides filters them', /^\d+ guides? about: foot and ankle$/.test(told), told);
 }
 
+// 6g. A person's page leads on to what they give and to the rest of the team, and Back returns.
+{
+  await enter('/practitioners/alexandra-gibson');
+  const gives = await page.locator('[aria-labelledby="gives-heading"] a').evaluateAll((a) => a.map((e) => e.getAttribute('href')));
+  check('a person\'s page links to the treatment they give', gives.join() === '/treatments/hypnotherapy', gives.join() || 'none');
+  const others = page.locator('[aria-labelledby="others-heading"] li a');
+  check('a person\'s page shows the other five', (await others.count()) === 5, `${await others.count()} shown`);
+  await others.first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  const leftAt = await page.evaluate(() => scrollY);
+  await others.first().click();
+  const arrived = await page.waitForFunction(() => location.pathname === '/practitioners/adrian-hatcher' && /Adrian/.test(document.querySelector('#main-content h1')?.textContent ?? ''), null, { timeout: 8000 }).then(() => true, () => false);
+  await page.waitForTimeout(900);
+  await page.goBack();
+  const back = await page.waitForFunction((y) => /Alexandra/.test(document.querySelector('#main-content h1')?.textContent ?? '') && Math.abs(scrollY - y) < 40, leftAt, { timeout: 8000 }).then(() => true, () => false);
+  check('a face opens that person, and Back returns to the same place', arrived && back, `opened ${arrived}, back ${back}`);
+}
+
+// 6h. The bottom bar's words never touch, whatever made them larger (this phone's own setting, not ours).
+if (MOBILE) {
+  const touching = [];
+  for (const size of [16, 17.6, 20, 24]) {
+    await page.evaluate((s) => { document.documentElement.style.fontSize = `${s}px`; }, size);
+    await page.waitForTimeout(250);
+    touching.push(...await page.locator('[data-frame="dock"] a').evaluateAll((links, s) => {
+      const box = links.map((l) => ({ name: l.innerText.trim(), r: l.getBoundingClientRect() }));
+      return box.flatMap((a, i) => box.slice(i + 1).filter((b) => a.r.left < b.r.right - 0.5 && b.r.left < a.r.right - 0.5 && a.r.top < b.r.bottom - 0.5 && b.r.top < a.r.bottom - 0.5).map((b) => `${a.name}/${b.name} at ${s}px`));
+    }, size));
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  check('the bottom bar fits at every text size', touching.length === 0, touching.join(', '));
+}
+
 // 7. A wrong address must not strand anyone.
 {
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });

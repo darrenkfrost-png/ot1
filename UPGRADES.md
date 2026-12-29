@@ -47,6 +47,11 @@ travels in close, the bones warm, and the treatments the clinic lists for it app
 pain" lead with the clinic's own A&E and 999 answer, with no treatment beside it. 76 such
 phrases are now checked before every release.
 **Larger text fits.** With text at 150% the front page and the figure's names stay on the screen.
+**Our Team:** the name sits under each photo, so no face is hidden. No bio stops mid-sentence.
+**Each person's page:** a Book button beside their photo, pictures of the treatments they give,
+and the rest of the team along the bottom. Press a face and it grows into that person's portrait;
+Back shrinks it home.
+**The phone's bottom bar fits** when text is made larger, in the phone's settings or in ours.
 **Search answers in a patient's own words** ("bad back", "numbness", "parking").
 **Back keeps the tab you chose** on Treatments and Our Team.
 **Recovery Tools:** the visit sheet on screen and on paper now match, the recovery-stage

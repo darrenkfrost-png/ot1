@@ -217,39 +217,27 @@ export default function PractitionersPage() {
               <Link to={`/practitioners/${p.id}`} className="block group h-full">
                 <div className="bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2.5rem] p-7 border border-white/60 shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium hover:-translate-y-2 hover:border-teal-300 transition-all duration-500 h-full flex flex-col overflow-hidden holographic-border relative z-0">
                    <div className="absolute inset-0 neural-grid opacity-[0.03] pointer-events-none mix-blend-screen mix-blend-lighten z-[-1]"></div>
-                   <div className="aspect-[4/5] rounded-[2rem] overflow-hidden mb-8 relative bg-slate-900">
-                    <Photo src={p.image} alt={p.name} label={p.name} className="group-hover:scale-105 transition-transform duration-1000" />
-                    {/* Name, then role, in the same order as the profile page.
-                        The dark fade is sized by this text block, not by the
-                        photo, so a name that wraps onto two lines (Magdalena,
-                        Alexandra) still sits on a dark ground: with a fixed
-                        fade the role line rode up into the light part of the
-                        photo and read 3.8:1. The role is the last line, so it
-                        sits at the same height on every card. */}
-                    <div className="absolute inset-x-0 bottom-0 px-6 pb-6 pt-24 bg-gradient-to-t from-slate-950 via-slate-950/85 to-transparent">
+                   {/* The name sits UNDER the photo. It used to lie over the foot of it
+                       on a dark fade, which hid Alexandra's mouth and chin. */}
+                   <div className="rounded-[2rem] overflow-hidden mb-8 bg-slate-950">
+                   <div className="aspect-square overflow-hidden relative">
+                    <Photo src={p.image} alt={p.name} label={p.name} objectPosition="50% 25%" className="group-hover:scale-105 transition-transform duration-1000" />
+                  </div>
+                    <div className="px-6 py-5">
                        <h3 className="text-3xl font-display font-medium text-white tracking-tight leading-[1.1]">{p.name}</h3>
                        <p className="mt-2 text-sm font-bold text-teal-200">{p.role}</p>
+                       {/* The person's own published letters, exactly as the clinic writes
+                           them, and nothing when none are on record. */}
+                       {p.qualifications && (
+                         <p className="mt-1 text-sm text-slate-200"><span className="sr-only">Qualifications: </span>{p.qualifications}</p>
+                       )}
                     </div>
-                    {/* This chip said "Principal Clinical Lead" on all six
-                        cards — a job title none of the five others holds, and,
-                        faded out rather than hidden, read aloud on every card.
-                        It now shows the person's own published letters, and
-                        nothing when none are on record. Always visible, on a
-                        dark chip, so it reads on any photo and on a phone.
-                        Not uppercased: letters such as "BSc" and "M.Ost" are
-                        shown exactly as the clinic publishes them. */}
-                    {p.qualifications && (
-                      <div className="absolute top-4 right-4 max-w-[calc(100%-2rem)] px-3 py-2 bg-slate-950/85 backdrop-blur-md rounded-xl border border-white/20 text-xs leading-snug font-bold text-white tracking-wide text-right">
-                        <span className="sr-only">Qualifications: </span>{p.qualifications}
-                      </div>
-                    )}
                   </div>
                   <div className="flex-1 space-y-6 px-2">
                     {/* The first whole sentence of the bio, not a three-line
                         clamp that cut every bio mid-word. The full bio is on the
-                        practitioner's own page. A 4-line clamp is kept only as a
-                        guard for an unusually long opening sentence. */}
-                    <p className="text-slate-600 leading-relaxed font-light text-base line-clamp-4">{excerpt(p.bio)}</p>
+                        practitioner's own page. */}
+                    <p className="text-slate-600 leading-relaxed font-light text-base">{excerpt(p.bio)}</p>
                     <div className="space-y-3">
                        <span className="block text-[0.8125rem] font-semibold text-slate-600">Clinical Focus Areas:</span>
                        <div className="flex flex-wrap gap-2">
@@ -262,8 +250,8 @@ export default function PractitionersPage() {
                   <div className="pt-8 mt-8 border-t border-slate-200 flex items-center justify-between text-teal-700 px-2 group-hover:px-4 transition-all duration-500">
                     <div className="flex flex-col">
                        {/* "From £65.00" was invented. Fees come from the clinic. */}
-                       <span className="text-[0.8125rem] font-semibold text-slate-600">Appointments</span>
-                       <span className="text-sm font-bold text-slate-900 group-hover:text-teal-700">Book or ask about fees</span>
+                       <span className="text-sm font-bold text-slate-900 group-hover:text-teal-700">Meet {p.name.split(' ')[0]}</span>
+                       <span className="text-[0.8125rem] font-semibold text-slate-600">Training, treatments and booking</span>
                     </div>
                     <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center group-hover:bg-teal-700 group-hover:text-white transition-all shadow-sm">
                       <ChevronRight size={24} />

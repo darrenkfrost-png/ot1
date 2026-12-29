@@ -9,8 +9,7 @@
  *
  * If the text has no sentence break and runs past `maxLength`, it is trimmed at
  * the last whole word with an ellipsis, so even then nothing is cut mid-word.
- * A first sentence longer than `maxLength` is still returned whole — the caller
- * clamps it to a few lines, which cuts at a line boundary rather than a comma.
+ * A first sentence longer than `maxLength` is still returned whole.
  */
 export function excerpt(text: string, maxLength = 200): string {
   const trimmed = text.trim();

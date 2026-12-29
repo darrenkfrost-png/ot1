@@ -957,7 +957,7 @@
     @apply border-slate-200 outline-teal-500/50;
   }
   /* The bottom bar covers the last strip of a phone's screen: whatever the keyboard reaches must stop above it. */
-  @media (max-width: 1023px) { html { scroll-padding-bottom: 7rem; } }
+  @media (max-width: 1023px) { html { scroll-padding-bottom: 9.5rem; } }
   body, html {
     @apply bg-transparent text-slate-900 font-sans selection:bg-teal-100 selection:text-teal-900 leading-relaxed;
     /* clip, not hidden: hidden on both html and body turns body into its own

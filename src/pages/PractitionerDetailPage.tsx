@@ -1,5 +1,5 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
-import { PRACTITIONERS } from '../data';
+import { PRACTITIONERS, treatmentsFor } from '../data';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { reviewsForPractitioner } from '../data/reviews';
 import { Award, Stethoscope, Mail, Phone, CheckCircle2, ChevronRight, Home, Calendar, MapPin, Star, ShieldCheck, Briefcase, Users, Quote, Building2, Compass, Route } from 'lucide-react';
@@ -69,6 +69,8 @@ export default function PractitionerDetailPage() {
 
   const firstName = practitioner.name.split(' ')[0];
   const reviews = reviewsForPractitioner(practitioner);
+  const gives = treatmentsFor(practitioner.id);
+  const others = PRACTITIONERS.filter((p) => p.id !== practitioner.id);
 
   return (
     <motion.div
@@ -144,9 +146,20 @@ export default function PractitionerDetailPage() {
                 inbox. Both routes below are real. */}
             <div className="space-y-3 relative z-10">
               <a
+                href={BOOKING_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackClick(`Book Practitioner Card: ${practitioner.name}`)}
+                aria-label="Book online — opens our booking system in a new tab"
+                className="w-full flex items-center justify-center gap-2.5 px-3 py-4 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-semibold transition-all shadow-lg shadow-teal-600/20 active:scale-[0.98]"
+              >
+                <Calendar size={18} aria-hidden="true" className="shrink-0 md:hidden xl:block" />
+                <span>Book online</span>
+              </a>
+              <a
                 href={`tel:${CLINIC.telephoneLink}`}
                 onClick={() => trackClick(`Call About Practitioner: ${practitioner.name}`)}
-                className="w-full flex items-center justify-center gap-2.5 px-3 py-4 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-semibold transition-all shadow-lg shadow-teal-600/20 active:scale-[0.98] cursor-pointer"
+                className="w-full flex items-center justify-center gap-2.5 px-3 py-4 leading-snug text-center bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:text-teal-800 rounded-xl font-semibold transition-all shadow-sm active:scale-[0.98] cursor-pointer"
               >
                 <Phone size={18} aria-hidden="true" className="shrink-0 md:hidden xl:block" />
                 <span className="text-center leading-snug">Call <span className="whitespace-nowrap">{CLINIC.telephone}</span></span>
@@ -231,6 +244,28 @@ export default function PractitionerDetailPage() {
                     </motion.section>
                 )}
             </div>
+
+            {/* Read from the same matches as "who provides this" on each treatment's page. */}
+            {gives.length > 0 && (
+              <section aria-labelledby="gives-heading" className="relative overflow-hidden sea-quiet text-white p-6 sm:p-10 rounded-[2.5rem]">
+                <h2 id="gives-heading" className="text-2xl font-display font-semibold tracking-tight">Treatments with {firstName}</h2>
+                <ul className="mt-6 flex flex-wrap gap-4 sm:gap-6">
+                  {gives.map((t) => (
+                    <li key={t.id} className="w-full sm:w-auto sm:flex-1 sm:min-w-36 sm:max-w-64">
+                      <Link to={`/treatments/${t.id}`} className="group flex sm:flex-col items-center sm:items-stretch gap-4 sm:gap-0 h-full rounded-[1.5rem] bg-white text-slate-900 overflow-hidden focus-visible:outline-white">
+                        <span className="block w-28 sm:w-full h-24 sm:h-36 shrink-0 overflow-hidden">
+                          <Photo src={t.image} alt="" label={t.title} className="group-hover:scale-105 transition-transform duration-700" />
+                        </span>
+                        <span className="flex flex-1 items-center justify-between gap-2 pr-4 sm:p-4 font-semibold leading-snug group-hover:text-teal-800">
+                          {t.title}
+                          <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-teal-700" />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {practitioner.caseStudies && practitioner.caseStudies.length > 0 && (
               <motion.section
@@ -441,6 +476,28 @@ export default function PractitionerDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* Press a face and it grows into the portrait on that person's page (usePageChange
+          finds it by its address, so keep the full picture here, never a smaller copy). */}
+      <nav aria-labelledby="others-heading" className="relative overflow-hidden sea-quiet text-white rounded-[2.5rem] py-8 sm:py-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-6 sm:px-10">
+          <h2 id="others-heading" className="text-2xl font-display font-semibold tracking-tight">Meet the rest of the team</h2>
+          <Link to="/practitioners" className="min-h-11 inline-flex items-center text-base font-semibold text-teal-200 hover:text-white underline underline-offset-4 decoration-teal-300/60">See everyone</Link>
+        </div>
+        <ul className="mt-4 flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-proximity scroll-px-6 sm:scroll-px-10 px-6 sm:px-10 py-3">
+          {others.map((p) => (
+            <li key={p.id} className="snap-start shrink-0 w-40 lg:w-auto lg:flex-1">
+              <Link to={`/practitioners/${p.id}`} className="group block rounded-[1.5rem] focus-visible:outline-white">
+                <span className="block aspect-[4/5] rounded-[1.5rem] overflow-hidden border border-white/20">
+                  <Photo src={p.image} alt="" label={p.name} className="group-hover:scale-105 transition-transform duration-700" />
+                </span>
+                <span className="mt-3 block font-semibold leading-snug group-hover:text-teal-200">{p.name}</span>
+                <span className="mt-1 block text-sm text-teal-100">{p.role}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </motion.div>
   );
 }

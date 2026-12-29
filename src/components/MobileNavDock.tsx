@@ -2,7 +2,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { Phone, Calendar } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAnalytics } from '../context/AnalyticsContext';
-import { useSettings } from '../context/SettingsContext';
 import { BOOKING_URL, CLINIC } from '../constants';
 import { NAV_PAGES, DOCK_PAGE_IDS } from '../data/navigation';
 import { motion } from 'motion/react';
@@ -23,21 +22,19 @@ import { motion } from 'motion/react';
  * on it and teal-300 is clear too.
  *
  * At 150% text size the labels used to pile on top of one another (TREATMENTS
- * over CALL). From a 1.25 multiplier the dock becomes two rows — the three
+ * over CALL). When the words no longer fit side by side, whether the size came
+ * from Settings here or from the phone's own, the dock becomes two rows — the three
  * pages above, Call and Book below — so the enlarged words each have a row to
  * themselves.
  */
 export default function MobileNavDock() {
   const location = useLocation();
   const { trackClick } = useAnalytics();
-  const { settings } = useSettings();
 
   // The dock shows three pages, named and iconed from the shared list.
   const navItems = DOCK_PAGE_IDS
     .map((id) => NAV_PAGES.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
-
-  const twoRow = (settings.fontSizeMultiplier || 1) >= 1.25;
 
   const NavCell = ({ item }: { item: typeof navItems[number] }) => {
     const isActive =
@@ -102,31 +99,19 @@ export default function MobileNavDock() {
       {/* Fixed to the foot of the screen, solid, and edge to edge. It used to be
           a see-through pill floating over the page, with words showing round it. */}
       <div className="bg-slate-950 border-t border-white/15 rounded-t-3xl pt-2 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))] shadow-[0_-6px_18px_-8px_rgba(2,24,30,0.45)] relative">
-        <div className="max-w-lg mx-auto">
+        <div className="@container max-w-lg mx-auto">
 
-        {twoRow ? (
-          <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-3 gap-1">
-              {navItems.map((item) => <NavCell key={item.path} item={item} />)}
-            </div>
-            <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-2">
-              {callButton}
-              {bookButton}
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-stretch gap-1">
-            <div className="flex flex-1 min-w-0 justify-between sm:justify-around">
+          <div className="flex flex-col gap-2 @min-[18.75rem]:flex-row @min-[18.75rem]:items-stretch @min-[18.75rem]:gap-1">
+            <div className="grid grid-cols-3 gap-1 @min-[18.75rem]:flex @min-[18.75rem]:flex-1 @min-[18.75rem]:min-w-0 @min-[18.75rem]:justify-between sm:justify-around">
               {navItems.map((item) => <NavCell key={item.path} item={item} />)}
             </div>
             {/* The divider that sets the pages apart from the actions. */}
-            <div className="w-px self-stretch bg-white/15 shrink-0 mx-1.5" />
-            <div className="flex items-stretch gap-1.5 shrink-0">
+            <div className="hidden @min-[18.75rem]:block w-px self-stretch bg-white/15 shrink-0 mx-1.5" />
+            <div className="grid grid-cols-2 gap-2 border-t border-white/10 pt-2 @min-[18.75rem]:flex @min-[18.75rem]:items-stretch @min-[18.75rem]:gap-1.5 @min-[18.75rem]:shrink-0 @min-[18.75rem]:border-0 @min-[18.75rem]:pt-0">
               {callButton}
               {bookButton}
             </div>
           </div>
-        )}
         </div>
       </div>
     </div>

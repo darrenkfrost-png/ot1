@@ -1079,7 +1079,7 @@ const Layout = ({ isCollapsed, onToggle }: { isCollapsed: boolean; onToggle: () 
           - Ground: 90% white (it was 80%, which let the grey wallpaper show
             through as a flat haze), with slate-700 text on it.
         */}
-        <footer className="px-[var(--layout-shell-padding)] pt-10 lg:pt-12 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:pb-12 border-t border-slate-300 bg-white/90 backdrop-blur-3xl relative z-[var(--z-content)] overflow-hidden">
+        <footer className="px-[var(--layout-shell-padding)] pt-10 lg:pt-12 pb-[calc(11rem+env(safe-area-inset-bottom,0px))] lg:pb-12 border-t border-slate-300 bg-white/90 backdrop-blur-3xl relative z-[var(--z-content)] overflow-hidden">
           <div className="max-w-[var(--layout-content-max-width)] mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[minmax(0,0.88fr)_minmax(0,0.64fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-x-12 gap-y-10 xl:gap-x-6 mb-12">
               <div className={FOOTER_COLUMN}>
