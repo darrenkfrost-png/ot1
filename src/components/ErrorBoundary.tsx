@@ -122,7 +122,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="space-y-3 mb-6">
               <button
                 onClick={() => window.location.reload()}
-                className="w-full flex items-center justify-center gap-2 py-3 bg-white text-slate-900 hover:bg-slate-200 rounded-xl font-bold tracking-wide transition-colors"
+                className="w-full flex items-center justify-center gap-2 py-3 bg-white text-slate-950 hover:bg-slate-200 rounded-xl font-bold tracking-wide transition-colors"
               >
                 <RefreshCw size={18} /> Reload the page
               </button>

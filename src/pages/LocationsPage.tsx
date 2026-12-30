@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Globe, Navigation, Shield, MapPin, Clock, Phone, Mail, ChevronRight } from 'lucide-react';
 import { BOOKING_URL, CLINIC } from '../constants';
+import { DIRECTIONS_URL } from '../data/clinic';
 import { REVIEWS_SOURCE } from '../data/reviews';
 import { useAnalytics } from '../context/AnalyticsContext';
 import OpeningHours from '../components/OpeningHours';
@@ -17,14 +18,6 @@ import FirstVisit from '../components/FirstVisit';
  * counted upwards (123456, 987654) and email addresses on a domain the practice
  * does not own. A patient could have driven to any of them and found nothing.
  */
-/*
- * Directions come from the address record, not a hand-typed string, so the
- * pin can never point somewhere the letterhead does not.
- */
-const DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${CLINIC.address.line1} ${CLINIC.address.town} ${CLINIC.address.postcode}`
-)}`;
-
 /*
  * An email address that may wrap after the @ but never inside a word. <wbr>
  * offers a break without adding a character, so copying the address still

@@ -99,6 +99,12 @@
     --field-bg: #ffffff;
     --field-ink: #0f4956;
     --ground-ink: #f1f8f7;
+    --chart-ink: #334155;
+    --chart-line: #cbd5e1;
+    --chart-teal: #0f766e;
+    --chart-blue: #2563eb;
+    --chart-red: #dc2626;
+    --chart-red-ink: #b91c1c;
   }
 
   [data-app-theme='midnight'] {
@@ -356,6 +362,57 @@
 }
 
 @theme {
+  /*
+   * TEXT, GROUND AND EDGE, APART. These are the same colours as below, given
+   * separate names, so a dark look can lighten slate-700 TEXT without also
+   * lightening a slate-700 button. THE DARK LOOKS, at the end of this file,
+   * is the only place that changes them.
+   */
+  --text-color-slate-500: var(--color-slate-500);
+  --text-color-slate-600: var(--color-slate-600);
+  --text-color-slate-700: var(--color-slate-700);
+  --text-color-slate-800: var(--color-slate-800);
+  --text-color-slate-900: var(--color-slate-900);
+  --text-color-teal-600: var(--color-teal-600);
+  --text-color-teal-700: var(--color-teal-700);
+  --text-color-teal-800: var(--color-teal-800);
+  --text-color-teal-900: var(--color-teal-900);
+  --text-color-teal-950: var(--color-teal-950);
+  --text-color-amber-700: var(--color-amber-700);
+  --text-color-amber-800: var(--color-amber-800);
+  --text-color-amber-900: var(--color-amber-900);
+  --text-color-amber-950: var(--color-amber-950);
+  --text-color-red-600: var(--color-red-600);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-red-800: var(--color-red-800);
+  --text-color-red-900: var(--color-red-900);
+  --text-color-red-950: var(--color-red-950);
+  --text-color-emerald-600: var(--color-emerald-600);
+  --text-color-emerald-700: var(--color-emerald-700);
+  --text-color-emerald-950: var(--color-emerald-950);
+  --text-color-blue-700: var(--color-blue-700);
+  --background-color-slate-50: var(--color-slate-50);
+  --background-color-slate-100: var(--color-slate-100);
+  --background-color-slate-200: var(--color-slate-200);
+  --background-color-teal-50: var(--color-teal-50);
+  --background-color-teal-100: var(--color-teal-100);
+  --background-color-amber-50: var(--color-amber-50);
+  --background-color-amber-100: var(--color-amber-100);
+  --background-color-red-50: var(--color-red-50);
+  --background-color-emerald-50: var(--color-emerald-50);
+  --background-color-blue-50: var(--color-blue-50);
+  --border-color-slate-50: var(--color-slate-50);
+  --border-color-slate-100: var(--color-slate-100);
+  --border-color-slate-200: var(--color-slate-200);
+  --border-color-slate-300: var(--color-slate-300);
+  --border-color-teal-50: var(--color-teal-50);
+  --border-color-teal-100: var(--color-teal-100);
+  --border-color-teal-200: var(--color-teal-200);
+  --border-color-amber-200: var(--color-amber-200);
+  --border-color-red-100: var(--color-red-100);
+  --border-color-red-200: var(--color-red-200);
+  --border-color-emerald-200: var(--color-emerald-200);
+
   --font-sans: "Inter", system-ui, sans-serif;
   --font-display: "Outfit", system-ui, sans-serif;
 
@@ -1569,3 +1626,123 @@ html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
 @keyframes visit-nerve { from { transform: scaleX(0); } to { transform: none; } }
 @keyframes visit-words { from { transform: perspective(900px) translate3d(min(46px, 6vw), 0, -120px) rotateY(-16deg); } to { transform: none; } }
 @keyframes drawn-by-light { from { stroke-dashoffset: 1.06; } to { stroke-dashoffset: 0; } }
+
+/*
+ * THE DARK LOOKS (Midnight, Ocean, Forest, Graphite).
+ *
+ * They used to darken the menu and the page's ground and leave every card,
+ * form and footer white. Here the paper itself goes dark: the pale grounds
+ * become steps up from the look's own ground, and the dark inks become light.
+ *
+ * What stays bright: a white button. It is written bg-white with text-slate-950
+ * or text-teal-900, and text-slate-950 always means "ink on something bright",
+ * so never use it for a heading on a card. Anything else that must stay white
+ * carries data-bright.
+ *
+ * On screen only: a printed page is always dark ink on white paper.
+ */
+@media screen {
+  :is([data-app-theme='midnight'], [data-app-theme='ocean'], [data-app-theme='forest'], [data-app-theme='graphite']) {
+    color-scheme: dark;
+    --paper: color-mix(in srgb, var(--card-ink) 9%, var(--app-bg));
+    --edge: color-mix(in srgb, var(--card-ink) 20%, var(--app-bg));
+
+    --background-color-slate-50: color-mix(in srgb, var(--card-ink) 5%, var(--app-bg));
+    --background-color-slate-100: color-mix(in srgb, var(--card-ink) 15%, var(--app-bg));
+    --background-color-slate-200: color-mix(in srgb, var(--card-ink) 24%, var(--app-bg));
+    --background-color-teal-50: color-mix(in srgb, #14b8a6 17%, var(--app-bg));
+    --background-color-teal-100: color-mix(in srgb, #14b8a6 26%, var(--app-bg));
+    --background-color-amber-50: color-mix(in srgb, #f59e0b 15%, var(--app-bg));
+    --background-color-amber-100: color-mix(in srgb, #f59e0b 24%, var(--app-bg));
+    --background-color-red-50: color-mix(in srgb, #ef4444 15%, var(--app-bg));
+    --background-color-emerald-50: color-mix(in srgb, #10b981 15%, var(--app-bg));
+    --background-color-blue-50: color-mix(in srgb, #3b82f6 17%, var(--app-bg));
+
+    --text-color-slate-500: var(--card-ink-soft);
+    --text-color-slate-600: var(--card-ink-soft);
+    --text-color-slate-700: color-mix(in srgb, var(--card-ink) 65%, var(--card-ink-soft));
+    --text-color-slate-800: var(--card-ink);
+    --text-color-slate-900: var(--card-ink);
+    --text-color-teal-600: #2dd4bf;
+    --text-color-teal-700: #5eead4;
+    --text-color-teal-800: #5eead4;
+    --text-color-teal-900: #99f6e4;
+    --text-color-teal-950: #ccfbf1;
+    --text-color-amber-700: #fcd34d;
+    --text-color-amber-800: #fcd34d;
+    --text-color-amber-900: #fde68a;
+    --text-color-amber-950: #fef3c7;
+    --text-color-red-600: #fca5a5;
+    --text-color-red-700: #fca5a5;
+    --text-color-red-800: #fecaca;
+    --text-color-red-900: #fecaca;
+    --text-color-red-950: #fee2e2;
+    --text-color-emerald-600: #6ee7b7;
+    --text-color-emerald-700: #6ee7b7;
+    --text-color-emerald-950: #d1fae5;
+    --text-color-blue-700: #93c5fd;
+
+    --border-color-slate-50: var(--edge);
+    --border-color-slate-100: var(--edge);
+    --border-color-slate-200: var(--edge);
+    --border-color-slate-300: color-mix(in srgb, var(--card-ink) 32%, var(--app-bg));
+    --border-color-teal-50: color-mix(in srgb, #14b8a6 34%, var(--app-bg));
+    --border-color-teal-100: color-mix(in srgb, #14b8a6 34%, var(--app-bg));
+    --border-color-teal-200: color-mix(in srgb, #14b8a6 46%, var(--app-bg));
+    --border-color-amber-200: color-mix(in srgb, #f59e0b 42%, var(--app-bg));
+    --border-color-red-100: color-mix(in srgb, #ef4444 42%, var(--app-bg));
+    --border-color-red-200: color-mix(in srgb, #ef4444 42%, var(--app-bg));
+    --border-color-emerald-200: color-mix(in srgb, #10b981 42%, var(--app-bg));
+
+    --chart-ink: var(--card-ink);
+    --chart-line: var(--edge);
+    --chart-teal: #2dd4bf;
+    --chart-blue: #60a5fa;
+    --chart-red: #f87171;
+    --chart-red-ink: #fca5a5;
+  }
+}
+@layer utilities {
+  @media screen {
+    :where([data-app-theme='midnight'], [data-app-theme='ocean'], [data-app-theme='forest'], [data-app-theme='graphite']) {
+      :is(.bg-white, .bg-white\/80, .bg-white\/90, .bg-white\/95, .bg-\[\#fbfdfc\]):where(:not(.text-slate-950, .text-teal-900, [data-bright])) {
+        background-color: var(--paper);
+      }
+      :is(.hover\:bg-white:hover, .focus\:bg-white:focus):where(:not(.text-slate-950, .hover\:text-slate-950)) {
+        background-color: var(--background-color-slate-100);
+      }
+      :is(.bg-white, .bg-white\/90, .bg-white\/95, .crystal-glass):is(.border-white, .border-white\/40, .border-white\/60, .border-white\/80) { border-color: var(--edge); }
+      .bg-\[\#ffeee6\] { background-color: color-mix(in srgb, #ffb59c 18%, var(--app-bg)); border-color: color-mix(in srgb, #ffb59c 40%, var(--app-bg)); }
+      .glass-premium { background-color: var(--paper); border-color: var(--edge); }
+      .glass-premium :is(.bg-white\/40, .bg-white\/60) { background-color: transparent; border-color: var(--edge); }
+      :is(.label-eyebrow:not(.label-eyebrow-on-dark), .link-inline) { color: #5eead4; }
+      .label-meta { color: var(--card-ink-soft); }
+      /* A bright ground keeps dark ink, whatever is written inside it. */
+      :is(.bg-white:is(.text-slate-950, .text-teal-900), .bg-teal-200, .bg-teal-300, .bg-teal-400, .bg-amber-200, .bg-\[\#ffd9cb\], [data-bright]) {
+        --text-color-slate-500: var(--color-slate-500);
+        --text-color-slate-600: var(--color-slate-600);
+        --text-color-slate-700: var(--color-slate-700);
+        --text-color-slate-800: var(--color-slate-800);
+        --text-color-slate-900: var(--color-slate-900);
+        --text-color-teal-600: var(--color-teal-600);
+        --text-color-teal-700: var(--color-teal-700);
+        --text-color-teal-800: var(--color-teal-800);
+        --text-color-teal-900: var(--color-teal-900);
+        --text-color-teal-950: var(--color-teal-950);
+        --text-color-amber-700: var(--color-amber-700);
+        --text-color-amber-800: var(--color-amber-800);
+        --text-color-amber-900: var(--color-amber-900);
+        --text-color-amber-950: var(--color-amber-950);
+        --text-color-red-600: var(--color-red-600);
+        --text-color-red-700: var(--color-red-700);
+        --text-color-red-800: var(--color-red-800);
+        --text-color-red-900: var(--color-red-900);
+        --text-color-red-950: var(--color-red-950);
+        --text-color-emerald-600: var(--color-emerald-600);
+        --text-color-emerald-700: var(--color-emerald-700);
+        --text-color-emerald-950: var(--color-emerald-950);
+        --text-color-blue-700: var(--color-blue-700);
+      }
+    }
+  }
+}

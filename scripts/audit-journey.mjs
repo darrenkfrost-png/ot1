@@ -523,11 +523,162 @@ if (MOBILE) {
     }
     await p.waitForTimeout(700);
   }
-  const inside = await p.evaluate(() => { const h = document.querySelector('main h1'); return !!h && !document.querySelector('[role="dialog"]'); });
+  // The door fades for a second, longer when the drawing is slow. Give it time to go, but it must go.
+  const inside = await p.waitForFunction(() => !!document.querySelector('main h1') && !document.querySelector('[role="dialog"]'), null, { timeout: 8000 }).then(() => true, () => false);
   check('a double tap on the front door opens only the door', inside && context.pages().length === 1, `${context.pages().length} tab(s), ${inside ? 'inside' : 'not inside'}`);
   await context.close();
 }
 check('nothing opened a second tab along the way', page.context().pages().length === 1, page.context().pages().map((x) => x.url().slice(0, 60)).join(' | '));
+
+// 6l. The first visit draws itself as you scroll, and is whole at once for anyone who asked for less movement.
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const context = await browser.newContext({ viewport: MOBILE ? { width: 375, height: 812 } : { width: 1440, height: 960 }, isMobile: MOBILE, hasTouch: MOBILE, reducedMotion, serviceWorkers: 'block' });
+  await context.addInitScript(() => { sessionStorage.setItem('ct6-intro-film-seen', 'true'); sessionStorage.setItem('ct6-entrance-seen', 'true'); });
+  const p = await context.newPage();
+  await p.goto(BASE + '/locations', { waitUntil: 'domcontentloaded' });
+  const run = p.locator('.visit-run');
+  await run.waitFor();
+  await p.waitForTimeout(800);
+  const lit = [];
+  // Its top at the foot of the screen, its middle in the middle, its end at the middle.
+  for (const [part, at] of [[0, 0.95], [0.5, 0.5], [1, 0.5]]) {
+    await run.evaluate((e, [part, at]) => { const r = e.getBoundingClientRect(); window.scrollTo({ top: scrollY + r.top + r.height * part - innerHeight * at, behavior: 'instant' }); }, [part, at]);
+    await p.waitForTimeout(500);
+    lit.push(await p.locator('.visit-bone').evaluateAll((b) => b.filter((e) => +getComputedStyle(e).opacity > 0.95).length));
+  }
+  const all = await p.locator('.visit-bone').count();
+  if (reducedMotion === 'reduce') check('less movement gets the first visit already drawn', all > 0 && lit.every((n) => n === all), `${lit.join(', ')} of ${all} bones lit`);
+  else check('the first visit draws itself as you scroll', lit[0] === 0 && lit[1] > 0 && lit[1] < all && lit[2] === all, `${lit.join(', ')} of ${all} bones lit`);
+  await context.close();
+}
+
+// 6m. The way out is always in reach: films, settings and the phone menu.
+{
+  const reach = (name) => page.evaluate((name) => {
+    const b = [...document.querySelectorAll('button')].find((e) => (e.getAttribute('aria-label') || e.innerText).trim() === name);
+    if (!b) return false;
+    const r = b.getBoundingClientRect();
+    return r.width >= 44 && r.height >= 44 && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  }, name);
+  const away = (selector) => page.locator(selector).waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false);
+
+  await page.goto(BASE + '/resources', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  if (MOBILE) {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await page.waitForTimeout(700);
+    await page.locator('#main-sidebar button', { hasText: /^\s*Settings\s*$/ }).click();
+  } else await page.getByRole('button', { name: 'Open Settings' }).click();
+  const settings = page.locator('[role="dialog"][aria-label="Settings"]');
+  await settings.waitFor();
+  await page.waitForTimeout(700);
+  const top = await reach('Close settings') && await reach('Apply & Close');
+  await settings.locator('.custom-scrollbar').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  await page.waitForTimeout(300);
+  const end = await reach('Close settings') && await reach('Apply & Close');
+  await page.getByRole('button', { name: 'Close settings' }).click();
+  check('settings can be closed from wherever you have scrolled to', top && end && await away('[role="dialog"][aria-label="Settings"]'), `at the top ${top}, at the end ${end}`);
+
+  // Upright and sideways: the film as large as fits, and its X in reach. The film itself stays unfetched.
+  await page.route(/youtube/, (r) => r.abort());
+  const films = [];
+  for (const size of MOBILE ? [{ width: 375, height: 812 }, { width: 812, height: 375 }] : [{ width: 1440, height: 960 }]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(500);
+    await page.locator('button[aria-label^="Play:"]').first().click();
+    await page.waitForTimeout(800);
+    const film = await page.locator('[role="dialog"] iframe').evaluate((e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), whole: r.top >= 0 && r.bottom <= innerHeight + 1 }; });
+    films.push({ ...film, x: await reach('Close video') });
+    await page.getByRole('button', { name: 'Close video' }).click();
+    await away('[role="dialog"]');
+  }
+  await page.unroute(/youtube/);
+  if (MOBILE) await page.setViewportSize({ width: 375, height: 812 });
+  check('a film is large, whole, and can be closed', films.every((f) => f.w >= 345 && f.whole && f.x), JSON.stringify(films));
+
+  if (MOBILE) {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await page.waitForTimeout(900);
+    const there = await reach('Close menu');
+    await page.getByRole('button', { name: 'Close menu' }).click();
+    await page.waitForTimeout(900);
+    const shut = await page.evaluate(() => document.getElementById('main-sidebar').inert && document.activeElement?.getAttribute('aria-label') === 'Open menu');
+    check('the phone menu has a close button, and gives you back your place', there && shut, `in reach ${there}, put away ${shut}`);
+  }
+}
+
+// 6n. From head to foot: the front page leads to it, scrolling moves from place to place, and Skip leaves.
+{
+  await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  const way = page.getByRole('link', { name: 'Travel down the body' });
+  await way.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  await way.click();
+  const scene = page.locator('#head-to-foot');
+  await scene.waitFor({ timeout: 10000 });
+  await page.waitForTimeout(2500);
+  const landed = await scene.evaluate((e) => { const t = e.getBoundingClientRect().top; return t > -40 && t < innerHeight * 0.3; });
+  check('the front page leads straight to the head-to-foot journey', landed);
+
+  const at = (n) => scene.evaluate((e, n) => {
+    const r = e.querySelectorAll('[data-stop]')[n].getBoundingClientRect();
+    window.scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * (innerWidth < 1024 ? 0.67 : 0.54), behavior: 'instant' });
+  }, n);
+  const seen = [];
+  for (const n of [1, 4, 11, 12]) {
+    await at(n);
+    await page.waitForTimeout(700);
+    seen.push(await scene.evaluate((e, n) => {
+      const c = e.querySelectorAll('[data-stop]')[n], r = c.getBoundingClientRect(), a = c.querySelector('a'), b = a.getBoundingClientRect();
+      const s = e.querySelector('.body-journey-stage').getBoundingClientRect();
+      return { place: c.querySelector('h3').innerText, lit: c.className.includes('ffb59c'), pressable: a.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)), pinned: s.top >= 0 && s.top < 120, fits: r.left >= 0 && r.right <= innerWidth };
+    }, n));
+  }
+  check('scrolling travels down the body, place by place', new Set(seen.map((x) => x.place)).size === 4 && seen.every((x) => x.lit && x.pressable && x.pinned && x.fits), JSON.stringify(seen));
+
+  await at(0);
+  await page.waitForTimeout(500);
+  await scene.getByRole('button', { name: 'Skip' }).click();
+  await page.waitForTimeout(700);
+  check('Skip goes straight past the journey', await scene.evaluate((e) => e.getBoundingClientRect().bottom < innerHeight * 0.3));
+}
+
+// 6o. A dark look is dark all the way through: no white card, form or footer, and Settings can be read.
+{
+  const ctx = await browser.newContext({ viewport: MOBILE ? { width: 375, height: 812 } : { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await ctx.addInitScript(() => {
+    sessionStorage.setItem('ct6-intro-film-seen', 'true');
+    sessionStorage.setItem('ct6-entrance-seen', 'true');
+    localStorage.setItem('ct6-settings', JSON.stringify({ screensaverDelaySeconds: 3600, appTheme: 'midnight' }));
+  });
+  const p = await ctx.newPage();
+  // Big solid pale shapes, leaving out white buttons (they carry the darkest ink on purpose).
+  const pale = () => p.evaluate(() => {
+    const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const bright = (colour) => {
+      cv.clearRect(0, 0, 1, 1); cv.fillStyle = colour; cv.fillRect(0, 0, 1, 1);
+      const d = cv.getImageData(0, 0, 1, 1).data;
+      return d[3] > 140 && (d[0] + d[1] + d[2]) / 765 > 0.75;
+    };
+    return [...document.querySelectorAll('body *')].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width * r.height > 6000 && !e.matches('.text-slate-950, .text-teal-900, [data-bright]') && bright(getComputedStyle(e).backgroundColor);
+    }).map((e) => e.tagName.toLowerCase() + '.' + [...e.classList].filter((k) => k.startsWith('bg-')).join('.'));
+  });
+  const found = {};
+  let looked = 0;
+  for (const path of ['/', '/treatments', '/practitioners', '/contact', '/faq', '/dashboard']) {
+    await p.goto(BASE + path, { waitUntil: 'domcontentloaded' });
+    await p.locator('main h1').first().waitFor({ timeout: 15000 });
+    await p.waitForTimeout(500);
+    looked += await p.locator('footer, main section, main form').count();
+    const bad = await pale();
+    if (bad.length) found[path] = bad.slice(0, 3);
+  }
+  check('Midnight leaves no white card, form or footer', looked > 20 && !Object.keys(found).length, Object.keys(found).length ? JSON.stringify(found) : `${looked} parts of 6 pages looked at`);
+  await ctx.close();
+}
 
 // 7. A wrong address must not strand anyone.
 {

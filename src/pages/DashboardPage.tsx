@@ -462,9 +462,9 @@ export default function DashboardPage() {
                    {/* The key says which side of the chart each line is read from. */}
                    <ul aria-label="Key to the sample chart" className="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-base text-slate-800">
                       {[
-                        { name: 'Movement', scale: '%, left', colour: '#0f766e', dash: undefined },
-                        { name: 'Strength', scale: '%, left', colour: '#2563eb', dash: undefined },
-                        { name: 'Pain', scale: '0 to 10, right', colour: '#dc2626', dash: '5 4' },
+                        { name: 'Movement', scale: '%, left', colour: 'var(--chart-teal)', dash: undefined },
+                        { name: 'Strength', scale: '%, left', colour: 'var(--chart-blue)', dash: undefined },
+                        { name: 'Pain', scale: '0 to 10, right', colour: 'var(--chart-red)', dash: '5 4' },
                       ].map((k) => (
                         <li key={k.name} className="flex items-center gap-2.5">
                           <svg width="28" height="8" aria-hidden="true" className="shrink-0"><line x1="2" x2="26" y1="4" y2="4" stroke={k.colour} strokeWidth="3.5" strokeLinecap="round" strokeDasharray={k.dash} /></svg>
@@ -485,20 +485,20 @@ export default function DashboardPage() {
                                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
                                 </linearGradient>
                             </defs>
-                            <CartesianGrid yAxisId="percent" strokeDasharray="3 3" vertical={false} stroke="#cbd5e1" />
+                            <CartesianGrid yAxisId="percent" strokeDasharray="3 3" vertical={false} stroke="var(--chart-line)" />
                             {/* Tick labels are slate-700 (#334155). They were slate-500, which
                                 read 4.0 to 4.4 to 1 on the pale teal wash behind the chart. */}
-                            <XAxis dataKey="week" stroke="#94a3b8" tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} dy={8} />
-                            <YAxis yAxisId="percent" width={40} domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} stroke="#94a3b8" tick={{ fill: '#334155', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                            <XAxis dataKey="week" stroke="#94a3b8" tick={{ fill: 'var(--chart-ink)', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} dy={8} />
+                            <YAxis yAxisId="percent" width={40} domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} stroke="#94a3b8" tick={{ fill: 'var(--chart-ink)', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
                             {/* Pain is scored out of 10. On the percent scale its line lay flat along the floor. */}
-                            <YAxis yAxisId="pain" orientation="right" width={32} domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} stroke="#dc2626" tick={{ fill: '#b91c1c', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                            <YAxis yAxisId="pain" orientation="right" width={32} domain={[0, 10]} ticks={[0, 2, 4, 6, 8, 10]} stroke="var(--chart-red)" tick={{ fill: 'var(--chart-red-ink)', fontSize: 13, fontWeight: 600 }} axisLine={false} tickLine={false} />
                             <Tooltip 
-                                contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)', fontWeight: 'bold' }}
-                                itemStyle={{ fontWeight: 600, color: '#334155' }}
+                                contentStyle={{ borderRadius: '16px', border: 'none', background: 'var(--card-bg)', color: 'var(--chart-ink)', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)', fontWeight: 'bold' }}
+                                itemStyle={{ fontWeight: 600, color: 'var(--chart-ink)' }}
                             />
-                            <Area type="monotone" yAxisId="percent" dataKey="mobility" stroke="#0f766e" strokeWidth={3} fillOpacity={1} fill="url(#colorMobility)" name="Movement, sample (%)" activeDot={{ r: 6, fill: "#0f766e", stroke: "#fff", strokeWidth: 2 }} />
-                            <Area type="monotone" yAxisId="percent" dataKey="strength" stroke="#2563eb" strokeWidth={3} fillOpacity={1} fill="url(#colorStrength)" name="Strength, sample (%)" activeDot={{ r: 6, fill: "#2563eb", stroke: "#fff", strokeWidth: 2 }} />
-                            <Line type="monotone" yAxisId="pain" dataKey="painLevel" stroke="#dc2626" strokeWidth={3} strokeLinecap="round" strokeDasharray="5 6" name="Pain, sample (0-10)" dot={false} activeDot={{ r: 4 }} />
+                            <Area type="monotone" yAxisId="percent" dataKey="mobility" stroke="var(--chart-teal)" strokeWidth={3} fillOpacity={1} fill="url(#colorMobility)" name="Movement, sample (%)" activeDot={{ r: 6, fill: "var(--chart-teal)", stroke: "#fff", strokeWidth: 2 }} />
+                            <Area type="monotone" yAxisId="percent" dataKey="strength" stroke="var(--chart-blue)" strokeWidth={3} fillOpacity={1} fill="url(#colorStrength)" name="Strength, sample (%)" activeDot={{ r: 6, fill: "var(--chart-blue)", stroke: "#fff", strokeWidth: 2 }} />
+                            <Line type="monotone" yAxisId="pain" dataKey="painLevel" stroke="var(--chart-red)" strokeWidth={3} strokeLinecap="round" strokeDasharray="5 6" name="Pain, sample (0-10)" dot={false} activeDot={{ r: 4 }} />
                         </AreaChart>
                    </ResponsiveContainer>
                    </div>

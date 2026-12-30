@@ -392,7 +392,7 @@ export default function ResourcesPage() {
                 </p>
                 <Link
                   to="/contact"
-                  className="w-full py-4 bg-white text-teal-700 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl active:scale-[0.98] focus-visible:outline-teal-500 flex items-center justify-center"
+                  className="w-full py-4 bg-white text-teal-900 rounded-xl font-bold transition-all shadow-lg hover:shadow-xl active:scale-[0.98] focus-visible:outline-teal-500 flex items-center justify-center"
                 >
                   Contact the clinic
                 </Link>

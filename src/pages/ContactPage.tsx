@@ -5,6 +5,7 @@ import { Mail, Phone, MapPin, Send, MessageSquare, CheckCircle2, ArrowRight, Clo
 import { useAnalytics } from '../context/AnalyticsContext';
 import { useToast } from '../components/ToastSystem';
 import { BOOKING_URL, CLINIC } from '../constants';
+import { DIRECTIONS_URL } from '../data/clinic';
 import { insideDefrost, defrostWebsite } from '../utils/defrost';
 import OpeningHours from '../components/OpeningHours';
 
@@ -303,7 +304,7 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
+          <div className="@container flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Mail size={24} aria-hidden="true" />
             </div>
@@ -311,7 +312,7 @@ export default function ContactPage() {
               <p className="text-[0.8125rem] font-semibold text-slate-600  ">Email</p>
               {/* Breaks after the @ if it must, never in the middle of a
                   word ("wellbei / ng.co.uk"). */}
-              <a href={`mailto:${CLINIC.email}`} className="text-sm sm:text-base font-bold text-slate-900 hover:text-teal-700 transition-colors block break-words">
+              <a href={`mailto:${CLINIC.email}`} className="text-sm @min-[20.5rem]:text-base font-bold text-slate-900 hover:text-teal-700 transition-colors block break-words">
                 <EmailText email={CLINIC.email} />
               </a>
               <p className="text-sm text-slate-600 font-medium">We answer as soon as we can</p>
@@ -326,6 +327,9 @@ export default function ContactPage() {
               <p className="text-[0.8125rem] font-semibold text-slate-600  ">The Clinic</p>
               <p className="text-xl font-bold text-slate-900">{CLINIC.address.town}, {CLINIC.address.county}</p>
               <p className="text-sm text-slate-600 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
+              <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-teal-700 px-4 py-2 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-700 hover:text-white focus-visible:outline-teal-500">
+                <MapPin size={16} aria-hidden="true" /> Get directions <span className="sr-only">(opens in a new tab)</span>
+              </a>
             </div>
           </div>
         </div>
@@ -589,7 +593,7 @@ export default function ContactPage() {
                 </div>
                 <button
                   onClick={() => setIsSuccess(false)}
-                  className="px-10 py-4 bg-white text-teal-800 rounded-2xl font-bold text-lg hover:shadow-xl transition-all active:scale-95"
+                  className="px-10 py-4 bg-white text-teal-900 rounded-2xl font-bold text-lg hover:shadow-xl transition-all active:scale-95"
                 >
                   Send Another Message
                 </button>

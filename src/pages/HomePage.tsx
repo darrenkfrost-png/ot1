@@ -310,7 +310,7 @@ export default function HomePage() {
                     <TrendingUp size={16} /> At a Glance
                   </span>
                   <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-medium text-slate-900 tracking-tight leading-[1.1]">
-                    The clinic, <br/> <span className="relative inline-block"><span className="relative z-10 text-slate-950">at a glance.</span><div className="absolute bottom-2 left-0 right-0 h-4 bg-teal-300/40 -z-0 -rotate-2"></div></span>
+                    The clinic, <br/> <span className="relative inline-block"><span className="relative z-10 text-slate-900">at a glance.</span><div className="absolute bottom-2 left-0 right-0 h-4 bg-teal-300/40 -z-0 -rotate-2"></div></span>
                   </h2>
                   <p className="text-xl text-slate-600 font-light leading-relaxed max-w-md drop-shadow-sm">
                     Qualified practitioners, genuine reviews, opening hours and where to find us — the essentials, before you book.
@@ -325,15 +325,15 @@ export default function HomePage() {
                     read. Values still come from REVIEWS_SOURCE and
                     CLINIC.establishedYear, never typed here, so this card cannot
                     drift from every other page. */}
-                <div className="bg-white/95 backdrop-blur-md p-5 sm:p-8 rounded-[2rem] border border-white shadow-sm">
-                    <div className="grid grid-cols-3 gap-4 sm:gap-6">
+                <div className="@container bg-white/95 backdrop-blur-md p-5 sm:p-8 rounded-[2rem] border border-white shadow-sm">
+                    <div className="grid grid-cols-[1fr_1fr_auto] gap-4 @min-[20rem]:gap-6">
                       {[
                         { label: "Google rating", value: REVIEWS_SOURCE.rating },
                         { label: "Reviews", value: String(REVIEWS_SOURCE.count) },
                         { label: "Practising since", value: String(CLINIC.establishedYear) }
                       ].map((stat, i) => (
                         <div key={i} className="flex flex-col">
-                           <span className="font-display font-semibold text-slate-900 text-[1.75rem] sm:text-5xl leading-none tracking-tight tabular-nums">{stat.value}</span>
+                           <span className="font-display font-semibold text-slate-900 text-[1.75rem] @min-[20rem]:text-5xl leading-none tracking-tight tabular-nums">{stat.value}</span>
                            <span className="mt-3 text-[13px] font-bold text-slate-700 leading-snug">{stat.label}</span>
                         </div>
                       ))}
@@ -565,9 +565,14 @@ export default function HomePage() {
                    <p className="text-xs text-slate-300 font-light tracking-wide">{PRACTITIONERS.length} practitioners, all at the Herne Bay clinic.</p>
                 </div>
              </div>
+<div className="flex flex-col gap-3">
+             <Link to="/treatments#head-to-foot" className="px-10 py-6 bg-teal-300 text-slate-950 font-semibold text-base rounded-[2rem] hover:bg-white transition-colors flex items-center justify-center gap-3 group">
+                Travel down the body <ArrowRight size={18} aria-hidden="true" className="rotate-90 group-hover:translate-y-1 transition-transform" />
+             </Link>
              <Link to="/treatments" className="px-10 py-6 bg-white/10 backdrop-blur-md border border-white/20 hover:border-white/40 text-white font-semibold text-base rounded-[2rem] hover:bg-white hover:text-slate-950 transition-all shadow-xl shadow-slate-950/50 active:scale-95 leading-snug flex items-center gap-4 group">
                 Browse Full Clinical Menu <ChevronRight size={18} className="group-hover:translate-x-2 transition-transform" />
              </Link>
+             </div>
           </div>
         </div>
       </section>

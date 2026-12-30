@@ -45,6 +45,11 @@ grows bone by bone, with a nerve to each of four steps, in the clinic's own word
 **Keyboard outlines appear at once** instead of fading in.
 **The way out is always in reach.** Films fill a phone's width (359px, was 231) and fit whole when it is
 held sideways. Settings keeps its X, Reset and Apply & Close in view while you scroll. The phone menu has an X.
+**From head to foot** (Treatments page, and a "Travel down the body" button on the front page). Scrolling carries
+you down the real skeleton through all twelve places; each one lights and lists the clinic's treatments for it.
+**The dark looks are dark all the way through** (Midnight, Ocean, Forest, Graphite). Cards, forms, search, Settings,
+the sample chart and the footer used to stay white. The rules live in one place: THE DARK LOOKS, end of `src/index.css`.
+Also: a Get directions button on Contact, and the clinic's email address no longer breaks mid-word there.
 **To replace:** the Sports Massage photograph has "123RF" watermarks across it, so it is an unpaid
 preview. It is not in the tunnel, but it is still on the treatment's own page and card.
 **Patient Guides, opened:** Next and Previous stay with the part of the body you chose. A

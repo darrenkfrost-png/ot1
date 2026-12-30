@@ -131,7 +131,7 @@ const Answer: React.FC<AnswerProps> = ({ answer, heading, onClose, still }) => (
         <button type="button" onClick={onClose} aria-label="Close this answer" className="absolute top-4 right-4 w-11 h-11 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-950">
           <X size={20} aria-hidden="true" />
         </button>
-        <h2 ref={heading} tabIndex={-1} className="w-fit max-w-[calc(100%-3.5rem)] pr-2 font-display text-3xl font-medium tracking-tight text-slate-950 focus:outline-none">{answer.label}</h2>
+        <h2 ref={heading} tabIndex={-1} className="w-fit max-w-[calc(100%-3.5rem)] pr-2 font-display text-3xl font-medium tracking-tight text-slate-900 focus:outline-none">{answer.label}</h2>
         <p className="mt-1 text-base text-slate-600">What the clinic can help with here.</p>
         <ul role="list" className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
           {answer.options.map(({ treatment, words }) => (

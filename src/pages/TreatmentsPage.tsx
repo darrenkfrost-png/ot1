@@ -33,6 +33,8 @@ import { BOOKING_URL, CLINIC } from '../constants';
 import { REVIEWS, REVIEWS_SOURCE } from '../data/reviews';
 import { TreatmentMotif } from '../components/AnatomyMotif';
 import { Photo } from '../components/Photo';
+import BodyJourney from '../components/journey/BodyJourney';
+import { useCalm } from '../hooks/useCalm';
 import BodyPicker, { placeOptions } from '../components/BodyPicker';
 import { BODY_PLACES, PAIN_MAP, type BodyPlace } from '../data/painMap';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -68,6 +70,7 @@ export default function TreatmentsPage() {
   const setActiveCategory = (cat: string) => change({ show: cat === 'All' ? null : inAddress(cat) });
   const { showToast } = useToast();
 
+  const still = useCalm();
   // "Where does it hurt?" - the front page can send somebody here with the place already chosen.
   const hurts = PAIN_MAP.find((place) => place.id === params.get('hurts')) ?? null;
   const bodyPanel = useRef<HTMLElement>(null);
@@ -356,6 +359,8 @@ export default function TreatmentsPage() {
           />
         )}
       </div>
+
+      <BodyJourney still={still} />
 
       {/* Expanded Quick Stats for Treatments */}
       {/* On a phone each figure is a short row (icon, then the figure and its

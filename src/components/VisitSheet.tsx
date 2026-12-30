@@ -85,7 +85,7 @@ const VisitSheet: React.FC<{ data: VisitSheetData; titleRef?: React.Ref<HTMLHead
       <div className="vs-header flex items-start justify-between gap-4 border-b-2 border-teal-800 pb-4">
         <div className="min-w-0">
           <div className="vs-brand-name text-sm font-semibold text-teal-800">{CLINIC.name}</div>
-          <h4 ref={titleRef} tabIndex={-1} className="vs-title mt-1 font-display text-2xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-3xl">{TITLE}</h4>
+          <h4 ref={titleRef} tabIndex={-1} className="vs-title mt-1 font-display text-2xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-3xl">{TITLE}</h4>
         </div>
         {/* Drawn in one ink, so it prints with or without "background graphics". */}
         <svg className="vs-emblem h-12 w-12 shrink-0 text-teal-800" viewBox="0 0 92 92" aria-hidden="true" focusable="false">
@@ -113,7 +113,7 @@ const VisitSheet: React.FC<{ data: VisitSheetData; titleRef?: React.Ref<HTMLHead
         {readings(d).map(([name, value]) => (
           <div key={name} className="vs-reading flex items-end justify-between gap-4 border-b border-dotted border-slate-300 py-1.5">
             <dt>{name}:</dt>
-            <dd className="font-semibold tabular-nums text-slate-950">
+            <dd className="font-semibold tabular-nums text-slate-900">
               {value ?? <><span className="sr-only">left blank</span><span aria-hidden="true" className="vs-blank inline-block h-6 w-28 border-b border-slate-500" /></>}
             </dd>
           </div>

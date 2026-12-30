@@ -72,3 +72,11 @@ export const CLINIC = {
     disclaimer: 'https://osteopathyandwellbeing.co.uk/disclaimer/',
   },
 } as const;
+
+/*
+ * Directions come from the address record, not a hand-typed string, so the
+ * pin can never point somewhere the letterhead does not.
+ */
+export const DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `${CLINIC.address.line1} ${CLINIC.address.town} ${CLINIC.address.postcode}`
+)}`;

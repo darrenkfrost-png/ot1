@@ -101,6 +101,9 @@ const PLACES: Record<BodyPlace, Place> = {
   feet: { at: [2.5, -32.3, 0.6], side: -1, areas: [Area.Foot], view: { at: [0, -30.7, 1], tall: 16.5, yaw: -0.7, pitch: 0.42 } },
 };
 
+/** Where to stand to look at one place. */
+export const placeView = (id: BodyPlace): BodyView => PLACES[id].view;
+
 /** Forward (+) and backward (-) place of the spine at a height: measured from the bones. */
 const CURVE: [number, number][] = [[-9.7, -1.0], [-8.2, -2.0], [-6.6, -0.5], [-5.2, 0.05], [-3.4, 0.45], [-1.6, 0.1], [0.4, -0.55], [2.6, -0.75], [4.6, -0.55], [6.4, -0.05], [7.6, 0.2], [9.4, 0.15], [15, 0.3]];
 const curveAt = (y: number): number => {

@@ -14,6 +14,8 @@ export interface BodyStageProps {
   still: boolean;
   ribbon?: boolean;
   headroom?: number;
+  /** How far across the picture the figure stands: 0 the left edge, 1 the right. */
+  centre?: () => number;
   /** Degrees the head is turned, to the figure's left (+) or right (-). */
   headTurn?: number;
   /** Degrees the head is bent, looking down (+). */
@@ -31,12 +33,12 @@ const NONE: readonly BodyPlace[] = [];
  * their own words and buttons around it. It loads after the page has settled,
  * and a device that cannot draw it gets a still photograph of it instead.
  */
-const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, still, ribbon = true, headroom = 0, headTurn = 0, headNod = 0, onAnchors, onState, className }) => {
+const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, still, ribbon = true, headroom = 0, centre, headTurn = 0, headNod = 0, onAnchors, onState, className }) => {
   const holder = useRef<HTMLDivElement>(null);
   const engine = useRef<BodyHandle | null>(null);
   const [state, setState] = useState<'waiting' | 'live' | 'picture'>('waiting');
-  const latest = useRef({ lit, look, home, still, headroom, headTurn, headNod, onAnchors, onState });
-  latest.current = { lit, look, home, still, headroom, headTurn, headNod, onAnchors, onState };
+  const latest = useRef({ lit, look, home, still, headroom, centre, headTurn, headNod, onAnchors, onState });
+  latest.current = { lit, look, home, still, headroom, centre, headTurn, headNod, onAnchors, onState };
 
   useEffect(() => {
     let gone = false;
@@ -64,6 +66,7 @@ const BodyStage: React.FC<BodyStageProps> = ({ lit = NONE, look = null, home, st
           ribbon,
           home: () => latest.current.home,
           headroom: () => latest.current.headroom,
+          centre: () => latest.current.centre?.() ?? 0.5,
           onAnchors: (xy) => latest.current.onAnchors?.(xy),
         });
         if (gone) { handle.destroy(); return; }
