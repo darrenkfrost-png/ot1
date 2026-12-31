@@ -32,6 +32,7 @@ Anyone who asks for less movement gets a plain, instant change.
 
 ## New since the live version (29 December)
 
+- **Contact on a phone**: the form comes straight after the phone card (795px down, it was 1,117px), with email and address beneath. "Rather talk?" under the form rings the clinic.
 - **Three opening films, 3, 7 and 10 seconds**, made from the clinic's own emblem, the real skeleton and its own pictures (`scripts/films`). A different one each visit, with the original film still in the turn. Each has a version framed for phones. A slow line gets the 3-second one.
 - **Screensaver after one minute**: scenes of light and bone melting into one another. Guides, Geometry and Films are still there to choose.
 - **Six moving wallpapers** in Settings, under Background: Sea of Light, Spine of Light, Glass Body, Warm Hand, Light Tunnel, Emblem of Light. One press puts one on. The four emblem ones are kept.

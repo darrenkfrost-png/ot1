@@ -279,9 +279,11 @@ export default function ContactPage() {
           1024px screen left the form column 254px wide and the details column
           not much more; below 1280px the cards sit in a pair of columns and
           the form takes the full width underneath. */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-12">
-        {/* Left Column: Info */}
-        <div className="xl:col-span-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6 content-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 xl:grid-rows-[auto_1fr] gap-6 xl:gap-x-12">
+        {/* The phone card, then the form, then email and address: on a phone the
+            form used to start 1,100px down, under all three cards. From 1280px
+            the cards share the left column and the form fills the right. */}
+        <div className="xl:col-span-5">
           <div className="flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
             <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
               <Phone size={24} aria-hidden="true" />
@@ -303,39 +305,10 @@ export default function ContactPage() {
               </button>
             </div>
           </div>
-
-          <div className="@container flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <Mail size={24} aria-hidden="true" />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <p className="text-[0.8125rem] font-semibold text-slate-600  ">Email</p>
-              {/* Breaks after the @ if it must, never in the middle of a
-                  word ("wellbei / ng.co.uk"). */}
-              <a href={`mailto:${CLINIC.email}`} className="text-sm @min-[20.5rem]:text-base font-bold text-slate-900 hover:text-teal-700 transition-colors block break-words">
-                <EmailText email={CLINIC.email} />
-              </a>
-              <p className="text-sm text-slate-600 font-medium">We answer as soon as we can</p>
-            </div>
-          </div>
-
-          <div className="flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all md:col-span-2 xl:col-span-1">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-              <MapPin size={24} aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className="text-[0.8125rem] font-semibold text-slate-600  ">The Clinic</p>
-              <p className="text-xl font-bold text-slate-900">{CLINIC.address.town}, {CLINIC.address.county}</p>
-              <p className="text-sm text-slate-600 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
-              <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-teal-700 px-4 py-2 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-700 hover:text-white focus-visible:outline-teal-500">
-                <MapPin size={16} aria-hidden="true" /> Get directions <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            </div>
-          </div>
         </div>
 
         {/* Right Column: Form */}
-        <div className="xl:col-span-7">
+        <div className="xl:col-span-7 xl:col-start-6 xl:row-start-1 xl:row-span-2">
           <AnimatePresence mode="wait">
             {!isSuccess ? (
               <motion.div 
@@ -557,10 +530,10 @@ export default function ContactPage() {
                         <Clock size={12} className="shrink-0 text-teal-700" aria-hidden="true" />
                         <span><OpeningLine /></span>
                      </div>
-                     <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-slate-600  ">
-                        <MessageSquare size={12} className="shrink-0 text-teal-700" aria-hidden="true" />
-                        Professional Advice
-                     </div>
+                     <a href={`tel:${CLINIC.telephoneLink}`} className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-teal-800 underline underline-offset-4">
+                        <Phone size={16} className="shrink-0" aria-hidden="true" />
+                        <span>Rather talk? <span className="whitespace-nowrap">{CLINIC.telephone}</span></span>
+                     </a>
                   </div>
                 </form>
               </motion.div>
@@ -621,6 +594,38 @@ export default function ContactPage() {
                 </div>
              </div>
              <div className="absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-1000"></div>
+          </div>
+        </div>
+
+        {/* Email and address */}
+        <div className="xl:col-span-5 xl:col-start-1 xl:row-start-2 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6 content-start">
+          <div className="@container flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <Mail size={24} aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <p className="text-[0.8125rem] font-semibold text-slate-600  ">Email</p>
+              {/* Breaks after the @ if it must, never in the middle of a
+                  word ("wellbei / ng.co.uk"). */}
+              <a href={`mailto:${CLINIC.email}`} className="text-sm @min-[20.5rem]:text-base font-bold text-slate-900 hover:text-teal-700 transition-colors block break-words">
+                <EmailText email={CLINIC.email} />
+              </a>
+              <p className="text-sm text-slate-600 font-medium">We answer as soon as we can</p>
+            </div>
+          </div>
+
+          <div className="flex gap-4 sm:gap-5 p-6 sm:p-7 bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 shadow-premium group hover:border-teal-500/30 transition-all">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+              <MapPin size={24} aria-hidden="true" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-[0.8125rem] font-semibold text-slate-600  ">The Clinic</p>
+              <p className="text-xl font-bold text-slate-900">{CLINIC.address.town}, {CLINIC.address.county}</p>
+              <p className="text-sm text-slate-600 font-medium">{CLINIC.address.line1}, {CLINIC.address.postcode}</p>
+              <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl border border-teal-700 px-4 py-2 text-sm font-bold text-teal-800 transition-colors hover:bg-teal-700 hover:text-white focus-visible:outline-teal-500">
+                <MapPin size={16} aria-hidden="true" /> Get directions <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>

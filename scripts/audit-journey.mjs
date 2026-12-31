@@ -171,6 +171,15 @@ await revealAll();
 
 // 6. The contact page asks for what it needs and never claims a false send.
 await enter('/contact');
+{
+  // The form comes straight after the phone card, and no card is squashed.
+  const at = await page.evaluate(() => {
+    const box = (s) => { const r = document.querySelector('#main-content ' + s)?.getBoundingClientRect(); return r ? { top: Math.round(r.top + scrollY), w: Math.round(r.width) } : { top: 0, w: 0 }; };
+    return { form: box('form'), mail: box('a[href^="mailto:"]'), wide: innerWidth >= 1280 };
+  });
+  check('contact: the form is near the top and the email card is whole',
+    at.form.top > 0 && at.form.top < 850 && at.mail.w > 120 && (at.wide || at.mail.top > at.form.top), JSON.stringify(at));
+}
 await revealAll();
 check('contact form present',
   (await page.locator('form, input[name="name"], input[name="email"]').count()) > 0);

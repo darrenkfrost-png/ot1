@@ -193,7 +193,7 @@ export default function LocationsPage() {
               <p className="text-slate-300 text-base sm:text-lg font-light leading-relaxed max-w-md">
                 Appointments can be booked online at any time. If you would rather talk it
                 through first, call us on{' '}
-                <a href={`tel:${CLINIC.telephoneLink}`} className="text-white underline underline-offset-4 hover:text-teal-300">
+                <a href={`tel:${CLINIC.telephoneLink}`} className="whitespace-nowrap text-white underline underline-offset-4 hover:text-teal-300">
                   {CLINIC.telephone}
                 </a>{' '}
                 during opening hours or email{' '}
