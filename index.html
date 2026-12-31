@@ -103,6 +103,17 @@
       the project's boot-splash lesson. No external files are referenced, so a
       slow or failed asset cannot leave a half-drawn splash.
     -->
+    <script>
+      // The visitor's own colour look, text size and stillness, before anything is
+      // drawn. SettingsContext sets the same three once the app is running; without
+      // this a slow device showed a dark look in bright white first.
+      try {
+        var mine = JSON.parse(localStorage.getItem('ct6-settings') || '{}'), root = document.documentElement;
+        if (/^[a-z]+$/.test(mine.appTheme)) root.setAttribute('data-app-theme', mine.appTheme);
+        if (mine.fontSizeMultiplier >= 0.8 && mine.fontSizeMultiplier <= 2) root.style.fontSize = Math.round(mine.fontSizeMultiplier * 100) + '%';
+        if (mine.reduceMotion === true) root.classList.add('reduce-motion');
+      } catch (e) { /* no saved settings: the clinic's own look */ }
+    </script>
     <style>
       html, body { background: #083f4b; }
       #boot-splash {

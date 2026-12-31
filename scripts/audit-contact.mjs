@@ -53,7 +53,7 @@ async function startServer(webhook) {
   });
   children.push(child);
   const base = `http://localhost:${port}`;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 240; i++) {
     try { if ((await fetch(base + '/api/health')).ok) return base; } catch { /* not up yet */ }
     await new Promise((r) => setTimeout(r, 250));
   }

@@ -1589,6 +1589,22 @@ html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
 }
 
 /*
+ * ANSWERS OPEN SMOOTHLY (Questions page). A browser that cannot animate to an
+ * unknown height, or anyone who asked for less movement, gets it at once.
+ */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not(.reduce-motion) .faq-item { interpolate-size: allow-keywords; }
+    :root:not(.reduce-motion) .faq-item::details-content {
+      height: 0;
+      overflow: clip;
+      transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.38s allow-discrete;
+    }
+    :root:not(.reduce-motion) .faq-item[open]::details-content { height: auto; }
+  }
+}
+
+/*
  * POP-UPS ARRIVE (StageDialog, the guide viewer, the film windows).
  * Only the arrival moves. There is no closing movement, so nothing can be left
  * covering the page. Put these on wrappers, never on the element that takes

@@ -32,6 +32,8 @@ Anyone who asks for less movement gets a plain, instant change.
 
 ## New since the live version (29 December)
 
+- **Find your question**: the Questions page has a box to type in, four topic buttons and the 3D figure alongside, which lights only the places an answer names. Urgent words put the 999 advice first. Answers open smoothly.
+- **Dark looks start dark**: on a slow device the page used to show bright for a couple of seconds first.
 - **A 3D shelf of guides** on Patient Resources: drag or swipe through all 38, or jump to a part of the body. The one in front opens, and Back returns to it. One small card and a gap stood there before.
 - **Treatment pages open with a sharp picture**: the words, Book online and Call sit beside it instead of a small photo stretched across the page. Hot Stone and Digestive Massage have their own 3D pictures, marked "Illustration", so no two treatments share a photo (`scripts/pictures`). Still from the clinic: larger originals, and a Sports Massage photo without watermarks.
 - **Sand, Blush and Ice are one colour family each**: driftwood, rose and cool blue. They had navy buttons and a near-black ground behind warm panels.

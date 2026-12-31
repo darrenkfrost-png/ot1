@@ -584,6 +584,44 @@ if (MOBILE) {
   check('the guide in front is the one that opens, and Back returns to it', opened.includes(names[3]) && after === names[3], JSON.stringify({ opened, after }));
 }
 
+// 6h3. Typing narrows the questions, urgent words bring the 999 advice to the top, and nothing found offers the clinic.
+{
+  await enter('/faq');
+  const box = page.locator('#question-box');
+  const look = () => page.evaluate(() => {
+    const seen = (e) => e.checkVisibility();
+    const advice = document.querySelector('#main-content [data-urgent]'), first = [...document.querySelectorAll('#main-content details')].find(seen);
+    return { shown: [...document.querySelectorAll('#main-content details')].filter(seen).map((d) => d.querySelector('h3').textContent), adviceFirst: !!advice && (!first || !!(advice.compareDocumentPosition(first) & 4)), advice: document.querySelectorAll('#main-content [data-urgent]').length, says: document.querySelector('#main-content [role="status"]').textContent };
+  });
+  const type = async (words) => { await box.fill(words); await page.waitForTimeout(900); return look(); };
+  const all = await look();
+  const some = await type('insurance');
+  const slip = await type('pregnent');
+  const alarm = await type('numbness');
+  const none = await type('zebra');
+  const ring = await page.locator('#main-content a[href^="tel:"]:visible').count();
+  await box.press('Escape'); await page.waitForTimeout(200);
+  const again = await look();
+  check('typing narrows the questions, and clearing brings them all back',
+    all.shown.length === 14 && some.shown.length > 0 && some.shown.length < 5 && some.shown.some((q) => /insurance/.test(q)) && slip.shown.some((q) => /pregnant/.test(q)) && again.shown.length === 14,
+    JSON.stringify([all.shown.length, some.shown, slip.shown, again.shown.length]));
+  check('urgent words bring the 999 advice above every question, once', alarm.adviceFirst && alarm.advice === 1 && !all.adviceFirst, JSON.stringify(alarm));
+  check('nothing found offers the clinic\'s number', none.shown.length === 0 && ring > 0 && /No question/.test(none.says), `${ring} numbers, "${none.says}"`);
+  if (!MOBILE) {
+    await page.locator('#main-content summary', { hasText: 'What kinds of problems' }).click(); await page.waitForTimeout(500);
+    const lit = await page.locator('#main-content [data-lit]').getAttribute('data-lit').catch(() => 'no figure');
+    await page.locator('#main-content summary', { hasText: 'What should I wear' }).click(); await page.waitForTimeout(500);
+    const plain = await page.locator('#main-content [data-lit]').getAttribute('data-lit').catch(() => 'no figure');
+    await page.locator('#main-content summary', { hasText: 'What kinds of problems' }).click(); await page.locator('#main-content summary', { hasText: 'What kinds of problems' }).click();
+    await box.fill('numbness'); await page.waitForTimeout(700);
+    const filtered = await page.locator('#main-content [data-lit]').getAttribute('data-lit').catch(() => 'no figure');
+    check('the figure lights only the places an answer names', lit === 'back neck head' && plain === '' && filtered === '', JSON.stringify([lit, plain, filtered]));
+    await box.fill('');
+    await page.locator('#main-content summary').first().hover(); await page.waitForTimeout(600);
+    check('no read-aloud bubble covers a question under the mouse', (await page.locator('[data-listen-chip]').count()) === 0);
+  }
+}
+
 // 6i. Next stays inside the chosen part, nothing lies over a guide, and it can be made larger.
 {
   await enter('/gallery?part=Foot%20and%20ankle');
@@ -827,6 +865,19 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
       return r.width * r.height > 6000 && !e.matches('.text-slate-950, .text-teal-900, [data-bright]') && bright(getComputedStyle(e).backgroundColor);
     }).map((e) => e.tagName.toLowerCase() + '.' + [...e.classList].filter((k) => k.startsWith('bg-')).join('.'));
   });
+  // On a slow device too, the first header and footer drawn are already dark.
+  await p.addInitScript(() => {
+    window.__first = [];
+    const t = () => { const f = document.querySelector('footer'); if (f && window.__first.length < 5) window.__first.push(getComputedStyle(f).backgroundColor); if (window.__first.length < 5) requestAnimationFrame(t); };
+    requestAnimationFrame(t);
+  });
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 5 });
+  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => window.__first.length >= 5, null, { timeout: 30000 }).catch(() => {});
+  const first = await p.evaluate(() => [...new Set(window.__first)]);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  check('a dark look is dark from the first moment on a slow device', first.length === 1 && !/0\.99|255, 255, 255/.test(first[0]), JSON.stringify(first));
   const found = {};
   let looked = 0;
   for (const path of ['/', '/treatments', '/practitioners', '/contact', '/faq', '/dashboard']) {

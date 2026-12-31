@@ -80,7 +80,8 @@ export default function ListenButton() {
         frame.current = 0;
         const el = document.elementFromPoint(clientX, clientY);
         if (el?.closest('[data-listen-chip]')) return; // hovering the chip itself
-        showFor(el?.closest(TEXT_SELECTOR) ?? null);
+        // Not over a question that opens: the bubble hid its words. The answer inside still gets the button.
+        showFor(el?.closest('summary') ? null : el?.closest(TEXT_SELECTOR) ?? null);
       });
     };
 
