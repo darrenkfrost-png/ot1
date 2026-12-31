@@ -35,6 +35,9 @@ import './index.css';
 window.addEventListener('vite:preloadError', (event) => {
   const reason = (event as Event & { payload?: unknown }).payload;
   if (!isDeploySkewError(reason)) return;
+  // The full-screen search is an extra: without it the list under the header box
+  // answers. Reloading here would throw away what somebody is typing into it.
+  if (String((reason as Error | undefined)?.message).includes('SearchSheet-')) return;
 
   // Stop Vite throwing this into the console as an unhandled error; we are
   // handling it. If the budget is gone we leave it alone and let the normal

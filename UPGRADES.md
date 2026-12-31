@@ -50,6 +50,11 @@ you down the real skeleton through all twelve places; each one lights and lists 
 **The dark looks are dark all the way through** (Midnight, Ocean, Forest, Graphite). Cards, forms, search, Settings,
 the sample chart and the footer used to stay white. The rules live in one place: THE DARK LOOKS, end of `src/index.css`.
 Also: a Get directions button on Contact, and the clinic's email address no longer breaks mid-word there.
+**Search that lights up the body.** Pressing the search (or the / key) opens a full screen: type "knee" and the knees glow on the 3D figure, with treatments, answers, people and guides beneath and the matching words marked. Twelve body places to press. Urgent words show urgent advice first and light nothing. The old list still answers if it cannot load.
+**Small faults put right:** the read-aloud button no longer covers questions on a phone or drifts when you scroll; the ten
+massage pages have an "At a glance" list in the page's own words; all three "not found" pages offer other places and
+the phone; Settings names its tabs correctly and shows the colour looks under Look; no smudge under the blue panels.
+
 **To replace:** the Sports Massage photograph has "123RF" watermarks across it, so it is an unpaid
 preview. It is not in the tunnel, but it is still on the treatment's own page and card.
 **Patient Guides, opened:** Next and Previous stay with the part of the body you chose. A

@@ -90,7 +90,7 @@ export const wordsIn = (text: string): string[] =>
     .filter(Boolean);
 
 /** The beginnings a typed word may match. */
-const startsFor = (word: string): string[] => {
+export const startsFor = (word: string): string[] => {
   if (ALSO[word]) return ALSO[word];
   if (word.length > 4 && word.endsWith('ies')) return [word.slice(0, -3)];
   if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return [word.slice(0, -1)];

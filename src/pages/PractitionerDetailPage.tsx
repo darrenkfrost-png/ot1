@@ -1,3 +1,4 @@
+import NotFoundBlock from '../components/NotFoundBlock';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { PRACTITIONERS, treatmentsFor } from '../data';
 import { BOOKING_URL, CLINIC } from '../constants';
@@ -30,36 +31,10 @@ export default function PractitionerDetailPage() {
 
   if (!practitioner) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8 py-20 relative bg-white/95 backdrop-blur-3xl crystal-glass rounded-[3rem] border border-white/60 shadow-premium overflow-hidden">
-        <div className="absolute inset-0 neural-grid opacity-20 pointer-events-none mix-blend-screen" />
-        <div className="relative">
-          {/* Decoration: hidden from screen readers, and the one main heading
-              is the h1 below. It was slate-100 on a 60% white card over the
-              dark wallpaper (about 2.4:1); the card is now near-white like the
-              site's other cards and the numeral is teal-700 (about 5:1). */}
-          <p aria-hidden="true" className="text-[8rem] sm:text-[10rem] font-display font-black text-teal-700 leading-none select-none px-4">404</p>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-32 h-32 bg-teal-500/10 rounded-full blur-3xl animate-pulse" />
-          </div>
-        </div>
-        <div className="space-y-4 relative z-10 px-6">
-          <h1 className="text-3xl font-display font-bold text-slate-900 tracking-tight">Practitioner Not Found</h1>
-          {/* slate-500 was too faint here; slate-900 is not. */}
-          <p className="text-slate-900 max-w-md mx-auto text-lg">
-            We could not find that page. The link may be out of date or mistyped. Everyone who works at the clinic is on the team page, or you can call us on{' '}
-            <a href={`tel:${CLINIC.telephoneLink}`} className="font-bold underline underline-offset-4 whitespace-nowrap">{CLINIC.telephone}</a>.
-          </p>
-        </div>
-        <Link 
-          to="/practitioners" 
-          className="group flex items-center gap-3 px-8 py-4 bg-teal-700 text-white rounded-2xl font-bold shadow-xl shadow-teal-900/20 hover:bg-teal-800 hover:-translate-y-1 transition-all active:scale-[0.98] z-10 relative"
-        >
-          {/* Said "Back to Team" under a house icon: it goes to the team page
-              (not back, and not home), so it now says where it goes. */}
-          <Users size={20} aria-hidden="true" />
-          See the whole team
-        </Link>
-      </div>
+      <NotFoundBlock heading="Practitioner Not Found" ctaTo="/practitioners" ctaLabel="See the whole team" ctaIcon={Users}>
+        We could not find that page. The link may be out of date or mistyped. Everyone who works at the clinic is on the team page, or you can call us on{' '}
+        <a href={`tel:${CLINIC.telephoneLink}`} className="font-bold underline underline-offset-4 whitespace-nowrap">{CLINIC.telephone}</a>.
+      </NotFoundBlock>
     );
   }
 

@@ -10,6 +10,10 @@ import { useToast } from './ToastSystem';
 import { PREVIEW_SCREENSAVER_EVENT } from './Screensaver';
 import { CLINIC } from '../data/clinic';
 import { speechSupported } from '../utils/readAloud';
+import { THEMES } from '../lib/themes';
+
+/* The names on the tabs. Every sentence that sends somebody to one reads it from here. */
+const TABS = { theme: 'Background', visuals: 'Look', accessibility: 'Easier to use', diagnostics: 'Check' } as const;
 
 /*
  * Aura colours. The first is the original gold - toned from the highlighter
@@ -29,7 +33,10 @@ const READING_AURA_COLOURS = [
 export default function SettingsPanel() {
   const { settings, updateSetting, resetSettings } = useSettings();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'visuals' | 'theme' | 'accessibility' | 'diagnostics'>('theme');
+  const [activeTab, setActiveTab] = useState<keyof typeof TABS>('theme');
+  const goTo = (tab: keyof typeof TABS) => (
+    <button type="button" onClick={() => setActiveTab(tab)} className="inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4">{TABS[tab]}</button>
+  );
   const { trackClick } = useAnalytics();
   const { showToast } = useToast();
 
@@ -141,7 +148,7 @@ export default function SettingsPanel() {
             ? `Contact form: its server answered, but sending messages is not set up yet. ${phoneOrEmail}`
             : `Contact form: its server did not answer${refusedWith ? ` (HTTP ${refusedWith})` : ''}. ${phoneOrEmail}`,
       canReadAloud
-        ? `Read aloud: available in this browser${settings.readAloudEnabled ? '' : ', but switched off under Accessibility'}.`
+        ? `Read aloud: available in this browser${settings.readAloudEnabled ? '' : `, but switched off under ${TABS.accessibility}`}.`
         : 'Read aloud: not available in this browser.',
       `Background: ${backgroundName}.`,
       `Text size: ${textSizePercent}%. Reduce movement: ${settings.reduceMotion ? 'on' : 'off'}. Page movement and film: ${settings.animationsEnabled ? 'on' : 'off'}.`,
@@ -290,10 +297,10 @@ export default function SettingsPanel() {
                      </div>
                   </div>
                   
-                  <TabButton active={activeTab === 'theme'} onClick={() => setActiveTab('theme')} icon={<ImageIcon size={18} />} label="Background" />
-                  <TabButton active={activeTab === 'visuals'} onClick={() => setActiveTab('visuals')} icon={<Eye size={18} />} label="Look" />
-                  <TabButton active={activeTab === 'accessibility'} onClick={() => setActiveTab('accessibility')} icon={<Volume2 size={18} />} label="Easier to use" />
-                  <TabButton active={activeTab === 'diagnostics'} onClick={() => setActiveTab('diagnostics')} icon={<Activity size={18} />} label="Check" />
+                  <TabButton active={activeTab === 'theme'} onClick={() => setActiveTab('theme')} icon={<ImageIcon size={18} />} label={TABS.theme} />
+                  <TabButton active={activeTab === 'visuals'} onClick={() => setActiveTab('visuals')} icon={<Eye size={18} />} label={TABS.visuals} />
+                  <TabButton active={activeTab === 'accessibility'} onClick={() => setActiveTab('accessibility')} icon={<Volume2 size={18} />} label={TABS.accessibility} />
+                  <TabButton active={activeTab === 'diagnostics'} onClick={() => setActiveTab('diagnostics')} icon={<Activity size={18} />} label={TABS.diagnostics} />
                </div>
 
                {/* Content Area */}
@@ -460,6 +467,32 @@ export default function SettingsPanel() {
                            </div>
 
                            <div className="space-y-10">
+                               <fieldset className="space-y-6 pb-10 border-b border-slate-100">
+                                  <legend className="text-[0.8125rem] font-semibold text-teal-800">Colours</legend>
+                                  <div className="grid gap-3 sm:grid-cols-2">
+                                     {THEMES.map((theme) => {
+                                        const on = settings.appTheme === theme.id;
+                                        return (
+                                           <button
+                                              key={theme.id}
+                                              type="button"
+                                              aria-pressed={on}
+                                              onClick={() => updateSetting('appTheme', theme.id)}
+                                              className={cn('flex min-h-16 items-center gap-4 rounded-2xl border-2 bg-white p-3 text-left transition-colors', on ? 'border-teal-700' : 'border-slate-200 hover:border-teal-600')}
+                                           >
+                                              {/* The swatch wears the look itself, so it can never drift from it. */}
+                                              <span data-app-theme={theme.id} aria-hidden="true" className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-black/10" style={{ background: 'var(--app-bg)' }}>
+                                                 <span className="absolute inset-x-1.5 bottom-1.5 top-4 rounded-md border border-black/10" style={{ background: 'var(--panel-bg)' }} />
+                                              </span>
+                                              <span className="min-w-0">
+                                                 <span className="block text-base font-bold text-slate-900">{theme.name}</span>
+                                                 <span className="block text-sm text-slate-600">{theme.note}</span>
+                                              </span>
+                                           </button>
+                                        );
+                                     })}
+                                  </div>
+                               </fieldset>
                                <div className="space-y-6 pb-10 border-b border-slate-100">
                                   <div className="space-y-2">
                                      <label className="text-[0.8125rem] font-semibold text-teal-800 block">Idle Screen</label>
@@ -572,7 +605,7 @@ export default function SettingsPanel() {
                                <div className="space-y-6 pt-10 border-t border-slate-100">
                                    <ToggleOption
                                       label="Page movement and film"
-                                      description="Pages glide as they change, and the background film, the logo film and the animated backgrounds move. Turn it off and pages change without sliding, still pictures take their place, and the opening film is skipped. Films you choose to play still play. For the least movement everywhere, also turn on Reduce movement under Accessibility."
+                                      description="Pages glide as they change, and the background film, the logo film and the animated backgrounds move. Turn it off and pages change without sliding, still pictures take their place, and the opening film is skipped. Films you choose to play still play. For the least movement everywhere, also turn on Reduce movement under Easier to use."
                                       enabled={settings.animationsEnabled}
                                       onToggle={() => updateSetting('animationsEnabled', !settings.animationsEnabled)}
                                    />
@@ -817,7 +850,7 @@ export default function SettingsPanel() {
                                        </div>
                                        {canReadAloud && (
                                           <div className="text-xs font-medium text-slate-600">
-                                             {settings.readAloudEnabled ? 'Switched on under Accessibility.' : 'Switched off under Accessibility.'}
+                                             {settings.readAloudEnabled ? 'Switched on' : 'Switched off'} under {goTo('accessibility')}
                                           </div>
                                        )}
                                     </div>
@@ -830,7 +863,7 @@ export default function SettingsPanel() {
                                     </div>
                                     <div className="space-y-1">
                                        <div className="font-bold text-lg text-slate-900 tracking-tight">{backgroundName}</div>
-                                       <div className="text-xs font-medium text-slate-600">Change it under Canvas & Art.</div>
+                                       <div className="text-xs font-medium text-slate-600">Change it under {goTo('theme')}</div>
                                     </div>
                                  </div>
 
@@ -842,7 +875,7 @@ export default function SettingsPanel() {
                                     <div className="space-y-1">
                                        <div className="font-bold text-lg text-slate-900 tracking-tight">Text size {textSizePercent}%</div>
                                        <div className="text-xs font-medium text-slate-600">
-                                          Reduce movement is {settings.reduceMotion ? 'on' : 'off'} (Accessibility). Page movement and film is {settings.animationsEnabled ? 'on' : 'off'} (Visual Engine).
+                                          Reduce movement is {settings.reduceMotion ? 'on' : 'off'} ({goTo('accessibility')}). Page movement and film is {settings.animationsEnabled ? 'on' : 'off'} ({goTo('visuals')}).
                                        </div>
                                     </div>
                                  </div>
@@ -903,7 +936,7 @@ export default function SettingsPanel() {
          .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
 
          /*
-          * Card glow + Grid pattern (Visual Engine). SettingsContext puts the
+          * Card glow + Grid pattern (Look). SettingsContext puts the
           * choice on <html> as data-card-style / data-ui-intensity. Decoration
           * only: the glow is box-shadow outside each card and the grid is a
           * faint line pattern, so no colour under any text changes.

@@ -450,6 +450,7 @@ function todaysHoursNotice(): string {
 }
 
 type SearchSite = typeof import('./data/searchIndex').searchSite;
+type Sheet = typeof import('./components/SearchSheet').default;
 
 /* One picture per kind of answer, so the list can be read at a glance. */
 const RESULT_ICON: Record<SearchRow['kind'], typeof HelpCircle> = {
@@ -483,8 +484,8 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
    * A full page load here would replay the intro film and the entry door
    * between a patient and the page they just chose.
    */
-  const openResult = useCallback((path: string) => {
-    navigate(path);
+  const openResult = useCallback((path: string, replace = false) => {
+    navigate(path, { replace });
     setSearchQuery('');
     setIsSearchFocused(false);
     setIsSearchOpen(false);
@@ -502,7 +503,15 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
    */
   const [searchSite, setSearchSite] = useState<SearchSite | null>(null);
   const [searchFailed, setSearchFailed] = useState(false);
+  /* The full-screen search. It is wanted as soon as the box is pressed or typed
+     in; until its code has arrived (or if it never does) the list below answers.
+     Reaching the box with the Tab key alone opens nothing. */
+  const [Sheet, setSheet] = useState<Sheet | null>(null);
+  const [sheetWanted, setSheetWanted] = useState(false);
+  const sheetOpen = !!Sheet && sheetWanted;
+  const sheetOpener = useRef<HTMLElement | null>(null);
   const fetchSearch = useCallback(() => {
+    import('./components/SearchSheet').then((m) => setSheet(() => m.default), () => {});
     if (searchSite) return;
     import('./data/searchIndex').then(
       (index) => { setSearchFailed(false); setSearchSite(() => index.searchSite); },
@@ -510,10 +519,46 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
     );
   }, [searchSite]);
   const asked = searchQuery.trim();
-  const { rows: contentMatches, say } = useMemo(
+  const answer = useMemo(
     () => (searchSite && asked.length > 1 ? searchSite(asked) : { rows: [], say: undefined }),
     [searchSite, asked]
   );
+  const { rows: contentMatches, say } = answer;
+
+  const wantSheet = useCallback((opener: HTMLElement | null) => {
+    sheetOpener.current = opener;
+    fetchSearch();
+    setSheetWanted(true);
+  }, [fetchSearch]);
+  const closeSheet = useCallback(() => {
+    setSheetWanted(false);
+    setSearchQuery('');
+    setIsSearchFocused(false);
+    setIsSearchOpen(false);
+    // After the sheet has gone: nothing behind it can take the keyboard before that.
+    requestAnimationFrame(() => {
+      const showing = (el: HTMLElement | null) => (el && el.isConnected && el.getClientRects().length ? el : null);
+      (showing(sheetOpener.current) ?? showing(searchInputRef.current) ?? showing(searchToggleRef.current))?.focus({ preventScroll: true });
+    });
+  }, []);
+  const goFromSheet = useCallback((path: string) => {
+    openResult(path, true); // takes the place of the sheet's own Back step
+    setSheetWanted(false);
+  }, [openResult]);
+
+  /* "/" opens the search, when nobody is typing and nothing else is open. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const on = document.activeElement as HTMLElement | null;
+      if (on?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (document.querySelector('[aria-modal="true"], dialog[open]') || searchToggleRef.current?.closest('[inert]')) return;
+      e.preventDefault();
+      wantSheet(on && on !== document.body ? on : null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [wantSheet]);
 
   /* Escape clears the words first, which puts the list away; with nothing
      typed it closes the phone's search bar. From the box or from the list. */
@@ -626,6 +671,8 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
                 setIsSearchFocused(false);
+                // Moved on before the full-screen search arrived: it must not jump up later.
+                if (!Sheet) setSheetWanted(false);
               }
             }}
           >
@@ -637,7 +684,8 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
               // The longer prompt was cut off in the middle on a phone and a tablet.
               placeholder={isMobile ? 'Search the site' : 'Search the site or type a command…'}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); if (!sheetWanted) wantSheet(e.currentTarget); }}
+              onClick={(e) => wantSheet(e.currentTarget)}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   escapeSearch();
@@ -664,12 +712,12 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             />
             {/* Said aloud, so the list is not a surprise found only by arrowing down. */}
             <span role="status" className="sr-only">
-              {isSearchFocused && searchSite && asked.length > 1
+              {isSearchFocused && !sheetOpen && searchSite && asked.length > 1
                 ? `${contentMatches.length + filteredCommands.length || 'No'} ${contentMatches.length + filteredCommands.length === 1 ? 'result' : 'results'}. ${say ?? ''}`
                 : ''}
             </span>
             <AnimatePresence>
-              {isSearchFocused && asked && (
+              {isSearchFocused && asked && !sheetOpen && (
                 <motion.div
                   ref={resultsRef}
                   initial={{ opacity: 0, y: 10, scale: 0.98 }}
@@ -798,6 +846,9 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
             type="button"
             onClick={() => {
               const next = !isSearchOpen;
+              if (next) wantSheet(searchToggleRef.current);
+              else setSheetWanted(false);
+              if (next && Sheet) return;
               setIsSearchOpen(next);
               if (next) requestAnimationFrame(() => searchInputRef.current?.focus());
               else setSearchQuery('');
@@ -858,6 +909,18 @@ const Header = ({ isCollapsed, isMobile, onOpenMobile, isOpenMobile, onEnterImme
           )}
         </div>
       </div>
+      {Sheet && sheetWanted && (
+        <Sheet
+          query={searchQuery}
+          onQuery={setSearchQuery}
+          answer={answer}
+          index={searchSite ? 'ready' : searchFailed ? 'failed' : 'waiting'}
+          commands={filteredCommands}
+          onCommand={(id) => { closeSheet(); executeCommand(id); }}
+          onGo={goFromSheet}
+          onClose={closeSheet}
+        />
+      )}
     </header>
   );
 };

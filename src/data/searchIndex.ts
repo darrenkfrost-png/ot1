@@ -35,6 +35,8 @@ export interface SearchAnswer {
   rows: SearchRow[];
   /** Said above the rows when they are not quite what was typed. */
   say?: string;
+  /** The words really looked for, when a misspelling was put right or a word left out. */
+  used?: string;
 }
 
 /*
@@ -201,6 +203,7 @@ export function searchSite(typed: string): SearchAnswer {
   let say: string | undefined;
   let urgent = isUrgent(query);
   let respelt = '';
+  let used = query;
 
   if (!rows.length && !urgent) rows = safetyNotes(query);
   if (!rows.length && !urgent) {
@@ -211,6 +214,7 @@ export function searchSite(typed: string): SearchAnswer {
       rows = look(again);
       urgent = isUrgent(again);
       respelt = again;
+      if (rows.length || urgent) used = again;
       if (rows.length || urgent) say = `Showing results for “${[...put.must, ...put.soft].join(' ')}”.`;
     }
     // Still nothing: leave out a word no page has, and say which.
@@ -220,6 +224,7 @@ export function searchSite(typed: string): SearchAnswer {
       const missing = ask.must.filter((w) => !has(w));
       if (kept.length && missing.length) {
         rows = look([...kept, ...ask.soft].join(' '));
+        used = [...kept, ...ask.soft].join(' ');
         // The word left out may be the one that matters, so "face" alone must not offer a face massage.
         if (!kept.some((w) => ASKS_FOR_TREATMENT.test(w))) rows = rows.filter((r) => r.kind !== 'treatment' && r.kind !== 'person');
         if (rows.length) say = `The search did not find “${missing.join(' ')}”. These mention “${kept.join(' ')}”.`;
@@ -231,5 +236,5 @@ export function searchSite(typed: string): SearchAnswer {
     const alone = isEmergency(typed) || isEmergency(query) || (!!say && !!respelt && isEmergency(respelt));
     rows = [first, ...rows.filter((r) => r.href !== first.href && !(alone && (r.kind === 'treatment' || r.kind === 'person')))];
   }
-  return { rows: rows.slice(0, 9), say };
+  return { rows: rows.slice(0, 9), say, used };
 }

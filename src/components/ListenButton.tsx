@@ -70,7 +70,10 @@ export default function ListenButton() {
       } catch { /* private windows can refuse storage; the hint is optional */ }
     };
 
+    // After a tap a phone also sends a pretend mouse move to the same spot.
+    let touchedAt = 0;
     const onMove = (e: MouseEvent) => {
+      if (e.timeStamp - touchedAt < 1000) return;
       if (frame.current) return;
       const { clientX, clientY } = e;
       frame.current = requestAnimationFrame(() => {
@@ -83,10 +86,13 @@ export default function ListenButton() {
 
     // On touch, ReadingHighlight has already marked the passage gold - anchor
     // to that mark when the finger lifts, and linger long enough to be tapped.
-    const onTouchEnd = () => {
+    const onTouchEnd = (e: TouchEvent) => {
+      touchedAt = e.timeStamp;
       window.setTimeout(() => {
         const marked = document.querySelector('.reading-touch-active');
-        if (marked) {
+        // A finger on a question is there to open it. The answer inside gets the
+        // button once it is open; over the question it only stole the next tap.
+        if (marked && !marked.closest('summary, button, a') && !marked.querySelector('summary, button')) {
           anchorRef.current = marked;
           placeBeside(marked);
           window.clearTimeout(hideTimer.current);
@@ -95,6 +101,15 @@ export default function ListenButton() {
           }, 4500);
         }
       }, 50);
+    };
+
+    // The button stands where the passage was, so once the page moves it is
+    // beside something else. While it is reading it stays: it is the way to stop.
+    const onScroll = () => {
+      if (speakingRef.current) return;
+      window.clearTimeout(hideTimer.current);
+      setPos(null);
+      anchorRef.current = null;
     };
 
     // Leaving the page mid-sentence must not leave the voice reading a page
@@ -107,11 +122,13 @@ export default function ListenButton() {
 
     document.addEventListener('mousemove', onMove, { passive: true });
     document.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('hashchange', onNavigate);
     window.addEventListener('popstate', onNavigate);
     return () => {
       document.removeEventListener('mousemove', onMove);
       document.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('hashchange', onNavigate);
       window.removeEventListener('popstate', onNavigate);
       if (frame.current) cancelAnimationFrame(frame.current);
@@ -141,7 +158,7 @@ export default function ListenButton() {
   return (
     <div
       data-listen-chip
-      className="no-print fixed z-[9000] flex items-center gap-2"
+      className="no-print pointer-events-none fixed z-[9000] flex items-center gap-2"
       /*
        * The RIGHT edge sits at the anchor point, not the centre: the first-run
        * hint bubble widens this container leftward, and centring it pushed the
@@ -160,7 +177,7 @@ export default function ListenButton() {
         onClick={onPress}
         aria-label={speaking ? 'Stop reading aloud' : 'Read this passage aloud'}
         title={speaking ? 'Stop' : 'Listen'}
-        className={`w-11 h-11 rounded-full flex items-center justify-center shadow-lg border transition-colors ${
+        className={`pointer-events-auto shrink-0 w-11 h-11 rounded-full flex items-center justify-center shadow-lg border transition-colors ${
           speaking
             ? 'bg-teal-700 border-teal-600 text-white'
             : 'bg-white/95 border-slate-200 text-teal-700 hover:bg-teal-50'

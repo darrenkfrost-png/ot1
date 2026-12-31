@@ -296,12 +296,17 @@ const firstVisit = async ({ still = false, slow = false, hang = null, until }) =
 
 // 6d. (Fix 2) The header search answers in a patient's own words. "Nothing
 //     matches" was the reply to every word here until December 2026.
-const searchBox = page.getByRole('textbox', { name: /^Search/ });
+//     Since the full-screen search, the box in the header opens a sheet with its own box.
+const searchBox = page.locator('dialog.search-sheet').getByRole('textbox', { name: /^Search/ });
+const openSearch = async () => {
+  if (await searchBox.isVisible()) return;
+  await page.locator(MOBILE ? 'header button[aria-label^="Search"]' : 'header input[aria-label^="Search"]').click();
+  await searchBox.waitFor({ timeout: 8000 });
+};
 const lookFor = async (words) => {
-  const opener = page.locator('header button[aria-label^="Search"]');
-  if (MOBILE && (await opener.count())) await opener.click();
+  await openSearch();
   await searchBox.fill(words);
-  await page.waitForFunction(() => document.querySelector('[data-result]') || /The search did not find/.test(document.querySelector('header')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => document.querySelector('[data-result]') || /The search did not find/.test(document.querySelector('dialog.search-sheet')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(150);
   return page.locator('[data-result]').evaluateAll((els) => els.map((e) => ({ to: e.getAttribute('href') ?? '', says: e.innerText.replace(/\s+/g, ' ') })));
 };
@@ -365,7 +370,104 @@ const lookFor = async (words) => {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);
   const after = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName);
-  check('a second Escape leaves the search', MOBILE ? !(await searchBox.isVisible()) && /^Search/.test(after) : after === 'BODY', `focus on ${after}`);
+  check('a second Escape closes the search and goes back to what opened it', !(await searchBox.count()) && /^Search/.test(after), `focus on ${after}`);
+}
+
+// 6p. The full-screen search: the figure lights only what the clinic lists, Back closes it, and the page keeps still.
+{
+  await enter('/faq');
+  const lit = async (words) => { await lookFor(words); await page.waitForTimeout(150); return page.evaluate(() => document.querySelector('dialog [data-lit]')?.dataset.lit ?? ''); };
+  for (const [words, want] of [['knee', 'knees'], ['upper back', 'chest'], ['siatica', 'back'], ['trapped nerve', 'neck shoulders chest arms back hands'], ['numbness', ''], ['chest pain', ''], ['parking', '']]) {
+    const got = await lit(words);
+    check(`search "${words}" lights ${want || 'nothing'}`, got === want, got || 'nothing lit');
+  }
+  await searchBox.fill('');
+  const places = await page.locator('dialog.search-sheet h3:has-text("Press a part") + div button').allInnerTexts();
+  const empty = [];
+  for (const label of places) {
+    await searchBox.fill('');
+    await page.locator('dialog.search-sheet').getByRole('button', { name: label, exact: true }).click();
+    await page.waitForSelector('dialog [data-result]', { timeout: 4000 }).catch(() => {});
+    const ok = await page.evaluate((l) => !!document.querySelector('dialog a[data-result][href^="/treatments/"]') && document.querySelector('dialog [data-lit]')?.textContent === l, label);
+    if (!ok) empty.push(label);
+  }
+  check('every part of the body in the search finds its treatments and lights', places.length === 12 && !empty.length, empty.join(', ') || `${places.length} places`);
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.move(40, 400);
+  if (!MOBILE) await page.mouse.wheel(0, 900);
+  await page.waitForTimeout(200);
+  check('the page behind the search keeps still', (await page.evaluate(() => scrollY)) === before);
+  await page.goBack();
+  await page.waitForTimeout(400);
+  check('Back closes the search and stays on the page', !(await searchBox.count()) && new URL(page.url()).pathname === '/faq', page.url());
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('/');
+  const slash = await searchBox.waitFor({ timeout: 4000 }).then(() => true, () => false);
+  check('"/" opens the search, ready to type', slash && (await searchBox.evaluate((e) => document.activeElement === e && e.value === '')));
+  await searchBox.fill('knee');
+  await page.waitForSelector('dialog [data-result]');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(/\/treatments\/osteopathy/, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(900);
+  await page.goBack();
+  await page.waitForTimeout(900);
+  check('one press of Back returns from a chosen answer', new URL(page.url()).pathname === '/faq' && !(await searchBox.count()), page.url());
+  // Without the sheet's code, the list under the header box still answers.
+  // A fresh visitor with no offline copy: the saved one would answer for the blocked file.
+  const context = await browser.newContext({ viewport: MOBILE ? { width: 375, height: 812 } : { width: 1440, height: 960 }, isMobile: MOBILE, hasTouch: MOBILE, serviceWorkers: 'block' });
+  await context.addInitScript(() => { sessionStorage.setItem('ct6-intro-film-seen', 'true'); sessionStorage.setItem('ct6-entrance-seen', 'true'); });
+  const p = await context.newPage();
+  let blocked = 0;
+  await p.route(/SearchSheet-[^/]*\.js/, (r) => { blocked++; return r.abort(); });
+  await p.goto(BASE + '/faq');
+  if (MOBILE) await p.locator('header button[aria-label^="Search"]').click();
+  await p.locator('header input[aria-label^="Search"]').fill('knee');
+  const plain = await p.waitForSelector('header [data-result]', { timeout: 8000 }).then(() => true, () => false);
+  check('if the full-screen search cannot load, the plain one answers', blocked > 0 && plain && !(await p.locator('dialog.search-sheet').count()), `blocked ${blocked} times`);
+  await context.close();
+}
+
+// 6q. The read-aloud button never takes a tap meant for a question, and does not outstay a scroll.
+if (MOBILE) {
+  await enter('/faq');
+  const q = page.locator('#main-content summary');
+  let opened = 0;
+  for (let i = 0; i < 4; i++) {
+    await q.nth(i).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    await q.nth(i).tap();
+    await page.waitForTimeout(400);
+    if (await q.nth(i).evaluate((e) => e.parentElement.open)) opened++;
+  }
+  const over = await page.locator('[data-listen-chip]').count();
+  check('four questions tapped in a row all open, with no button in the way', opened === 4 && over === 0, `${opened} opened, ${over} buttons`);
+  const answer = page.locator('#main-content details[open] p').first();
+  await answer.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const r = await answer.boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r.x + 40, y: r.y + 10 }] });
+  await page.waitForTimeout(500);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(300);
+  const on = await page.locator('[data-listen-chip]').count();
+  await page.evaluate(() => scrollBy(0, 120));
+  await page.waitForTimeout(300);
+  const after = await page.locator('[data-listen-chip]').count();
+  check('an answer can still be read aloud, and the button leaves when the page moves', on === 1 && after === 0, `${on} then ${after}`);
+}
+
+// 6r. Every dead link offers the same ways on, and every massage page has something to say.
+{
+  for (const path of ['/nope', '/treatments/nope', '/practitioners/nope']) {
+    await enter(path);
+    const ways = await page.locator('nav[aria-label="Other places to go"] a').allInnerTexts();
+    const spill = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(`${path} offers other places and the phone`, ways.length >= 3 && ways.some((w) => /^Call 01227/.test(w.trim())) && spill <= 0, ways.join(', '));
+  }
+  await enter('/treatments/sports-massage');
+  const card = await page.locator('h3:has-text("At a glance")').locator('..').innerText().catch(() => '');
+  check('a massage page says what it is at a glance, and claims nothing extra', /weekend players/.test(card) && !/Prevents|Accelerates/.test(card), card.split('\n').slice(1, 4).join(' | '));
 }
 
 // 6f. The 3D figure: a place pressed on the front page is still the one showing on the treatment's own page.

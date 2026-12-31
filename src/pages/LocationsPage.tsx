@@ -233,7 +233,7 @@ export default function LocationsPage() {
                 href={REVIEWS_SOURCE.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 flex items-center gap-5 bg-teal-700 px-6 py-5 sm:px-8 rounded-[2rem] shadow-2xl text-white hover:bg-teal-800 transition-colors"
+                className="mt-5 flex items-center gap-5 bg-teal-700 px-6 py-5 sm:px-8 rounded-[2rem] text-white hover:bg-teal-800 transition-colors"
               >
                  <div className="text-4xl font-bold">{REVIEWS_SOURCE.rating}</div>
                  {/* Full-strength white: at 80% opacity this small label on

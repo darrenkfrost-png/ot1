@@ -52,7 +52,9 @@ export function useScrollLock(open: boolean) {
 export function useBackToClose(open: boolean, onClose: () => void) {
   useEffect(() => {
     if (!open) return;
-    window.history.pushState({ ct6Dialog: true }, '');
+    // The router's own notes on this entry are carried over, so a page chosen
+    // from inside a pop-up can take this entry's place.
+    window.history.pushState({ ...window.history.state, ct6Dialog: true }, '');
     const onPop = () => onClose();
     window.addEventListener('popstate', onPop);
     return () => {

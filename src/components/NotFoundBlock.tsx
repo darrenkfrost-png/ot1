@@ -1,6 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Home, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Home, Phone, type LucideIcon } from 'lucide-react';
+import { CLINIC } from '../constants';
+import { NAV_PAGES } from '../data/navigation';
+
+const ELSEWHERE = ['/treatments', '/practitioners', '/locations'];
 
 /**
  * ONE "page not found" block for the three places a dead link can land: the
@@ -33,7 +37,7 @@ export const NotFoundBlock: React.FC<NotFoundBlockProps> = ({
   ctaIcon: CtaIcon = Home,
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-10 py-20 relative bg-white/95 backdrop-blur-3xl crystal-glass rounded-[4rem] holographic-border shadow-premium mt-12 mx-4 sm:mx-0 overflow-hidden">
+    <div className="flex flex-col items-center justify-center min-h-[70vh] text-center space-y-8 sm:space-y-10 py-12 sm:py-20 relative bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2rem] sm:rounded-[4rem] holographic-border shadow-premium mt-12 mx-4 sm:mx-0 overflow-hidden">
       <div className="absolute inset-0 neural-grid opacity-20 pointer-events-none mix-blend-screen" />
       {/* The big "404" is decoration; the h1 below is the page's one heading. */}
       <div className="relative" aria-hidden="true">
@@ -50,12 +54,22 @@ export const NotFoundBlock: React.FC<NotFoundBlockProps> = ({
       </div>
       <Link
         to={ctaTo}
-        className="group flex items-center gap-3 px-10 py-5 bg-teal-700 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-teal-900/20 hover:bg-teal-800 hover:-translate-y-1 transition-all active:scale-[0.98] cinematic-glow z-10 relative"
+        className="group mx-5 flex items-center justify-center gap-3 px-6 sm:px-10 py-4 sm:py-5 bg-teal-700 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-teal-900/20 hover:bg-teal-800 hover:-translate-y-1 transition-all active:scale-[0.98] cinematic-glow z-10 relative"
       >
-        <CtaIcon size={20} aria-hidden="true" />
+        <CtaIcon size={20} className="shrink-0" aria-hidden="true" />
         {ctaLabel}
         <ChevronRight size={20} aria-hidden="true" className="group-hover:translate-x-1 transition-transform" />
       </Link>
+      <nav aria-label="Other places to go" className="relative z-10 flex flex-wrap justify-center gap-3 px-5">
+        {NAV_PAGES.filter((p) => ELSEWHERE.includes(p.path) && p.path !== ctaTo).map((p) => (
+          <Link key={p.path} to={p.path} className="inline-flex min-h-12 items-center rounded-2xl border border-slate-300 bg-white px-5 font-semibold text-slate-900 transition-colors hover:border-teal-700 hover:text-teal-800">
+            {p.label}
+          </Link>
+        ))}
+        <a href={`tel:${CLINIC.telephoneLink}`} className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-300 bg-white px-5 font-semibold text-slate-900 transition-colors hover:border-teal-700 hover:text-teal-800">
+          <Phone size={18} aria-hidden="true" /> Call {CLINIC.telephone}
+        </a>
+      </nav>
     </div>
   );
 };

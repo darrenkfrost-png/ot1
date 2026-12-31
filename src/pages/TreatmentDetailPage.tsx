@@ -1,8 +1,12 @@
-﻿import { useParams, useLocation, Link } from 'react-router-dom';
+﻿import NotFoundBlock from '../components/NotFoundBlock';
+import { useParams, useLocation, Link } from 'react-router-dom';
+import { pointsFor } from '../data/treatmentPoints';
 import { TREATMENTS, practitionersFor } from '../data';
 import { BOOKING_URL, CLINIC } from '../constants';
 import {
   ChevronRight,
+  ChevronDown,
+  HeartPulse,
   CheckCircle2,
   Users,
   ShieldCheck,
@@ -41,11 +45,11 @@ const FAQItem = ({ question, answer }: { question: string, answer: string }) => 
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-controls={isOpen ? answerId : undefined}
-        className="w-full flex items-center justify-between text-left group transition-all"
+        className="w-full min-h-12 flex items-center justify-between gap-4 text-left group transition-all"
       >
         <span className={cn("font-semibold transition-colors", isOpen ? "text-teal-700" : "text-slate-800")}>{question}</span>
         <div className={cn("transition-transform duration-300", isOpen ? "rotate-180 text-teal-700" : "text-slate-500 group-hover:text-slate-700")} aria-hidden="true">
-          <ChevronRight size={18} />
+          <ChevronDown size={20} />
         </div>
       </button>
       <AnimatePresence>
@@ -77,37 +81,9 @@ export default function TreatmentDetailPage() {
 
   if (!t) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8 py-20 relative bg-white/95 backdrop-blur-3xl crystal-glass rounded-[3rem] border border-white/60 shadow-premium overflow-hidden">
-        <div className="absolute inset-0 neural-grid opacity-20 pointer-events-none mix-blend-screen" />
-        {/* "404" is a large watermark, not a heading: the page's one h1 is the
-            "Treatment not found" line below, so a screen reader hears what happened rather than
-            a number. The card was white at 60%, which over the dark wallpaper
-            turned mid-grey and left the grey text under 2:1; it is now solid
-            enough for the text to read, and the numeral is teal-700 (about
-            5:1) rather than a faint slate-200, as on the practitioner page. */}
-        <div className="relative" aria-hidden="true">
-          <p className="text-[8rem] sm:text-[10rem] font-display font-black text-teal-700 leading-none select-none drop-shadow-sm px-4">404</p>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-32 h-32 bg-teal-500/10 rounded-full blur-3xl animate-pulse" />
-          </div>
-        </div>
-        <div className="space-y-4 relative z-10 px-6">
-          <h1 className="text-3xl font-display font-bold text-slate-900 tracking-tight">Treatment not found</h1>
-          <p className="text-slate-600 max-w-md mx-auto font-light text-lg">
-            We couldn't find that treatment. It may have been renamed or moved.
-          </p>
-        </div>
-        {/* Says where it goes. It used to read "Back to Treatments" beside a
-            house icon, though it never went home, and someone arriving from an
-            old search link has no treatments page to go "back" to. */}
-        <Link
-          to="/treatments"
-          className="group flex items-center gap-3 px-8 py-4 bg-teal-700 text-white rounded-2xl font-bold shadow-xl shadow-teal-900/20 hover:bg-teal-800 hover:-translate-y-1 transition-all active:scale-[0.98] z-10 relative"
-        >
-          See all our treatments
-          <ArrowRight size={20} aria-hidden="true" className="group-hover:translate-x-1 transition-transform" />
-        </Link>
-      </div>
+      <NotFoundBlock heading="Treatment not found" ctaTo="/treatments" ctaLabel="See all our treatments" ctaIcon={HeartPulse}>
+        We couldn't find that treatment. It may have been renamed or moved.
+      </NotFoundBlock>
     );
   }
 
@@ -115,6 +91,7 @@ export default function TreatmentDetailPage() {
   // longer says it is for sports injuries, or names two osteopaths as the
   // people who give it. (Plain values, not hooks: safe below the early return.)
   const clinicList = t.conditions ?? t.whoFor;
+  const points = clinicList?.length ? [] : pointsFor(t);
   const providers = practitionersFor(t.id);
   const isOsteopathy = t.id === 'osteopathy';
   // Only the places whose words are on this treatment's own list (see painMap).
@@ -284,10 +261,10 @@ export default function TreatmentDetailPage() {
           )}
 
           <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white/95 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 space-y-6">
+            <div className="bg-white/95 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 flex flex-col gap-6">
               <h3 className="text-xl font-display font-bold text-slate-900 flex items-center gap-2">
                 <Users size={20} className="text-teal-700" aria-hidden="true" />
-                Who is this for?
+                {points.length ? 'At a glance' : 'Who is this for?'}
               </h3>
               {/* This used to be one fixed list on every treatment ("Chronic
                   back & neck pain, Sports related injuries…"), so Hypnotherapy
@@ -309,20 +286,32 @@ export default function TreatmentDetailPage() {
                   </ul>
                   <p className="text-sm text-slate-600 leading-relaxed">
                     Not on the list, or not sure? Ring the clinic on{' '}
-                    <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
+                    <a href={`tel:${CLINIC.telephoneLink}`} className="whitespace-nowrap text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
                       {CLINIC.telephone}
                     </a>
                     .
                   </p>
                 </>
               ) : (
-                <p className="text-slate-600 font-light leading-relaxed">
+                <>
+                  {points.length > 0 && (
+                    <ul className="space-y-3">
+                      {points.map((line) => (
+                        <li key={line} className="flex items-start gap-3 text-base font-medium leading-relaxed text-slate-800">
+                          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-700" aria-hidden="true" />
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                <p className={cn('text-slate-700 leading-relaxed', points.length > 0 && 'mt-auto border-t border-slate-200 pt-6')}>
                   Not sure whether {t.title} suits you? Ring the clinic on{' '}
-                  <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
+                  <a href={`tel:${CLINIC.telephoneLink}`} className="whitespace-nowrap text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
                     {CLINIC.telephone}
                   </a>
                   {' '}and talk it through before you book.
                 </p>
+                </>
               )}
             </div>
             {/* The two cards share a row, so this one is as tall as the (often much
@@ -420,7 +409,7 @@ export default function TreatmentDetailPage() {
             {providers.length === 0 ? (
               <p className="p-6 bg-white rounded-[2rem] border border-slate-100 text-slate-700 leading-relaxed">
                 Ring the clinic on{' '}
-                <a href={`tel:${CLINIC.telephoneLink}`} className="text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
+                <a href={`tel:${CLINIC.telephoneLink}`} className="whitespace-nowrap text-teal-800 font-semibold underline underline-offset-4 decoration-1 hover:text-teal-950">
                   {CLINIC.telephone}
                 </a>{' '}
                 to ask who offers this treatment.

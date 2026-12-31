@@ -66,7 +66,7 @@ export default function Breadcrumbs() {
           to a mid-grey emblem ring, so its links are slate-100 (they were
           slate-300, about 4:1 on the grey) and the separators slate-300. */}
       <ol className="flex items-center space-x-2 text-sm text-slate-100 overflow-x-auto whitespace-nowrap custom-scrollbar px-2 pt-2 pb-2 -mx-2 -mt-2">
-        <li className="flex items-center">
+        <li className="flex shrink-0 items-center">
           <Link 
             to="/" 
             className="flex items-center gap-1.5 hover:text-teal-300 transition-colors focus-visible:outline-teal-500 rounded p-1"
@@ -90,10 +90,10 @@ export default function Breadcrumbs() {
           const href = `/${pathParts.slice(0, index + 1).join('/')}`;
           
           return (
-            <li key={href} className="flex items-center">
+            <li key={href} className={cn('flex items-center', isLast ? 'min-w-0' : 'shrink-0')}>
               <ChevronRight size={14} className="mx-1 text-slate-300 shrink-0" />
               {isLast ? (
-                <span className="font-semibold text-white ml-1 truncate max-w-[200px] sm:max-w-xs px-1" aria-current="page">
+                <span className="font-semibold text-white ml-1 min-w-0 truncate sm:max-w-xs px-1" aria-current="page">
                   {getBreadcrumbLabel(part, index, pathParts)}
                 </span>
               ) : (

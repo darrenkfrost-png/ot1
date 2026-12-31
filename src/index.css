@@ -626,7 +626,7 @@
     background-image:
       radial-gradient(42% 62% at 74% 42%, rgba(120, 236, 236, 0.5), rgba(60, 190, 200, 0.22) 45%, transparent 78%),
       linear-gradient(100deg, #06343f 0%, #07424e 42%, #0d7383 78%, #0a5f6e 100%);
-    box-shadow: 0 40px 90px -40px rgba(2, 24, 30, 0.8);
+    box-shadow: 0 24px 40px -32px rgba(2, 24, 30, 0.8);
   }
   @media (max-width: 1279px) {
     .hero-sea {
@@ -1746,3 +1746,10 @@ html[data-roomy] #main-content :is(p, li, dd, dt, blockquote) {
     }
   }
 }
+
+/* THE SEARCH SHEET rises as the browser puts it on top. Browsers without
+   @starting-style, and anyone who asks for less movement, simply see it. */
+.search-sheet { transition: opacity 0.28s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+@starting-style { .search-sheet[open] { opacity: 0; transform: translateY(28px); } }
+.search-sheet::backdrop { background: #052c35; }
+@media (prefers-reduced-motion: reduce) { .search-sheet { transition: none; } }
