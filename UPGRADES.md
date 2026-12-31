@@ -31,6 +31,11 @@ Anyone who asks for less movement gets a plain, instant change.
    guides that were lying on their side are the right way up. The originals are kept.
 
 ## New since the live version (29 December)
+
+- **Three opening films, 3, 7 and 10 seconds**, made from the clinic's own emblem, the real skeleton and its own pictures (`scripts/films`). A different one each visit, with the original film still in the turn. Each has a version framed for phones. A slow line gets the 3-second one.
+- **Screensaver after one minute**: scenes of light and bone melting into one another. Guides, Geometry and Films are still there to choose.
+- **Six moving wallpapers** in Settings, under Background: Sea of Light, Spine of Light, Glass Body, Warm Hand, Light Tunnel, Emblem of Light. One press puts one on. The four emblem ones are kept.
+- **Entrance page**: a sea of light rolls behind the words. Cascade, Wall and Drift can still be chosen.
 **Fly through the clinic.** Scroll down the front page and you fly along a bending tunnel of
 sea light, past nine treatments, all six people and seven guides, to a Book button at the end.
 Press any picture to open it. Buttons jump to Treatments, People or Guides, or skip it.

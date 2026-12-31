@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Images, Grid3x3, Film, Volume2, VolumeX, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Sparkles, Images, Grid3x3, Film, Volume2, VolumeX, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_IMAGES } from '../data/images';
 import { VIDEOS } from '../data/resources';
 import { CLINIC } from '../data/clinic';
 import { Logo } from './Logo';
+import LightScenes from './LightScenes';
 import { PolymetricField, POLYMETRIC_LAYOUTS, type PolymetricLayout } from './PolymetricField';
 import { cn } from '../lib/utils';
 import { useSettings } from '../context/SettingsContext';
@@ -16,7 +17,8 @@ export const PREVIEW_SCREENSAVER_EVENT = 'ct6:preview-screensaver';
  * THE IDLE SCREEN.
  *
  * After a quiet minute the clinic's screen becomes something worth looking
- * at: the patient guides drifting down, a drawn field of chiropractic geometry
+ * at: scenes of light and bone melting into one another (the sea, the spine,
+ * a tunnel, the whole body, a hand), the patient guides drifting down, a drawn field of chiropractic geometry
  * behind them, or one of the clinic's own films — with the emblem holding the
  * centre.
  *
@@ -69,9 +71,10 @@ function somethingIsPlaying(): boolean {
   return Array.from(document.querySelectorAll('video')).some((v) => !v.paused && !v.ended && !v.muted);
 }
 
-type Mode = 'images' | 'polymetric' | 'film';
+type Mode = 'light' | 'images' | 'polymetric' | 'film';
 
 const MODES: { id: Mode; label: string; Icon: typeof Images }[] = [
+  { id: 'light', label: 'Light', Icon: Sparkles },
   { id: 'images', label: 'Guides', Icon: Images },
   { id: 'polymetric', label: 'Geometry', Icon: Grid3x3 },
   { id: 'film', label: 'Films', Icon: Film },
@@ -80,7 +83,7 @@ const MODES: { id: Mode; label: string; Icon: typeof Images }[] = [
 export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
   const idleTimer = useRef<number | undefined>(undefined);
   const [isIdle, setIsIdle] = useState(false);
-  const [mode, setMode] = useState<Mode>('images');
+  const [mode, setMode] = useState<Mode>('light');
   const [layout, setLayout] = useState<PolymetricLayout>('column');
   const [videoIndex, setVideoIndex] = useState(0);
   const [muted, setMuted] = useState(true);
@@ -216,6 +219,14 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
       aria-modal="true"
       aria-label={`${CLINIC.name} idle screen. Select the emblem to return to the site.`}
     >
+      {/* --------------------------------------- the scenes of light and bone */}
+      {mode === 'light' && (
+        <>
+          <LightScenes still={still} />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#02141a] via-[#02141a]/25 via-35% to-transparent" />
+        </>
+      )}
+
       {/* --------------------------------------------- the falling guides */}
       {mode === 'images' &&
         GALLERY_IMAGES.slice(0, IMAGE_COUNT).map((src, i) => {
@@ -274,7 +285,7 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
       )}
 
       {/* ------------------------------------------------------- the emblem */}
-      <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
+      <div className={cn('absolute inset-0 flex justify-center z-10 pointer-events-none', mode === 'light' ? 'items-end pb-24 sm:pb-28 lg:justify-start lg:pl-10' : 'items-center')}>
         {/*
           * THE HIT AREA NEVER MOVES. Only the emblem inside it drifts. Floating
           * the button itself made the one way out of this screen a moving
@@ -286,7 +297,7 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
         <button
           type="button"
           onClick={wake}
-          className="pointer-events-auto group flex flex-col items-center gap-6 rounded-[3rem] px-10 sm:px-14 py-10 sm:py-12 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300"
+          className={cn('pointer-events-auto group flex flex-col items-center rounded-[3rem] px-10 sm:px-14 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300', mode === 'light' ? 'gap-3 py-5' : 'gap-6 py-10 sm:py-12')}
           aria-label={`Return to ${CLINIC.name}`}
         >
           <motion.span
@@ -298,15 +309,17 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
                 '0 0 90px -20px rgba(45,212,191,0.55), 0 0 40px -12px rgba(255,255,255,0.18)',
             }}
           >
-            <Logo size={112} variant="gradient" still={still} />
+            <Logo size={mode === 'light' ? 64 : 112} variant="gradient" still={still} />
           </motion.span>
           {/* Solid colours: this sits over moving guides and films, where a
               see-through colour's contrast changes from frame to frame. */}
+          <span className={cn('flex flex-col items-center', mode === 'light' ? 'gap-1.5 rounded-2xl bg-[#02141a]/85 px-5 py-3' : 'gap-6')}>
           <span className="text-white font-display font-medium text-xl sm:text-2xl tracking-tight drop-shadow text-center">
             {CLINIC.name}
           </span>
-          <span className="text-[0.8125rem] sm:text-[11px] font-semibold text-teal-300 text-center">
+          <span className="text-[0.8125rem] font-semibold text-teal-300 text-center">
             Touch the emblem to continue
+          </span>
           </span>
         </button>
       </div>
@@ -314,7 +327,12 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
       {/* ------------------------------------------------------ the controls */}
       <div
         onClick={stop}
-        className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2 px-3 py-3 rounded-3xl bg-slate-900/85 backdrop-blur-xl border border-white/10 max-w-[calc(100vw-2rem)]"
+        /* Held by both edges, not by its middle: pinned at left-1/2 it could only be half
+           the screen wide, so on a phone the buttons stacked up over the clinic's name. */
+        className={cn(
+          'absolute bottom-6 sm:bottom-8 inset-x-3 mx-auto w-fit z-20 flex flex-wrap items-center justify-center gap-1 sm:gap-2 px-2 sm:px-3 py-2 sm:py-3 rounded-3xl bg-slate-900/85 backdrop-blur-xl border border-white/10',
+          mode === 'light' && 'lg:mx-0 lg:left-10'
+        )}
       >
         {MODES.map(({ id, label, Icon }) => (
           <button
@@ -323,11 +341,11 @@ export default function Screensaver({ onDismiss }: { onDismiss: () => void }) {
             onClick={() => setMode(id)}
             aria-pressed={mode === id}
             className={cn(
-              'flex items-center gap-2 px-4 py-2.5 rounded-2xl text-[0.8125rem] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
+              'flex items-center gap-2 px-3 sm:px-4 min-h-11 rounded-2xl text-[0.8125rem] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300',
               mode === id ? 'bg-teal-600 text-white' : 'text-slate-300 hover:text-white hover:bg-white/10'
             )}
           >
-            <Icon size={14} /> {label}
+            <Icon size={14} className="max-sm:hidden" /> {label}
           </button>
         ))}
 

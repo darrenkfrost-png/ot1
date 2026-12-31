@@ -6,6 +6,7 @@ import { GALLERY_IMAGES, smallImage } from '../data/images';
 import { CLINIC } from '../data/clinic';
 import { useSettings } from '../context/SettingsContext';
 import Logo from './Logo';
+import { LightScene } from './LightScenes';
 
 /**
  * What rotates through the door.
@@ -45,10 +46,11 @@ const PANELS: Panel[] = [
   },
 ];
 
-/** The three ways the artwork can move behind the door. */
-export type BackdropMode = 'cascade' | 'wall' | 'drift';
+/** What can move behind the door: the sea of light, or the clinic's artwork three ways. */
+export type BackdropMode = 'light' | 'cascade' | 'wall' | 'drift';
 
 const BACKDROP_MODES: { id: BackdropMode; label: string; hint: string }[] = [
+  { id: 'light', label: 'Light', hint: 'A sea of light, rolling slowly' },
   { id: 'cascade', label: 'Cascade', hint: 'Columns drifting slowly upward' },
   { id: 'wall', label: 'Wall', hint: 'Zoomed out — the whole library at once' },
   { id: 'drift', label: 'Drift', hint: 'Rows sliding gently past' },
@@ -224,9 +226,9 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
   const [mode, setMode] = useState<BackdropMode>(() => {
     try {
       const saved = localStorage.getItem(BACKDROP_STORAGE_KEY) as BackdropMode | null;
-      return saved && BACKDROP_MODES.some((m) => m.id === saved) ? saved : 'cascade';
+      return saved && BACKDROP_MODES.some((m) => m.id === saved) ? saved : 'light';
     } catch {
-      return 'cascade';
+      return 'light';
     }
   });
 
@@ -271,7 +273,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
       exit={{ opacity: 0 }}
       transition={{ duration: 1 }}
     >
-      <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none" />
+      {mode !== 'light' && <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none" />}
 
       {/* Background Cascading Images */}
       {/*
@@ -285,7 +287,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
         travelling sideways; the other two are columns, with 'wall' pulled back
         far enough to take the whole collection in at once.
       */}
-      <div
+      {mode === 'light' ? <LightScene id="night-tide" still={calm} /> : <div
         className={
           mode === 'drift'
             ? 'absolute inset-0 w-full flex flex-col justify-center gap-4 sm:gap-6 opacity-[0.5] pointer-events-none select-none overflow-hidden transform rotate-[-3deg] scale-110'
@@ -367,7 +369,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
                 ))}
               </motion.div>
             ))}
-      </div>
+      </div>}
 
       {/* A pool of shadow behind the headline, so the artwork can stay bright at
           the edges without the type fighting it. */}
@@ -380,7 +382,7 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-transparent to-slate-950/70" />
 
       {/* Ultra subtle background logo watermark */}
-      <Logo size={800} variant="dark" still={calm} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] scale-150 pointer-events-none" />
+      {mode !== 'light' && <Logo size={800} variant="dark" still={calm} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.03] scale-150 pointer-events-none" />}
 
       {/*
         * The monospace ornament, kept for its look - but every line is now a
@@ -600,8 +602,12 @@ const IntroPage = ({ onComplete }: IntroPageProps) => {
       </div>
 
       {/* Decorative Particles / Blur */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/20 rounded-full blur-[120px] animate-pulse" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/20 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+      {/* The sea has its own light. Two huge pulsing blurs over a moving film were the
+          heaviest thing on this screen, and nobody could see them. */}
+      {mode !== 'light' && <>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/20 rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-emerald-500/20 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+      </>}
     </motion.div>
   );
 };

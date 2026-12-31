@@ -353,19 +353,19 @@ export default function SettingsPanel() {
                               </div>
                            </div>
 
-                           {settings.activeWallpaper === 'video' && (
+                           {/* Always on show: pressing one also switches the background to it. */}
                               <div className="space-y-6 pt-10 border-t border-slate-100">
                                  <div className="flex items-baseline justify-between gap-4">
-                                    <label className="text-[0.8125rem] font-semibold text-teal-700 block">Background film</label>
+                                    <label className="text-[0.8125rem] font-semibold text-teal-700 block">Moving backgrounds</label>
                                     <span className="text-[0.8125rem] font-medium text-slate-600 tracking-wide">Silent · seamless loop</span>
                                  </div>
                                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                                    {VIDEO_WALLPAPERS.map((clip) => {
-                                       const isActive = (settings.videoWallpaper ?? VIDEO_WALLPAPERS[0].id) === clip.id;
+                                    {[...VIDEO_WALLPAPERS].sort((a, b) => Number(!!b.tall) - Number(!!a.tall)).map((clip) => {
+                                       const isActive = settings.activeWallpaper === 'video' && (settings.videoWallpaper ?? VIDEO_WALLPAPERS[0].id) === clip.id;
                                        return (
                                           <button
                                              key={clip.id}
-                                             onClick={() => updateSetting('videoWallpaper', clip.id)}
+                                             onClick={() => { updateSetting('videoWallpaper', clip.id); updateSetting('activeWallpaper', 'video'); }}
                                              aria-pressed={isActive}
                                              className={cn(
                                                 "group relative w-full aspect-video rounded-[1.5rem] overflow-hidden border-4 transition-all shadow-lg",
@@ -384,7 +384,6 @@ export default function SettingsPanel() {
                                     })}
                                  </div>
                               </div>
-                           )}
 
                            {settings.activeWallpaper === 'static-image' && (
                               <div className="space-y-6 pt-10 border-t border-slate-100">
@@ -495,9 +494,9 @@ export default function SettingsPanel() {
                                </fieldset>
                                <div className="space-y-6 pb-10 border-b border-slate-100">
                                   <div className="space-y-2">
-                                     <label className="text-[0.8125rem] font-semibold text-teal-800 block">Idle Screen</label>
+                                     <label className="text-[0.8125rem] font-semibold text-teal-800 block">Screensaver</label>
                                      <p className="text-sm text-slate-600 font-light leading-relaxed">
-                                        How long the screen sits untouched before the emblem, the guides and the films take over. Press the emblem to come back.
+                                        How long the screen sits untouched before scenes of light, the guides or the films take over. Press the emblem to come back.
                                      </p>
                                   </div>
                                   <div className="flex justify-between items-center">

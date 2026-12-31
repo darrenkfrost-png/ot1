@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSettings } from '../context/SettingsContext';
-import { getVideoWallpaper } from '../data/videoWallpapers';
+import { getVideoWallpaper, wallpaperFiles } from '../data/videoWallpapers';
 
 const VideoBackground: React.FC = () => {
     const { settings } = useSettings();
@@ -53,13 +53,14 @@ const VideoBackground: React.FC = () => {
     if (settings.activeWallpaper !== 'video') return null;
 
     const wallpaper = getVideoWallpaper(settings.videoWallpaper);
+    const files = wallpaperFiles(wallpaper);
     const stillOnly = prefersReducedMotion || settings.reduceMotion || !settings.animationsEnabled;
 
     return (
         <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 'var(--z-background)' }}>
             {stillOnly ? (
                 <img
-                    src={wallpaper.poster}
+                    src={files.poster}
                     alt=""
                     decoding="async"
                     className="w-full h-full object-cover opacity-50"
@@ -74,7 +75,7 @@ const VideoBackground: React.FC = () => {
                     muted
                     playsInline
                     preload="auto"
-                    poster={wallpaper.poster}
+                    poster={files.poster}
                     aria-hidden="true"
                     onLoadedData={(e) => { e.currentTarget.play().catch(() => { /* poster remains */ }); }}
                     className="w-full h-full object-cover opacity-50"
@@ -82,8 +83,8 @@ const VideoBackground: React.FC = () => {
                 >
                     {/* MP4 first: the host serves .webm as text/plain, which
                         makes the browser discard that source. */}
-                    <source src={wallpaper.mp4} type="video/mp4" />
-                    <source src={wallpaper.webm} type="video/webm" />
+                    <source src={files.mp4} type="video/mp4" />
+                    {wallpaper.webm && <source src={wallpaper.webm} type="video/webm" />}
                 </video>
             )}
             <div className="absolute inset-0 bg-black/30" />

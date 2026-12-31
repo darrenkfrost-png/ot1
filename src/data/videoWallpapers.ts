@@ -1,10 +1,23 @@
+import { isTall } from '../utils/screen';
+
 export interface VideoWallpaper {
   id: string;
   label: string;
   mp4: string;
-  webm: string;
+  webm?: string;
   poster: string;
+  /** The same loop framed for a phone held upright. */
+  tall?: { mp4: string; poster: string };
 }
+
+/** The light-and-bones loops made by scripts/films. Each ends exactly where it began. */
+const light = (id: string, label: string): VideoWallpaper => ({
+  id,
+  label,
+  mp4: `/video/${id}.mp4`,
+  poster: `/video/${id}.jpg`,
+  tall: { mp4: `/video/${id}-tall.mp4`, poster: `/video/${id}-tall.jpg` },
+});
 
 /**
  * Brand emblem loops, encoded from the studio masters.
@@ -39,7 +52,15 @@ export const VIDEO_WALLPAPERS: VideoWallpaper[] = [
     webm: '/video/emblem-field.webm',
     poster: '/video/emblem-field.jpg',
   },
+  light('night-tide', 'Sea of Light'),
+  light('spine-light', 'Spine of Light'),
+  light('whole-body', 'Glass Body'),
+  light('open-hand', 'Warm Hand'),
+  light('light-tunnel', 'Light Tunnel'),
+  light('emblem-light', 'Emblem of Light'),
 ];
+
+export const wallpaperFiles = (w: VideoWallpaper) => (w.tall && isTall() ? w.tall : { mp4: w.mp4, poster: w.poster });
 
 export const getVideoWallpaper = (id?: string): VideoWallpaper =>
   VIDEO_WALLPAPERS.find((w) => w.id === id) ?? VIDEO_WALLPAPERS[0];

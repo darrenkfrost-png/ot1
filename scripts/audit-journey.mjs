@@ -782,6 +782,51 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   await ctx.close();
 }
 
+// 6s. The opening films take turns and always lead to the door; the screensaver rises by itself,
+// travels from scene to scene and leaves on Escape; one press changes the background.
+{
+  const size = page.viewportSize();
+  const files = new Set();
+  await Promise.all(['0', '1', '2', '3'].map(async (turn) => {
+    const ctx = await browser.newContext({ viewport: size, serviceWorkers: 'block' });
+    await ctx.addInitScript((t) => { if (!sessionStorage.getItem('turn')) { sessionStorage.setItem('turn', t); localStorage.setItem('ct6-intro-next', t); } }, turn);
+    const p = await ctx.newPage();
+    await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+    const film = p.locator('video[data-film]');
+    await film.waitFor({ timeout: 20000 });
+    await p.waitForFunction(() => document.querySelector('video[data-film]')?.currentTime > 0.2, null, { timeout: 15000 }).catch(() => {});
+    const seen = await film.evaluate((v) => ({ id: v.dataset.film, tall: v.videoHeight > v.videoWidth, secs: v.duration, next: localStorage.getItem('ct6-intro-next') }));
+    files.add(seen.id);
+    const door = await p.getByRole('button', { name: 'Enter to begin' }).waitFor({ timeout: 25000 }).then(() => true, () => false);
+    check(`the ${seen.id} film plays and gives way to the door by itself`, door && seen.secs > 2.5 && seen.next === String((Number(turn) + 1) % 4), `${seen.secs?.toFixed(1)}s, next ${seen.next}`);
+    if (seen.id !== 'ribbon') check(`the ${seen.id} film is framed for this screen`, seen.tall === size.height > size.width);
+    await ctx.close();
+  }));
+  check('four different films take turns', files.size === 4, [...files].join(', '));
+
+  const ctx = await browser.newContext({ viewport: size, serviceWorkers: 'block' });
+  await ctx.addInitScript(() => {
+    sessionStorage.setItem('ct6-intro-film-seen', 'true'); sessionStorage.setItem('ct6-entrance-seen', 'true');
+    if (!localStorage.getItem('ct6-settings')) localStorage.setItem('ct6-settings', JSON.stringify({ screensaverDelaySeconds: 15 }));
+  });
+  const p = await ctx.newPage();
+  await p.goto(BASE + '/contact', { waitUntil: 'domcontentloaded' });
+  const saver = p.locator('.screensaver-field');
+  check('the screensaver rises by itself', await saver.waitFor({ timeout: 30000 }).then(() => true, () => false));
+  const scene = () => saver.locator('[data-scene]').getAttribute('data-scene', { timeout: 3000 }).catch(() => null);
+  const first = await scene();
+  await p.waitForTimeout(3000);
+  check('its scene is really moving', await saver.locator('video').evaluateAll((vs) => vs.some((v) => !v.paused && v.currentTime > 0.5)));
+  const way = await saver.getByRole('button', { name: /^Return to/ }).boundingBox();
+  const bar = await saver.getByRole('button', { name: 'Guides' }).boundingBox();
+  check('the way back is on screen and clear of the buttons', !!way && !!bar && way.y > 0 && way.y + way.height <= bar.y + 1, `${Math.round(way?.y + way?.height)} / ${Math.round(bar?.y)}`);
+  const moved = await p.waitForFunction((f) => { const s = document.querySelector('[data-scene]')?.dataset.scene; return s && s !== f; }, first, { timeout: 25000 }).then(() => true, () => false);
+  check('one scene melts into the next', moved, `${first} to ${await scene()}`);
+  await p.keyboard.press('Escape');
+  check('Escape puts the screensaver away', await saver.waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false));
+  await ctx.close();
+}
+
 // 7. A wrong address must not strand anyone.
 {
   await page.goto(BASE + '/this-page-does-not-exist', { waitUntil: 'domcontentloaded' });

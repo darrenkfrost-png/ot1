@@ -6,9 +6,8 @@ import { useInertBehind } from './IntroPage';
 import EntranceCover from './EntranceCover';
 import { useSettings } from '../context/SettingsContext';
 import { CLINIC } from '../constants';
-
-/** The moment in the film when the spine is whole. */
-const NAME_FROM_SECONDS = 4.5;
+import { chooseIntroFilm, filmFiles, rememberIntroFilm } from '../data/introFilms';
+import { savingData } from '../utils/screen';
 
 /* "Osteopathy & Wellbeing @CT6" on two deliberate lines, never broken mid-name. */
 const [NAME_MAIN, NAME_PLACE] = CLINIC.name.split(/\s+(?=@)/);
@@ -30,6 +29,9 @@ interface IntroVideoProps {
 const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }) => {
   const { settings } = useSettings();
   const videoRef = useRef<HTMLVideoElement>(null);
+  /* Three seconds, seven, ten or the original: chosen once, as this opens. */
+  const [film] = useState(chooseIntroFilm);
+  const [files] = useState(() => filmFiles(film));
   const [muted, setMuted] = useState(true);
   const [progress, setProgress] = useState(0);
   /*
@@ -76,7 +78,7 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
       (!!settings.reduceMotion ||
         settings.animationsEnabled === false ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true)
+        savingData())
   );
 
   const finish = () => {
@@ -134,6 +136,14 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
     return () => clearInterval(tick);
   }, []);
 
+  /* The last picture is held a moment, so the clinic's name can be read. */
+  const holdTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+  const ended = () => {
+    setProgress(100);
+    holdTimer.current = window.setTimeout(finish, film.hold);
+  };
+
   const toggleSound = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -172,7 +182,7 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
           slow phone instead of a flat dark screen while the 3.4MB film arrives.
           It sits behind the film and is covered the moment the first frame plays. */}
       <img
-        src="/video/intro.jpg"
+        src={files.poster}
         alt=""
         aria-hidden="true"
         fetchPriority="high"
@@ -182,22 +192,24 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
 
       <video
         ref={videoRef}
-        src="/video/intro.mp4"
-        poster="/video/intro.jpg"
+        src={files.src}
+        poster={files.poster}
+        data-film={film.id}
         autoPlay
         muted={muted}
         playsInline
         preload="auto"
         onPlaying={() => {
+          if (!played.current) rememberIntroFilm(film);
           played.current = true;
           setStarting(false);
         }}
-        onEnded={finish}
+        onEnded={ended}
         onError={finish}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (v.duration) setProgress((v.currentTime / v.duration) * 100);
-          setShowName(v.currentTime >= NAME_FROM_SECONDS);
+          setShowName(v.currentTime >= film.nameFrom);
         }}
         className="relative w-full h-full object-cover"
       />
@@ -238,13 +250,13 @@ const IntroVideo: React.FC<IntroVideoProps> = ({ onComplete, requested = false }
       )}
 
       <div className="absolute bottom-8 right-6 sm:right-10 flex items-center gap-3">
-        <button
+        {film.sound && <button
           onClick={toggleSound}
           aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
           className="w-12 h-12 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-xl border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 focus-visible:outline-teal-400"
         >
           {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-        </button>
+        </button>}
 
         <button
           onClick={(e) => { ignoreSecondTap(e); finish(); }}
