@@ -211,7 +211,11 @@ const VIEWER_BUTTON = 'flex items-center justify-center shrink-0 w-12 h-12 round
 const GUIDE_CHOICES: BodyOption[] = [{ label: ALL, lit: [], look: null }, ...GUIDE_PLACES].map(({ label, lit, look }) => ({ id: label, label, lit, look }));
 
 export default function GalleryPage() {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  // /gallery?guide=57b opens on that guide (the shelf on Patient Resources links here).
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(() => {
+    const at = GALLERY_IMAGES.indexOf(`/images/gallery-${new URLSearchParams(window.location.search).get('guide')}.webp`);
+    return at < 0 ? null : at;
+  });
   const { showToast } = useToast();
   const { trackClick } = useAnalytics();
 

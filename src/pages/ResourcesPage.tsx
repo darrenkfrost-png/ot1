@@ -1,4 +1,5 @@
 import PageTop from '../components/PageTop';
+import GuideShelf from '../components/GuideShelf';
 import { PDFs, VIDEOS } from '../data/resources';
 import { GOVERNANCE_DOCS } from '../constants';
 import { 
@@ -186,6 +187,8 @@ export default function ResourcesPage() {
               </div>
               <h2 className="text-2xl md:text-3xl font-display font-semibold text-white tracking-tight">Patient guides</h2>
             </div>
+            {/* One small card stood here beside a wide gap, with every other guide a page away. */}
+            <div className="mb-6"><GuideShelf /></div>
             <motion.div 
               initial="hidden"
               whileInView="show"

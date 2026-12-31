@@ -557,6 +557,33 @@ if (MOBILE) {
   check('the bottom bar fits at every text size', touching.length === 0, touching.join(', '));
 }
 
+// 6h2. The guide shelf turns by button, choice and drag, opens the guide in front, and keeps its place.
+{
+  await enter('/resources');
+  const shelf = page.locator('.guide-shelf');
+  await shelf.waitFor({ timeout: 8000 }).catch(() => {});
+  await shelf.evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 90, behavior: 'instant' }));
+  const title = () => shelf.locator('[role="status"] p').first().innerText();
+  const still = () => page.waitForFunction(() => { const f = document.querySelector('.guide-shelf [data-front]'); return f && !f.getAnimations().length; }, null, { timeout: 5000 }).catch(() => {});
+  const names = [await title()];
+  await shelf.getByRole('button', { name: 'Previous guide' }).click(); names.push(await title());
+  await shelf.getByRole('button', { name: 'Hip and knee' }).click(); await still(); await page.waitForTimeout(700); names.push(await title());
+  const b = await shelf.locator('[data-front]').boundingBox();
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(x - (i * b.width) / 7, y);
+  await page.waitForTimeout(200); await page.mouse.up(); await still(); names.push(await title());
+  check('the guide shelf turns by button, by choice and by dragging', new Set(names).size === 4 && page.url().endsWith('/resources'), names.join(' > '));
+  await shelf.locator('[data-front]').click();
+  const viewer = page.getByRole('dialog', { name: /^Patient guide/ });
+  await viewer.waitFor({ timeout: 8000 }).catch(() => {});
+  const opened = (await viewer.getAttribute('aria-label', { timeout: 2000 }).catch(() => '')) ?? '';
+  await page.goBack(); await page.waitForTimeout(500); await page.goBack();
+  await shelf.waitFor({ timeout: 8000 }).catch(() => {});
+  const after = await title().catch(() => 'no shelf');
+  check('the guide in front is the one that opens, and Back returns to it', opened.includes(names[3]) && after === names[3], JSON.stringify({ opened, after }));
+}
+
 // 6i. Next stays inside the chosen part, nothing lies over a guide, and it can be made larger.
 {
   await enter('/gallery?part=Foot%20and%20ankle');
