@@ -151,6 +151,22 @@ await revealAll();
   }
 }
 
+// 4b. Small photos stay sharp: never stretched, Book in the first view, and each drawn picture says so.
+{
+  const bad = [];
+  for (const id of ['osteopathy', 'thai-foot-massage', 'hot-stone-massage', 'digestive-massage']) {
+    await enter('/treatments/' + id);
+    await page.waitForFunction(() => document.querySelector('#main-content header img')?.naturalWidth > 0, null, { timeout: 8000 }).catch(() => {});
+    const at = await page.evaluate(() => {
+      const top = document.querySelector('#main-content header'), img = top?.querySelector('img'), r = img?.getBoundingClientRect();
+      return img && { stretch: Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight), book: top.querySelector('a[target="_blank"]').getBoundingClientRect().top + scrollY, says: top.querySelector('figcaption')?.textContent ?? '', alt: img.alt };
+    });
+    const drawn = /stone|digestive/.test(id);
+    if (!at || !(at.stretch > 0 && at.stretch < 1.25) || at.book > 760 || drawn !== /^Illustration/.test(at.says) || (drawn && at.alt !== at.says)) bad.push(id + ' ' + JSON.stringify(at));
+  }
+  check('treatment pictures are sharp, Book is in view and drawings are labelled', !bad.length, bad.join(' | ') || '4 pages');
+}
+
 // 5. A patient can find out who would treat them.
 await enter('/practitioners');
 await revealAll();
@@ -565,8 +581,15 @@ if (MOBILE) {
   });
   const whole = await measure();
   await viewer.getByRole('button', { name: /^Turn this guide/ }).click();
+  // The turn takes a third of a second, longer on a busy computer: judge it once it has stopped moving.
   await page.waitForTimeout(500);
-  const turned = await measure();
+  let turned = await measure();
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(150);
+    const now = await measure();
+    if (now.width === turned.width) break;
+    turned = now;
+  }
   check('no button lies over a guide, and it fits the screen both ways up', !whole.over.length && !whole.off && !turned.over.length && !turned.off, JSON.stringify([whole, turned]));
   await viewer.getByRole('button', { name: 'Larger' }).click();
   await page.waitForTimeout(300);

@@ -103,7 +103,11 @@ const pixels = (png, pts) => decoder.evaluate(async ({ b64, pts }) => {
 }, { b64: png.toString('base64'), pts });
 
 async function audit(pages) {
-  const browser = await chromium.launch({ channel: 'msedge', args: ['--use-gl=angle', '--use-angle=swiftshader'] });
+  /* The graphics card draws the 3D body here, as it does for a visitor. Drawn by the
+     processor in four browsers at once it took the whole computer, pages froze for
+     up to a minute and rings were photographed before they were painted. With no
+     graphics card the browser falls back to the processor by itself. */
+  const browser = await chromium.launch({ channel: 'msedge', args: ['--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] });
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 1 });
   /* Tell each fresh browser the opening film and the door have been seen,
      using the site's own per-tab flags (App.tsx). Clicking them away was a
@@ -136,7 +140,7 @@ async function audit(pages) {
       if (isUp !== up) { up = isUp; log.push([now(), isUp ? 'SCREENSAVER-UP' : 'screensaver-down', '']); }
     }).observe(document, { childList: true, subtree: true });
   });
-  const lines = [], failures = [], covered = [], stalled = [];
+  const lines = [], failures = [], covered = [], stalled = [], relooked = [];
   /* One retry, then give up on this stop and say so - never crash the run. */
   const shot = async (clip) => {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -219,32 +223,54 @@ async function audit(pages) {
         if (cy < 4 || cy > info.vh - 4 || info.w < 2) { skipped++; continue; }
         const where = `@${Math.round(info.x)},${Math.round(info.y)}`;
 
-        let ok, detail;
-        if (info.inset) {
-          // white 0..2px in, dark 2..5px, white 5..7px, then the control's surface
-          const ex = Math.round(info.x);
-          const clip = { x: Math.max(0, ex), y: Math.max(0, Math.round(cy) - 2), width: 24, height: 4 };
-          const ly = Math.round(cy) - clip.y;
-          const png = await shot(clip);
-          if (!png) { stalled.push(`${path} "${info.label}" ${where}`); continue; }
-          const [edge, dark, inner, surface] = await pixels(png, [[1, ly], [3, ly], [6, ly], [16, ly]]);
-          ok = ratio(dark, inner) >= 3 && Math.max(ratio(dark, surface), ratio(inner, surface)) >= 3;
-          detail = `inset: edge ${edge} | dark ${dark} | inner ${inner} | surface ${surface}`;
-        } else {
-          // white 0..2px out, dark 2..5px, white 5..7px, then the real backdrop
-          const useLeft = info.x >= 14;
-          const e = useLeft ? Math.round(info.x) : Math.round(info.x + info.w);
-          if (!useLeft && e > info.vw - 14) { skipped++; continue; }
-          const clip = { x: Math.max(0, e - 14), y: Math.max(0, Math.round(cy) - 2), width: 28, height: 4 };
-          if (clip.x + clip.width > info.vw) clip.width = info.vw - clip.x;
-          const lx = e - clip.x, ly = Math.round(cy) - clip.y, d = useLeft ? -1 : 1;
-          const at = (k) => [lx + d * k - (useLeft ? 1 : 0), ly];
-          const png = await shot(clip);
-          if (!png) { stalled.push(`${path} "${info.label}" ${where}`); continue; }
-          const [inner, dark, outer, beyond] = await pixels(png, [at(1), at(4), at(6), at(10)]);
-          ok = ratio(dark, outer) >= 3 && Math.max(ratio(dark, beyond), ratio(outer, beyond)) >= 3;
-          detail = `inner ${inner} | dark ${dark} | outer ${outer} | beyond ${beyond}`;
+        const judge = async (info) => {
+          const cy = info.y + info.h / 2;
+          let ok, detail;
+          if (info.inset) {
+            // white 0..2px in, dark 2..5px, white 5..7px, then the control's surface
+            const ex = Math.round(info.x);
+            const clip = { x: Math.max(0, ex), y: Math.max(0, Math.round(cy) - 2), width: 24, height: 4 };
+            const ly = Math.round(cy) - clip.y;
+            const png = await shot(clip);
+            if (!png) return 'stalled';
+            const [edge, dark, inner, surface] = await pixels(png, [[1, ly], [3, ly], [6, ly], [16, ly]]);
+            ok = ratio(dark, inner) >= 3 && Math.max(ratio(dark, surface), ratio(inner, surface)) >= 3;
+            detail = `inset: edge ${edge} | dark ${dark} | inner ${inner} | surface ${surface}`;
+          } else {
+            // white 0..2px out, dark 2..5px, white 5..7px, then the real backdrop
+            const useLeft = info.x >= 14;
+            const e = useLeft ? Math.round(info.x) : Math.round(info.x + info.w);
+            if (!useLeft && e > info.vw - 14) return 'skipped';
+            const clip = { x: Math.max(0, e - 14), y: Math.max(0, Math.round(cy) - 2), width: 28, height: 4 };
+            if (clip.x + clip.width > info.vw) clip.width = info.vw - clip.x;
+            const lx = e - clip.x, ly = Math.round(cy) - clip.y, d = useLeft ? -1 : 1;
+            const at = (k) => [lx + d * k - (useLeft ? 1 : 0), ly];
+            const png = await shot(clip);
+            if (!png) return 'stalled';
+            const [inner, dark, outer, beyond] = await pixels(png, [at(1), at(4), at(6), at(10)]);
+            ok = ratio(dark, outer) >= 3 && Math.max(ratio(dark, beyond), ratio(outer, beyond)) >= 3;
+            detail = `inner ${inner} | dark ${dark} | outer ${outer} | beyond ${beyond}`;
+          }
+          return { ok, detail };
+        };
+        let found = await judge(info);
+        /* On a busy computer the page can shift by a few pixels between reading
+           where a control is and photographing it, which reads as no ring: one stop
+           in 800, a different one each run. So a miss is looked at once more, from
+           a fresh position. A ring that is really missing is missing both times. */
+        if (found.ok === false) {
+          await page.waitForTimeout(1200);
+          const again = await page.evaluate((id) => {
+            const el = document.activeElement;
+            if (el?.dataset?.fa !== id) return null;
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height };
+          }, info.id);
+          if (again) { found = await judge({ ...info, ...again }); if (found.ok) relooked.push(`${path} "${info.label}"`); }
         }
+        if (found === 'stalled') { stalled.push(`${path} "${info.label}" ${where}`); continue; }
+        if (found === 'skipped') { skipped++; continue; }
+        const { ok, detail } = found;
         if (ok) { pass++; pp++; }
         else { fail++; pf++; failures.push(`${path} "${info.label}" ${where}  ${detail}`); }
       }
@@ -253,7 +279,7 @@ async function audit(pages) {
   } finally {
     await browser.close();
   }
-  return { lines, failures, pass, fail, skipped, covered, stalled };
+  return { lines, failures, pass, fail, skipped, covered, stalled, relooked };
 }
 
 console.log('\nFocus visibility — every focus stop, judged by rendered pixels\n');
@@ -271,6 +297,11 @@ try {
   console.log(`\n${'='.repeat(64)}`);
   console.log(`FOCUS: ${fail} of ${pass + fail} focus stops show no visible indicator  (${skipped} off-screen, not judged)`);
   for (const f of results.flatMap((r) => r.failures).slice(0, 25)) console.log('   ' + f);
+  /* A handful of second looks is a busy computer. More than 1 in 100 is not
+     proof of anything, so the run does not count as a pass. */
+  const relookedAll = results.flatMap((r) => r.relooked);
+  const tooMany = relookedAll.length > (pass + fail) / 100;
+  if (relookedAll.length) console.log(`${tooMany ? 'NOT PROVEN' : 'fine'}: ${relookedAll.length} seen only on the second look: ${relookedAll.slice(0, 12).join(', ')}`);
   const coveredAll = results.flatMap((r) => r.covered);
   if (coveredAll.length) {
     console.log(`\nCOVERED: ${coveredAll.length} page(s) had the screensaver over them, so were not fully judged:`);
@@ -281,7 +312,7 @@ try {
     console.log(`\nSTALLED: ${stalledAll.length} stop(s) could not be photographed (the page stopped painting for 60s):`);
     for (const st of stalledAll) console.log('   ' + st);
   }
-  exitCode = fail || coveredAll.length || stalledAll.length ? 1 : 0;
+  exitCode = fail || tooMany || coveredAll.length || stalledAll.length ? 1 : 0;
 } finally {
   await decoderBrowser.close();
   server.kill();

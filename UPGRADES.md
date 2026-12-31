@@ -32,6 +32,8 @@ Anyone who asks for less movement gets a plain, instant change.
 
 ## New since the live version (29 December)
 
+- **Treatment pages open with a sharp picture**: the words, Book online and Call sit beside it instead of a small photo stretched across the page. Hot Stone and Digestive Massage have their own 3D pictures, marked "Illustration", so no two treatments share a photo (`scripts/pictures`). Still from the clinic: larger originals, and a Sports Massage photo without watermarks.
+- **Sand, Blush and Ice are one colour family each**: driftwood, rose and cool blue. They had navy buttons and a near-black ground behind warm panels.
 - **Contact on a phone**: the form comes straight after the phone card (795px down, it was 1,117px), with email and address beneath. "Rather talk?" under the form rings the clinic.
 - **Three opening films, 3, 7 and 10 seconds**, made from the clinic's own emblem, the real skeleton and its own pictures (`scripts/films`). A different one each visit, with the original film still in the turn. Each has a version framed for phones. A slow line gets the 3-second one.
 - **Screensaver after one minute**: scenes of light and bone melting into one another. Guides, Geometry and Films are still there to choose.

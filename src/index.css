@@ -269,6 +269,54 @@
     --color-slate-950: #020617;
   }
 
+  /*
+   * The three light looks each keep one family of colour. They used to borrow
+   * the navy greys above, so Sand and Blush had navy buttons and a near-black
+   * ground under warm paper. Same steps of light and dark, warmed or cooled.
+   */
+  [data-app-theme='sand'][data-app-theme] {
+    --app-bg: #463829;
+    --color-slate-50: #faf7f2;
+    --color-slate-100: #f3ede4;
+    --color-slate-200: #e6dccd;
+    --color-slate-300: #d4c7b3;
+    --color-slate-400: #aa9b86;
+    --color-slate-500: #6f6353;
+    --color-slate-600: #5a4f42;
+    --color-slate-700: #463c31;
+    --color-slate-800: #352c23;
+    --color-slate-900: #2c2219;
+    --color-slate-950: #1d160f;
+  }
+  [data-app-theme='blush'][data-app-theme] {
+    --app-bg: #51313a;
+    --color-slate-50: #fcf6f6;
+    --color-slate-100: #f7ebec;
+    --color-slate-200: #ecd9db;
+    --color-slate-300: #dcc2c5;
+    --color-slate-400: #b4959a;
+    --color-slate-500: #7d5d62;
+    --color-slate-600: #684a4f;
+    --color-slate-700: #53383d;
+    --color-slate-800: #42292e;
+    --color-slate-900: #381f25;
+    --color-slate-950: #261318;
+  }
+  [data-app-theme='ice'][data-app-theme] {
+    --app-bg: #164052;
+    --color-slate-50: #f4f9fc;
+    --color-slate-100: #eaf3f8;
+    --color-slate-200: #d5e5ee;
+    --color-slate-300: #bdd3df;
+    --color-slate-400: #8fabba;
+    --color-slate-500: #557180;
+    --color-slate-600: #435d6b;
+    --color-slate-700: #314a57;
+    --color-slate-800: #203844;
+    --color-slate-900: #142c38;
+    --color-slate-950: #0b1d27;
+  }
+
   :root {
     /* Layout Core Dimensions */
     /* Section rhythm. Home hard-codes 128px between sections on every device

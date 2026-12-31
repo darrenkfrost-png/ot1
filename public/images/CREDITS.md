@@ -23,6 +23,14 @@ kept here so the clinic can supply full-size originals when convenient.
 | footcare | 2018/02/4591974.jpg |
 | physiotherapy | 2018/02/foot.jpg (parked treatment) |
 
+## Drawn for this site (not photographs)
+| file | what it is |
+| --- | --- |
+| treatments/hot-stones.webp | 3D picture made by `scripts/pictures/hot-stones.py`. The clinic's old site used the Swedish Massage photo here; that file (`hot-stone-massage.webp`) is kept. |
+| treatments/digestive-massage.webp | 3D picture made by `scripts/pictures/digestive.py`. Bones: BodyParts3D, CC Attribution 4.0 (credited at the foot of every page). The intestine is modelled by hand and simplified. |
+
+Both say "Illustration" under the picture. Swap in the clinic's own photo when it sends one.
+
 ## Practitioners (`images/people/<id>.webp`)
 | id | original |
 | --- | --- |
@@ -33,6 +41,6 @@ kept here so the clinic can supply full-size originals when convenient.
 | magdalena-lius-youard | 2025/04/Magdalena-Pic-1.jpg |
 | alexandra-gibson | 2022/06/hypnotherapy-anxiety-insomnia-768x1024.jpg |
 
-The five Unsplash treatment images (therapeutic-massage, thai-oil-massage,
-digestive-massage, pregnancy-massage, natural-face-lift) and the two Home-page
+The four Unsplash treatment images (therapeutic-massage, thai-oil-massage,
+pregnancy-massage, natural-face-lift) and the two Home-page
 photos are not self-hosted here — they belong to the image-register item (#16).

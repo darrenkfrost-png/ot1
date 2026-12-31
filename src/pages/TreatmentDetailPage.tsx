@@ -108,26 +108,45 @@ export default function TreatmentDetailPage() {
       className="max-w-7xl mx-auto space-y-10"
     >
 
-      {/* On a phone the banner was a 21:9 strip with 48px of padding, so a long
-          title ("Hypnotherapy") was cut off at the edge, and the page carried a
-          second 16px of side padding on top of the shell's, which left the
-          cards 32px in from the breadcrumb above. The banner is now taller and
-          the title smaller on a phone, and the extra padding is gone at every
-          width so the page lines up with the breadcrumb and /treatments. */}
-      {/* On a phone the banner grows to fit the title instead of being a fixed
-          21:9 strip, where a long heading ("Therapeutic Full-Body & Back
-          Massage") was cut off above the strip and only clipped further at
-          150% text. The title now sits in the flow on a tall minimum-height
-          box, so it always lands on the dark foot of the gradient; from sm up
-          it is the 21:9 banner again with the title overlaid. */}
-      <div className="relative rounded-[2rem] sm:rounded-[3rem] overflow-hidden min-h-[12rem] sm:min-h-0 sm:aspect-[21/9] shadow-3xl holographic-border group">
-        <Photo src={t.image} alt={t.title} label={t.title} loading="eager" fetchPriority="high" className="absolute inset-0 group-hover:scale-105 transition-transform duration-[30s]" />
-        <div className="absolute inset-0 neural-grid opacity-30 mix-blend-screen pointer-events-none z-10"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-transparent z-20"></div>
-        <div className="relative z-30 flex min-h-[12rem] items-end p-6 sm:absolute sm:inset-0 sm:min-h-0 sm:p-12">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-display font-medium text-white tracking-tight text-balance break-words max-w-full">{t.title}</h1>
+      {/* The clinic's own photos are small (most are 980 x 306), so one stretched
+          across the whole page looked soft. The words sit on the sea instead, and
+          the picture sits beside them at close to its real size. */}
+      <header className="hero-sea sea-top relative isolate overflow-hidden rounded-[2rem] sm:rounded-[2.75rem] text-white p-5 sm:p-10 lg:p-12 grid gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
+        <figure className="min-w-0 lg:order-2">
+          <div className={cn("relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] aspect-[11/6] lg:aspect-[11/6] bg-[#06343f] ring-1 ring-white/25 shadow-[0_30px_60px_-28px_rgba(2,24,30,0.95)]", t.drawn ? "sm:aspect-[2/1]" : "sm:aspect-[21/9]")}>
+            <Photo src={t.image} alt={t.drawn ?? t.title} label="" loading="eager" fetchPriority="high" />
+          </div>
+          {t.drawn && <figcaption className="mt-3 text-sm text-slate-100">{t.drawn}</figcaption>}
+        </figure>
+        <div className="min-w-0 px-1 sm:px-0">
+          {providers.length > 0 && (
+            <p className="flex items-center gap-2 text-base font-semibold text-teal-200">
+              <HeartPulse size={18} className="shrink-0" aria-hidden="true" /> With {new Intl.ListFormat('en-GB').format(providers.map((p) => p.name))}
+            </p>
+          )}
+          <h1 className="mt-3 text-4xl sm:text-5xl xl:text-6xl font-display font-medium text-white tracking-tight leading-[1.04] text-balance break-words">{t.title}</h1>
+          <p className="mt-4 text-lg sm:text-xl text-slate-100 leading-relaxed text-pretty">{t.desc}</p>
+          <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+            <a
+              href={BOOKING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClick("Book Assessment Clicked")}
+              aria-label="Book online — opens our booking system in a new tab"
+              className="inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-[#ffffff] px-6 text-base font-bold text-[#06343f] shadow-lg transition-transform active:scale-[0.98]"
+            >
+              <Calendar size={18} aria-hidden="true" /> Book online
+            </a>
+            <a
+              href={`tel:${CLINIC.telephoneLink}`}
+              onClick={() => trackClick("Call About Treatment Clicked")}
+              className="inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl border border-white/40 bg-slate-950/45 px-6 text-base font-bold text-white"
+            >
+              <Phone size={18} aria-hidden="true" /> Call
+            </a>
+          </div>
         </div>
-      </div>
+      </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-8 space-y-12">

@@ -3,6 +3,8 @@ export interface Treatment {
   title: string;
   desc: string;
   image: string;
+  /** Set when the picture was drawn for the site and is not a photograph. Shown under it, and read out as its description. */
+  drawn?: string;
   content: string;
   /**
    * What the clinic's own service page says this treatment helps with, word
@@ -111,7 +113,8 @@ The most common form of massage in Western countries is Swedish, or classical, m
     id: 'digestive-massage',
     title: 'Digestive / Abdominal Massage',
     desc: 'Specialised support for gastrointestinal function and relief from bloating, constipation, and menstrual discomfort.',
-    image: 'https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&q=80&w=800',
+    image: '/images/treatments/digestive-massage.webp',
+    drawn: 'Illustration: the path of the large intestine, which the massage follows clockwise',
     content: `Digestive or abdominal massage is designed to support gastrointestinal function and relieve discomfort associated with conditions like constipation, bloating, and menstrual cramps. 
 
 The massage follows the large intestine\'s path in a specific clockwise motion to encourage peristalsis—the natural wave-like contractions that move food through the intestines. It also helps release muscular and fascial tension in the abdominal area.`,
@@ -222,7 +225,8 @@ The treatment involves rhythmic movements and pressure point work on the scalp, 
     id: 'hot-stone-massage',
     title: 'Hot Stone Massage',
     desc: 'Luxurious deep relaxation using heated basalt stones to soften muscle tissue and relieve stress.',
-    image: '/images/treatments/hot-stone-massage.webp',
+    image: '/images/treatments/hot-stones.webp',
+    drawn: 'Illustration: smooth basalt stones, warm and wet',
     content: `Hot stone massage uses smooth, heated basalt stones placed on key points of the body to permeate deep into the muscles. The heat dilates blood vessels, increasing circulation and allowing the therapist to work deeply without needing intense pressure. 
 
 Stones are also used as extensions of the therapist’s hands to perform long, gliding strokes. The combination of heat and massage is deeply relaxing.`,
