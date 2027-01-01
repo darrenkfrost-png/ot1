@@ -42,6 +42,8 @@ interface Options {
   headroom?: () => number;
   /** The line of light winding round the spine. */
   ribbon?: boolean;
+  /** A breath being followed: 0 breathed out, 1 breathed in, null when none is. Warms and opens the ribs. */
+  breathing?: () => number | null;
 }
 
 type Vec3 = [number, number, number];
@@ -117,7 +119,7 @@ const curveAt = (y: number): number => {
 
 const BONE_VS = `
 attribute vec3 aPos; attribute vec2 aInfo; attribute vec3 aNor;
-uniform mat4 uProj, uModel; uniform float uSize, uJaw, uBreath, uPulseAt, uArrive;
+uniform mat4 uProj, uModel; uniform float uSize, uJaw, uBreath, uOpen, uPulseAt, uArrive;
 uniform float uLit[${AREAS}]; uniform float uSolid[${AREAS}];
 uniform vec3 uKnee, uElbow; uniform vec2 uHead;
 varying vec3 vN, vP; varying float vOpen, vWarm, vSolid, vDisc, vPulse, vHere;
@@ -141,7 +143,12 @@ void main(){
     p = turnX(p - along, a) + bent; n = turnX(n, a);
     vec3 c = vec3(0.0, 0.0, -0.35); p = turnY(p - c, uHead.x * w) + c; n = turnY(n, uHead.x * w);
   }
-  if (area == 7) p.xz *= 1.0 + uBreath * 0.016;
+  if (area == 7) {
+    p.xz *= 1.0 + uBreath * 0.016;
+    // a followed breath: the ribs swing up and out, the lower ones furthest, hinged at the spine
+    float low = 1.0 - smoothstep(-2.0, 6.5, p.y), front = smoothstep(-1.6, 2.6, p.z);
+    p.x *= 1.0 + uOpen * (0.05 + 0.10 * low); p.z += uOpen * front * (0.32 + 0.25 * low); p.y += uOpen * (0.18 + 0.30 * front);
+  }
   float s = (14.0 - aPos.y * uSize) / 26.0;
   vPulse = exp(-pow((s - uPulseAt) * 8.0, 2.0)) * 0.85 * uArrive;
   vHere = smoothstep(s * 0.46, s * 0.46 + 0.12, uArrive);
@@ -351,6 +358,7 @@ export async function startBody(canvas: HTMLCanvasElement, options: Options): Pr
   let lit: readonly BodyPlace[] = [], look: BodyPlace | null = null;
   let arrive = still ? 1 : 0; // 0 nothing yet, 1 the figure is all there
   const warm = new Float32Array(AREAS), solid = new Float32Array(AREAS).map((_, i) => (i <= LAST_SOLID ? 1 : i === Area.Pelvis ? 0.12 : 0));
+  let opened = 0; // how far a followed breath has the ribs open
   let knee = 0, tummy = 0, jaw = 0, dim = 0, px = 0, py = 0, tx = 0, ty = 0;
   const head = [0, 0], headTo = [0, 0];
   const cam = { ...options.home(), at: [...options.home().at] as Vec3, pitch: options.home().pitch ?? 0.03 };
@@ -431,6 +439,7 @@ export async function startBody(canvas: HTMLCanvasElement, options: Options): Pr
     gl.uniform1f(bone.u.uSize, model.size);
     gl.uniform1f(bone.u.uJaw, jaw * (still ? 0.2 : 0.13 - 0.13 * Math.cos(clock * 1.5)));
     gl.uniform1f(bone.u.uBreath, breath);
+    gl.uniform1f(bone.u.uOpen, still ? 0 : opened);
     gl.uniform1f(bone.u.uPulseAt, pulseAt);
     gl.uniform1f(bone.u.uArrive, arrive);
     gl.uniform1fv(bone.u['uLit[0]'], warm);
@@ -509,6 +518,9 @@ export async function startBody(canvas: HTMLCanvasElement, options: Options): Pr
     const on = (id: BodyPlace) => (lit.includes(id) ? 1 : 0);
     const want = new Float32Array(AREAS);
     for (const id of lit) for (const a of PLACES[id].areas) want[a] = 1;
+    const follow = options.breathing?.() ?? null;
+    if (follow !== null) want[Area.Ribs] = 0.85;
+    opened += ((follow ?? 0) - opened) * ease;
     for (let a = 0; a < AREAS; a++) warm[a] += (want[a] - warm[a]) * ease;
     knee += (on('knees') - knee) * ease;
     tummy += (on('tummy') - tummy) * ease;

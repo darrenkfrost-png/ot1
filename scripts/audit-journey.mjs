@@ -637,6 +637,21 @@ if (MOBILE) {
   check('the door number picture is there and labelled a drawing', pic > 0 && await page.locator('main').getByText('Illustration', { exact: true }).isVisible(), String(pic));
 }
 
+// 6h5. The breathing guide: in, then out, a clock that runs, and Stop puts it back.
+{
+  await enter('/dashboard');
+  const breath = page.locator('[data-breath]');
+  await breath.scrollIntoViewIfNeeded();
+  const now = () => breath.getAttribute('data-breath');
+  const states = [await now()];
+  await breath.getByRole('button', { name: '3 min' }).click();
+  await breath.getByRole('button', { name: 'Start' }).click(); await page.waitForTimeout(1500); states.push(await now());
+  const clock = await breath.getByText(/left$/).innerText();
+  await page.waitForFunction(() => document.querySelector('[data-breath]').dataset.breath === 'out', null, { timeout: 6000 }).catch(() => {}); states.push(await now());
+  await breath.getByRole('button', { name: 'Stop' }).click(); states.push(await now());
+  check('the breathing guide goes in, out, and stops when asked', states.join() === 'still,in,out,still' && /^2:5\d left$/.test(clock), `${states.join(' > ')}, ${clock}`);
+}
+
 // 6i. Next stays inside the chosen part, nothing lies over a guide, and it can be made larger.
 {
   await enter('/gallery?part=Foot%20and%20ankle');

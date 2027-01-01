@@ -1,4 +1,5 @@
 import BodyStage from '../components/BodyStage';
+import SlowBreath from '../components/SlowBreath';
 import { useCalm } from '../hooks/useCalm';
 import type { BodyPlace } from '../data/painMap';
 import { BODY_CREDIT } from '../constants';
@@ -561,14 +562,14 @@ export default function DashboardPage() {
         
         {/* Daily Exercise & Log Tracker */}
         <div className="lg:col-span-5 bg-white/95 backdrop-blur-3xl crystal-glass rounded-[2rem] sm:rounded-[3rem] border border-slate-100 p-5 sm:p-8 shadow-premium flex flex-col justify-between">
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
+          <div className="flex flex-1 flex-col gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <HeartPulse className="text-teal-600 animate-pulse" size={24} />
                 <h3 className="text-2xl font-bold text-slate-900 font-display">Daily Rehab Checklist</h3>
               </div>
-              <span className="text-[0.8125rem] font-semibold bg-teal-50 text-teal-800 border border-teal-500/20 px-3 py-1 rounded-full">
-                {exercises.filter(ex => ex.completed).length}/{exercises.length} Complete
+              <span className="text-[0.8125rem] font-semibold bg-teal-50 text-teal-800 border border-teal-500/20 px-3 py-1 rounded-full whitespace-nowrap">
+                {completedCount} of {exercises.length} done
               </span>
             </div>
             
@@ -614,6 +615,10 @@ export default function DashboardPage() {
                 </button>
               ))}
             </div>
+
+            {/* The last row asks for slow breathing; here is something to breathe with. It also fills
+                what was a plain gap when this card is stretched to the height of the one beside it. */}
+            <SlowBreath className="flex-1" />
           </div>
 
           {/* AI Prescription Suite Action (Upgrade) */}

@@ -32,6 +32,7 @@ Anyone who asks for less movement gets a plain, instant change.
 
 ## New since the live version (29 December)
 
+- **Breathe with the picture** on Recovery Tools: the real ribs swell and settle at a slow pace for 1, 3 or 5 minutes. It fills what was an empty stretch under the daily checklist.
 - **Find the Clinic**: the door number in 3D sea glass standing in moving water, Get Directions and Copy the address beside it, and the week's hours drawn as shafts of light. Parking and step-free access say to ring until the clinic answers.
 - **Find your question**: the Questions page has a box to type in, four topic buttons and the 3D figure alongside, which lights only the places an answer names. Urgent words put the 999 advice first. Answers open smoothly.
 - **Dark looks start dark**: on a slow device the page used to show bright for a couple of seconds first.
