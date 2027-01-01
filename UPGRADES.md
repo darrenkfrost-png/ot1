@@ -32,6 +32,8 @@ Anyone who asks for less movement gets a plain, instant change.
 
 ## New since the live version (29 December)
 
+- **Patient Guides in chapters:** the wall of 38 is now grouped by part of the body, and each group is a row to swipe on a phone.
+- **Who can help with what?** on Our Team: press a treatment and threads of light run to the people who give it, from the clinic's own pages. It takes in the old flat panel of three numbers, which are still there.
 - **Breathe with the picture** on Recovery Tools: the real ribs swell and settle at a slow pace for 1, 3 or 5 minutes. It fills what was an empty stretch under the daily checklist.
 - **Find the Clinic**: the door number in 3D sea glass standing in moving water, Get Directions and Copy the address beside it, and the week's hours drawn as shafts of light. Parking and step-free access say to ring until the clinic answers.
 - **Find your question**: the Questions page has a box to type in, four topic buttons and the 3D figure alongside, which lights only the places an answer names. Urgent words put the 999 advice first. Answers open smoothly.

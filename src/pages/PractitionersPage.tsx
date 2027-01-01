@@ -28,6 +28,7 @@ import { cn } from '../lib/utils';
 import { inAddress, useAddressFilters } from '../hooks/useAddressFilters';
 import { BOOKING_URL } from '../constants';
 import { Photo } from '../components/Photo';
+import WhoHelps from '../components/WhoHelps';
 import { EmptyState } from '../components/ui/EmptyState';
 import { excerpt } from '../utils/excerpt';
 
@@ -276,6 +277,38 @@ export default function PractitionersPage() {
         </p>
       </div>
 
+      <section aria-labelledby="who-helps" className="depth-panel sea-quiet relative overflow-hidden rounded-[2rem] p-4 pt-7 text-white sm:rounded-[3rem] sm:p-12 lg:p-16">
+        <WhoHelps />
+        <div className="mt-10 flex flex-col gap-8 border-t border-white/20 pt-8 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+          {/* This said every member of the team was "fully registered with
+              their respective clinical bodies". The clinic's site states
+              registration for the osteopaths (GOsC) and Alexandra (NCH, CNHC)
+              only; for the team it says "fully qualified". */}
+          <h3 className="text-2xl font-display font-medium tracking-tight">Qualified in their own fields</h3>
+          <p className="mt-3 max-w-xl text-base text-slate-100 leading-relaxed">
+            Our osteopaths are registered with the General Osteopathic Council. Each practitioner's page sets out their own training and memberships.
+          </p>
+          </div>
+          {/* 15+ specialists, 10k+ patients and a 4.9 average were all stated
+              without a source. These three can each be checked. */}
+          <div className="flex flex-wrap gap-x-10 gap-y-5">
+            <div className="space-y-2">
+               <div className="text-4xl font-display font-bold text-teal-400">{PRACTITIONERS.length}</div>
+               <div className="text-sm font-bold text-slate-100">Practitioners</div>
+            </div>
+            <div className="space-y-2">
+               <div className="text-4xl font-display font-bold text-teal-400">{CLINIC.establishedYear}</div>
+               <div className="text-sm font-bold text-slate-100">Practising Since</div>
+            </div>
+            <div className="space-y-2">
+               <div className="text-4xl font-display font-bold text-teal-400">{REVIEWS_SOURCE.rating}</div>
+               <div className="text-sm font-bold text-slate-100">From {REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* This section's heading and text used to sit straight on the
           wallpaper, which behind them runs from near-black to pale grey: the
           teal label and the "Professional Standards" heading measured 1.7 to
@@ -332,37 +365,6 @@ export default function PractitionersPage() {
               ))}
            </div>
         </div>
-      </section>
-
-      <section className="depth-panel bg-slate-900 rounded-[4rem] p-8 sm:p-12 md:p-20 text-white relative overflow-hidden text-center space-y-12">
-        <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-          {/* This said every member of the team was "fully registered with
-              their respective clinical bodies". The clinic's site states
-              registration for the osteopaths (GOsC) and Alexandra (NCH, CNHC)
-              only; for the team it says "fully qualified". */}
-          <h2 className="text-4xl md:text-5xl font-display font-medium tracking-tight">Qualified in their own fields</h2>
-          <p className="text-xl text-slate-300 font-light leading-relaxed">
-            Our osteopaths are registered with the General Osteopathic Council. Each practitioner's page sets out their own training and memberships.
-          </p>
-          {/* 15+ specialists, 10k+ patients and a 4.9 average were all stated
-              without a source. These three can each be checked. */}
-          <div className="flex flex-wrap justify-center gap-12 pt-8">
-            <div className="space-y-2">
-               <div className="text-4xl font-display font-bold text-teal-400">{PRACTITIONERS.length}</div>
-               <div className="text-sm font-bold text-slate-300">Practitioners</div>
-            </div>
-            <div className="space-y-2">
-               <div className="text-4xl font-display font-bold text-teal-400">{CLINIC.establishedYear}</div>
-               <div className="text-sm font-bold text-slate-300">Practising Since</div>
-            </div>
-            <div className="space-y-2">
-               <div className="text-4xl font-display font-bold text-teal-400">{REVIEWS_SOURCE.rating}</div>
-               <div className="text-sm font-bold text-slate-300">From {REVIEWS_SOURCE.count} {REVIEWS_SOURCE.label}</div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-[120px] -mr-32 -mt-32"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/10 rounded-full blur-[100px] -ml-32 -mb-32"></div>
       </section>
 
       {/* Questions about the team. The background was "bg-slate-5/50", a

@@ -4,7 +4,7 @@ import { GALLERY_IMAGES, isWideGuide, smallImage } from '../data/images';
 import { GUIDE_PLACES, GUIDE_TOPICS } from '../data/guideTopics';
 import { VIDEOS } from '../data/resources';
 import { motion, AnimatePresence } from 'motion/react';
-import { useMemo, useState, useCallback, useEffect, useRef, type RefObject } from 'react';
+import { Fragment, useMemo, useState, useCallback, useEffect, useRef, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, Download, Home, Play, Sparkles, Maximize2, RotateCw, ZoomIn, ZoomOut } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -208,6 +208,12 @@ function useDialogFocus(open: boolean, ref: RefObject<HTMLElement | null>) {
 
 const ALL = 'All guides';
 const VIEWER_BUTTON = 'flex items-center justify-center shrink-0 w-12 h-12 rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-teal-200 transition-colors focus-visible:outline-teal-300';
+/** Every guide once, under the first place that fits it; anything that fits none goes at the end and is never dropped. */
+const CHAPTERS = (() => {
+  const left = new Set<string>(GALLERY_IMAGES);
+  const take = (fits: (src: string) => boolean) => GALLERY_IMAGES.filter((src) => left.has(src) && fits(src) && left.delete(src));
+  return [...GUIDE_PLACES.map(({ label, words }) => ({ label: label as string, guides: take((src) => words.test(GUIDE_TOPICS[src] ?? '')) })), { label: 'More guides', guides: take(() => true) }].filter((c) => c.guides.length);
+})();
 const GUIDE_CHOICES: BodyOption[] = [{ label: ALL, lit: [], look: null }, ...GUIDE_PLACES].map(({ label, lit, look }) => ({ id: label, label, lit, look }));
 
 export default function GalleryPage() {
@@ -230,7 +236,8 @@ export default function GalleryPage() {
   const place = GUIDE_PLACES.some((g) => g.label === asked) ? asked! : ALL;
   const filteredImages = useMemo(() => {
     const words = GUIDE_PLACES.find((g) => g.label === place)?.words;
-    return words ? GALLERY_IMAGES.filter((src) => words.test(GUIDE_TOPICS[src] ?? '')) : GALLERY_IMAGES;
+    // With no place chosen, in the order the chapters show them, so Next goes to the guide beside it.
+    return words ? GALLERY_IMAGES.filter((src) => words.test(GUIDE_TOPICS[src] ?? '')) : CHAPTERS.flatMap((c) => c.guides);
   }, [place]);
 
   const [isFilmOpen, setIsFilmOpen] = useState(false);
@@ -341,55 +348,18 @@ export default function GalleryPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedIndex, isFilmOpen, close, step, rotate, larger]);
 
-  return (
-    <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6">
-
-      {/*
-        * THE PAGE HERO - one pattern on Gallery, Resources, Locations, Contact
-        * and Questions. The headline, the eyebrow and the lead used to sit
-        * straight on the wallpaper, whose ground runs from near-black to pale
-        * grey in patches, so the same words read at 1.7:1 in one place and
-        * 6:1 in the next (teal-600 "guides" measured 1.68:1). A solid dark
-        * panel makes the ground the same everywhere, so every colour on it
-        * can be chosen once and trusted.
-        */}
-      <PageTop
-        icon={Sparkles}
-        eyebrow="Guides & film"
-        title={<>Patient <span className="text-teal-300">guides</span></>}
-        lead="Illustrated guides to the problems we treat, and a short film from the clinic."
-      />
-
-      <div className="space-y-8">
-        <BodyPicker
-          title="Which part of you is it about?"
-          intro="Press one to see only those guides."
-          options={GUIDE_CHOICES}
-          value={place}
-          onChange={(next) => { change({ part: next && next !== ALL ? next : null }); trackClick(`Guides: ${next ?? ALL}`); }}
-          className="rounded-[2rem] sm:rounded-[3rem]"
-        >
-          <p role="status" className="text-lg text-white">
-            {filteredImages.length === 1 ? '1 guide' : `${filteredImages.length} guides`}{place === ALL ? '' : ` about: ${place.toLowerCase()}`}
-          </p>
-        </BodyPicker>
-
-        <motion.div 
-          layout
-          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
-        >
-          {/* One card, not a tile with a caption floating below it: the
+  /* One card, not a tile with a caption floating below it: the
               picture sits on top and the subject on a solid dark footer inside
               the same rounded shape, so each guide reads as a single object.
               The footer is opaque, so it stays readable whatever the moving
-              wallpaper behind it is doing. */}
-          {filteredImages.map((src) => (
+              wallpaper behind it is doing. */
+  const tile = (src: string) => (
             <motion.figure
               layout
               key={src}
               whileHover={{ scale: 1.03, zIndex: 10 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="h-full"
+              className="guide-tile h-full"
             >
             <div className="depth-card h-full flex flex-col rounded-[2rem] shadow-[0_8px_32px_0_rgba(6,48,58,0.07)] hover:shadow-premium transition-shadow border border-white/60 crystal-glass">
             <div
@@ -447,8 +417,65 @@ export default function GalleryPage() {
             </figcaption>
             </div>
             </motion.figure>
-          ))}
+  );
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-10 md:space-y-14 pb-6">
+
+      {/*
+        * THE PAGE HERO - one pattern on Gallery, Resources, Locations, Contact
+        * and Questions. The headline, the eyebrow and the lead used to sit
+        * straight on the wallpaper, whose ground runs from near-black to pale
+        * grey in patches, so the same words read at 1.7:1 in one place and
+        * 6:1 in the next (teal-600 "guides" measured 1.68:1). A solid dark
+        * panel makes the ground the same everywhere, so every colour on it
+        * can be chosen once and trusted.
+        */}
+      <PageTop
+        icon={Sparkles}
+        eyebrow="Guides & film"
+        title={<>Patient <span className="text-teal-300">guides</span></>}
+        lead="Illustrated guides to the problems we treat, and a short film from the clinic."
+      />
+
+      <div className="space-y-8">
+        <BodyPicker
+          title="Which part of you is it about?"
+          intro="Press one to see only those guides."
+          options={GUIDE_CHOICES}
+          value={place}
+          onChange={(next) => { change({ part: next && next !== ALL ? next : null }); trackClick(`Guides: ${next ?? ALL}`); }}
+          className="rounded-[2rem] sm:rounded-[3rem]"
+        >
+          <p role="status" className="text-lg text-white">
+            {filteredImages.length === 1 ? '1 guide' : `${filteredImages.length} guides`}{place === ALL ? '' : ` about: ${place.toLowerCase()}`}
+          </p>
+        </BodyPicker>
+
+        {place === ALL ? (
+          <div className="space-y-12 md:space-y-16">
+            {CHAPTERS.map((c, n) => (
+              <section key={c.label} aria-labelledby={`chapter-${n}`} data-chapter={c.label}>
+                <div className="mb-5 flex items-center gap-4 rounded-3xl bg-[#052c35] px-5 py-3">
+                  <h2 id={`chapter-${n}`} className="font-display text-2xl font-medium tracking-tight text-white md:text-4xl">{c.label}</h2>
+                  <span aria-hidden="true" className="h-px grow bg-gradient-to-r from-teal-300 to-transparent" />
+                  <span className="shrink-0 text-base text-teal-100">{c.guides.length === 1 ? '1 guide' : `${c.guides.length} guides`}</span>
+                </div>
+                {/* On a phone each chapter is one row to swipe; from a tablet up it is a wall. */}
+                <div className="guide-row -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-3 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:p-0 lg:grid-cols-4">
+                  {c.guides.map((src) => <Fragment key={src}>{tile(src)}</Fragment>)}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+        <motion.div 
+          layout
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6"
+        >
+          {filteredImages.map(tile)}
         </motion.div>
+        )}
       </div>
 
       <motion.section 

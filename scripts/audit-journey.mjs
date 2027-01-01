@@ -524,6 +524,24 @@ if (MOBILE) {
   check('the figure on Patient Guides filters them', /^\d+ guides? about: foot and ankle$/.test(told), told);
 }
 
+// 6f2. With nothing chosen, every guide is on show once, in chapters, and Next goes to the one beside it.
+{
+  await enter('/gallery');
+  const wall = await page.locator('[data-chapter] [aria-label^="Open guide:"]').evaluateAll((a) => a.map((e) => e.getAttribute('aria-label').replace('Open guide: ', '')));
+  const told = await page.locator('#main-content [role="status"]').first().innerText();
+  const chapters = await page.locator('[data-chapter] h2').count();
+  check('Patient Guides shows every guide once, in chapters', chapters > 4 && new Set(wall).size === wall.length && told === `${wall.length} guides`, `${chapters} chapters, ${wall.length} guides, ${told}`);
+  const row = page.locator('[data-chapter]').first().locator('[role="button"]');
+  await row.nth(1).focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog');
+  await dialog.waitFor({ timeout: 6000 });
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(700);
+  check('Next opens the guide beside it', (await dialog.innerText()).includes(wall[2]), wall[2]);
+  await page.keyboard.press('Escape');
+}
+
 // 6g. A person's page leads on to what they give and to the rest of the team, and Back returns.
 {
   await enter('/practitioners/alexandra-gibson');
@@ -650,6 +668,26 @@ if (MOBILE) {
   await page.waitForFunction(() => document.querySelector('[data-breath]').dataset.breath === 'out', null, { timeout: 6000 }).catch(() => {}); states.push(await now());
   await breath.getByRole('button', { name: 'Stop' }).click(); states.push(await now());
   check('the breathing guide goes in, out, and stops when asked', states.join() === 'still,in,out,still' && /^2:5\d left$/.test(clock), `${states.join(' > ')}, ${clock}`);
+}
+
+// 6h6. Who can help with what: a treatment lights its own people and says who they are; every thread meets both ends.
+{
+  await enter('/practitioners');
+  const who = page.locator('[data-who-helps]');
+  await who.scrollIntoViewIfNeeded();
+  await who.getByRole('button', { name: 'Footcare' }).click();
+  await page.waitForTimeout(500);
+  const says = await who.getByRole('status').innerText();
+  const loose = await who.evaluate((e) => {
+    const edge = (sel, side) => [...e.querySelectorAll(sel)].map((x) => x.getBoundingClientRect()[side]);
+    const lefts = edge('[data-treatment] button', 'right'), rights = edge('[data-person]', 'left');
+    return [...e.querySelectorAll('svg path[stroke-dasharray="1"]')].filter((p) => { const r = p.getBoundingClientRect(); return r.width < 20 || !lefts.some((x) => Math.abs(x - r.left) < 12) || !rights.some((x) => Math.abs(x - r.right) < 12); }).length;
+  });
+  const cut = await who.evaluate((e) => [...e.querySelectorAll('[data-person] a span span')].filter((x) => { const r = x.getBoundingClientRect(), s = e.getBoundingClientRect(); return r.right > s.right + 2 || x.scrollWidth > x.clientWidth + 1; }).length);
+  const on = await who.locator('button[aria-pressed="true"]').count();
+  await who.getByRole('link', { name: /^Read about Footcare/ }).click();
+  await page.waitForURL('**/treatments/footcare', { timeout: 6000 }).catch(() => {});
+  check('Our Team shows who gives a treatment, and leads to it', /Footcare is with Clare Rogers\./.test(says) && loose === 0 && cut === 0 && on === 1 && page.url().endsWith('/treatments/footcare'), `${says} loose ${loose}, cut off ${cut}, pressed ${on}, ${page.url()}`);
 }
 
 // 6i. Next stays inside the chosen part, nothing lies over a guide, and it can be made larger.
