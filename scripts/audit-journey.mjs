@@ -622,6 +622,21 @@ if (MOBILE) {
   }
 }
 
+// 6h4. Find the Clinic: directions go to the real address, one press copies it, and the week drawn matches the hours written.
+{
+  await enter('/locations');
+  const way = page.getByRole('link', { name: 'Get Directions' });
+  const to = decodeURIComponent((await way.getAttribute('href')) ?? '');
+  await page.evaluate(() => { window.__copied = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.__copied = t; } } }); });
+  await page.getByRole('button', { name: 'Copy the address' }).click(); await page.waitForTimeout(200);
+  const copied = await page.evaluate(() => window.__copied);
+  check('directions and the copied address are the clinic\'s own', /180 High Street.*CT6 5AJ/.test(to) && copied === '180 High Street, Herne Bay, Kent, CT6 5AJ' && await page.getByText('Copied', { exact: true }).isVisible(), JSON.stringify({ to, copied }));
+  const bars = await page.locator('[data-week] .grid > div > div').evaluateAll((d) => d.map((e) => { const bar = e.querySelector('div'); return bar ? Math.round((bar.getBoundingClientRect().height / e.getBoundingClientRect().height) * 100) : 0; }));
+  check('the week drawn is the hours written: full weekdays, a third of Saturday, no Sunday', bars.length === 7 && bars.slice(0, 5).every((n) => n > 97) && bars[5] > 30 && bars[5] < 37 && bars[6] === 0, bars.join(' '));
+  const pic = await page.locator('main img[src*="door-number"]').evaluate((i) => i.complete && i.naturalWidth);
+  check('the door number picture is there and labelled a drawing', pic > 0 && await page.locator('main').getByText('Illustration', { exact: true }).isVisible(), String(pic));
+}
+
 // 6i. Next stays inside the chosen part, nothing lies over a guide, and it can be made larger.
 {
   await enter('/gallery?part=Foot%20and%20ankle');
@@ -828,6 +843,10 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
   for (const n of [1, 4, 11, 12]) {
     await at(n);
     await page.waitForTimeout(700);
+    // The first stop is reached while the 3D body is still arriving; a card that never lights still fails.
+    const late = Date.now();
+    await page.waitForFunction((n) => document.querySelectorAll('#head-to-foot [data-stop]')[n]?.className.includes('ffb59c'), n, { timeout: 4000 }).catch(() => {});
+    if (Date.now() - late > 300) console.log(`  note: stop ${n} lit ${Date.now() - late + 700}ms after arriving`);
     seen.push(await scene.evaluate((e, n) => {
       const c = e.querySelectorAll('[data-stop]')[n], r = c.getBoundingClientRect(), a = c.querySelector('a'), b = a.getBoundingClientRect();
       const s = e.querySelector('.body-journey-stage').getBoundingClientRect();

@@ -29,7 +29,10 @@ kept here so the clinic can supply full-size originals when convenient.
 | treatments/hot-stones.webp | 3D picture made by `scripts/pictures/hot-stones.py`. The clinic's old site used the Swedish Massage photo here; that file (`hot-stone-massage.webp`) is kept. |
 | treatments/digestive-massage.webp | 3D picture made by `scripts/pictures/digestive.py`. Bones: BodyParts3D, CC Attribution 4.0 (credited at the foot of every page). The intestine is modelled by hand and simplified. |
 
-Both say "Illustration" under the picture. Swap in the clinic's own photo when it sends one.
+`door-number.webp` and `video/door-number.mp4` (Locations) are 3D pictures made for this site by
+`scripts/pictures/door-number.py`, not photographs of the premises.
+
+All say "Illustration" beside the picture. Swap in the clinic's own photo when it sends one.
 
 ## Practitioners (`images/people/<id>.webp`)
 | id | original |

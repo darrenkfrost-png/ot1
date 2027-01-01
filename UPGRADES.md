@@ -32,6 +32,7 @@ Anyone who asks for less movement gets a plain, instant change.
 
 ## New since the live version (29 December)
 
+- **Find the Clinic**: the door number in 3D sea glass standing in moving water, Get Directions and Copy the address beside it, and the week's hours drawn as shafts of light. Parking and step-free access say to ring until the clinic answers.
 - **Find your question**: the Questions page has a box to type in, four topic buttons and the 3D figure alongside, which lights only the places an answer names. Urgent words put the 999 advice first. Answers open smoothly.
 - **Dark looks start dark**: on a slow device the page used to show bright for a couple of seconds first.
 - **A 3D shelf of guides** on Patient Resources: drag or swipe through all 38, or jump to a part of the body. The one in front opens, and Back returns to it. One small card and a gap stood there before.

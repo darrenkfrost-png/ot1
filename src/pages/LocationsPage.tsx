@@ -9,6 +9,8 @@ import { useAnalytics } from '../context/AnalyticsContext';
 import OpeningHours from '../components/OpeningHours';
 import PrintButton from '../components/PrintButton';
 import FirstVisit from '../components/FirstVisit';
+import { CopyAddress, DoorNumber, WeekOfLight } from '../components/FindUs';
+import { CLINIC_FACTS, factOrAsk } from '../data/clinicFacts';
 
 /*
  * One clinic, because there is one clinic.
@@ -91,21 +93,36 @@ export default function LocationsPage() {
             transition={{ delay: i * 0.1 }}
             className="group bg-white rounded-[2rem] md:rounded-[3rem] shadow-premium hover:shadow-2xl transition-all overflow-hidden flex flex-col xl:flex-row"
           >
-            <div className="hero-sea relative flex flex-col justify-between gap-8 p-7 sm:p-10 xl:w-5/12 xl:min-h-[26rem] shrink-0 overflow-hidden">
-              {/* The address, large enough to read from a car. The logo stood here
-                  as a picture; there is no photograph of the front door yet, and
-                  a stock one would send people looking for the wrong building. */}
-              <p className="text-white">
-                <span className="block font-display font-medium text-[5.5rem] sm:text-[8rem] leading-[0.85] tracking-tight">{CLINIC.address.line1.split(' ')[0]}</span>
-                <span className="block mt-3 font-display font-medium text-3xl sm:text-4xl tracking-tight">{CLINIC.address.line1.replace(/^\d+\s/, '')}</span>
-                <span className="block mt-1 text-xl text-teal-100">{CLINIC.address.town}, {CLINIC.address.postcode}</span>
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {loc.tags.map(tag => (
-                  <span key={tag} className="px-3 py-1 bg-slate-950/85 text-white text-[0.8125rem] font-semibold rounded-lg border border-white/20">
-                    {tag}
-                  </span>
-                ))}
+            <div className="relative flex flex-col bg-[#02141a] xl:w-5/12 shrink-0 overflow-hidden">
+              {/* The door number, large enough to read from a car. There is no
+                  photograph of the front door yet, and a stock one would send
+                  people looking for the wrong building, so this is drawn and says so. */}
+              <DoorNumber />
+              <div className="relative -mt-20 sm:-mt-36 xl:-mt-20 flex flex-1 flex-col justify-end gap-6 px-7 pb-7 sm:px-10 sm:pb-10">
+                <p className="text-white">
+                  <span className="block font-display font-medium text-4xl sm:text-5xl xl:text-[2.75rem] tracking-tight">{CLINIC.address.line1}</span>
+                  <span className="block mt-2 text-xl text-teal-100">{CLINIC.address.town}, {CLINIC.address.postcode}</span>
+                </p>
+                {/* The one thing most people come here for, so it sits with the address, first on a phone. */}
+                <a
+                  href={DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackClick(`Get Directions: ${loc.name}`)}
+                  className="w-full sm:w-fit xl:w-full sm:px-10 min-h-14 flex items-center justify-center gap-3 py-4 bg-teal-700 text-white text-lg rounded-2xl font-bold transition-all hover:bg-teal-800 group/btn"
+                >
+                  <Navigation size={18} className="group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
+                  Get Directions
+                </a>
+                <CopyAddress />
+                <div className="flex flex-wrap gap-2">
+                  {loc.tags.map(tag => (
+                    <span key={tag} className="px-3 py-1 bg-slate-950/85 text-white text-[0.8125rem] font-semibold rounded-lg border border-white/20">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-[0.8125rem] text-teal-100">Illustration</p>
               </div>
             </div>
 
@@ -119,11 +136,15 @@ export default function LocationsPage() {
               </div>
 
               <div className="space-y-4 pt-4 border-t border-slate-50">
-                <div className="flex items-start gap-3 text-slate-600 text-sm">
+                <WeekOfLight />
+                <div className="flex items-start gap-3 text-slate-600 text-sm sm:text-base">
                   <div className="w-8 h-8 shrink-0 rounded-lg bg-slate-50 flex items-center justify-center text-teal-700">
                     <Clock size={16} aria-hidden="true" />
                   </div>
-                  <OpeningHours className="flex-1 max-w-xs pt-1" />
+                  <div className="flex-1 max-w-sm pt-1">
+                    <OpeningHours />
+                    <p className="mt-2 text-sm text-slate-600">These are the usual hours. Bank holidays are not listed here, so ring first.</p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-3 text-slate-600 text-sm">
                   <div className="w-8 h-8 shrink-0 rounded-lg bg-slate-50 flex items-center justify-center text-teal-700">
@@ -154,18 +175,15 @@ export default function LocationsPage() {
                 </div>
               </div>
 
-              <div className="pt-6 mt-auto">
-                <a
-                  href={DIRECTIONS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackClick(`Get Directions: ${loc.name}`)}
-                  className="w-full sm:w-fit sm:px-10 min-h-14 flex items-center justify-center gap-3 py-4 bg-teal-700 text-white text-lg rounded-2xl font-bold transition-all hover:bg-teal-800 group/btn"
-                >
-                  <Navigation size={18} className="group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
-                  Get Directions
-                </a>
-              </div>
+              {/* Read from the confirmed-facts register: until the clinic answers, "ring to ask". */}
+              <dl className="grid gap-x-8 gap-y-4 border-t border-slate-100 pt-6 text-base sm:grid-cols-2">
+                {(['parking', 'stepFreeAccess'] as const).map((k) => (
+                  <div key={k}>
+                    <dt className="font-semibold text-slate-900">{CLINIC_FACTS[k].question}</dt>
+                    <dd className="mt-1 text-slate-600">{factOrAsk(k)}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </motion.div>
         ))}
